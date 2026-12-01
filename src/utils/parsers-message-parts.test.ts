@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractAttachments, parseSystemEvent } from './parsers-message-parts.js';
+import { extractAttachments, parseSystemEvent, splitReplyQuote } from './parsers-message-parts.js';
 
 const IMAGE_ID = '0-wus-d1-0123456789abcdef0123456789abcdef';
 const IMAGE_URL = `https://us-api.asm.skype.com/v1/objects/${IMAGE_ID}/views/imgo`;
@@ -120,5 +120,28 @@ describe('extractAttachments with malformed properties.files', () => {
     const found = extractAttachments({ id: '1', content: '', properties: { files } } as never);
     expect(found.map(a => a.id)).toEqual(['file-1', 'file-5', 'ok']);
     expect(found.map(a => a.name)).toEqual([undefined, undefined, 'c.docx']);
+  });
+});
+
+describe('splitReplyQuote', () => {
+  const quote = (inner: string) =>
+    `<blockquote itemscope itemtype="http://schema.skype.com/Reply" itemid="1796148139008"><strong itemprop="mri" itemid="8:orgid:abc">Ana Souza</strong><span itemprop="time" itemid="1796148139008"></span><p itemprop="preview">${inner}</p></blockquote>`;
+
+  it('keeps only what the sender wrote and returns the quoted message apart', () => {
+    expect(splitReplyQuote(`${quote('consegui aqui')}\n<p>maravilha</p>`)).toEqual({
+      quote: { messageId: '1796148139008', authorMri: '8:orgid:abc', authorName: 'Ana Souza', preview: 'consegui aqui' },
+      content: '\n<p>maravilha</p>',
+    });
+  });
+
+  it('handles a reply wrapped in a div with bare text after the quote', () => {
+    const result = splitReplyQuote(`<div>\n${quote('texto &amp; mais…')}\nmais facil assim</div>`);
+    expect(result.quote?.preview).toBe('texto & mais…');
+    expect(result.content).toBe('<div>\n\nmais facil assim</div>');
+  });
+
+  it('leaves messages without a Reply quote untouched, including plain blockquotes', () => {
+    const plain = '<blockquote><p>citação comum</p></blockquote><p>oi</p>';
+    expect(splitReplyQuote(plain)).toEqual({ content: plain });
   });
 });

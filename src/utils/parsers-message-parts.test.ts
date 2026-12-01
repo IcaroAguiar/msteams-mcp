@@ -140,6 +140,11 @@ describe('splitReplyQuote', () => {
     expect(result.content).toBe('<div>\n\nmais facil assim</div>');
   });
 
+  it('leaves a quote with a nested blockquote whole instead of splitting it wrongly', () => {
+    const nested = `${quote('<blockquote>dentro</blockquote>fim')}<p>oi</p>`;
+    expect(splitReplyQuote(nested)).toEqual({ content: nested });
+  });
+
   it('leaves messages without a Reply quote untouched, including plain blockquotes', () => {
     const plain = '<blockquote><p>citação comum</p></blockquote><p>oi</p>';
     expect(splitReplyQuote(plain)).toEqual({ content: plain });

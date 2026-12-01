@@ -195,6 +195,8 @@ export function splitReplyQuote(content: string): { quote?: ReplyQuote; content:
   const match = content.match(REPLY_QUOTE);
   if (!match) return { content };
   const [whole, inner] = match;
+  // A nested blockquote would end the match early and split the quote wrongly: leave it whole.
+  if (/<blockquote\b/i.test(inner)) return { content };
   const open = whole.slice(0, whole.indexOf('>') + 1);
   const author = inner.match(/<strong\b([^>]*)>([\s\S]*?)<\/strong>/i);
   const preview = inner.match(/<p\b[^>]*itemprop="preview"[^>]*>([\s\S]*?)<\/p>/i);

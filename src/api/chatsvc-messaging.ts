@@ -412,7 +412,7 @@ export function toThreadMessage(msg: RawChatsvcMessage, conversationId: string, 
   const systemEvent = parseSystemEvent(contentType, content);
   const reply = systemEvent ? { content } : splitReplyQuote(content);
   const keepsLinks = !systemEvent || systemEvent.type === 'call_recording' || systemEvent.type === 'call_transcript';
-  const links = keepsLinks ? extractLinks(content) : [];
+  const links = keepsLinks ? extractLinks(reply.content) : [];
   const attachments = systemEvent ? [] : extractAttachments(msg);
 
   const when = formatHumanReadableDate(timestamp);

@@ -210,7 +210,7 @@ export async function getActivityFeed(
     const reply = splitReplyQuote(content);
 
     // Extract links before stripping HTML
-    const links = extractLinks(content);
+    const links = extractLinks(reply.content);
 
     activities.push({
       id,

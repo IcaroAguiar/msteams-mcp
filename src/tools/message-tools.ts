@@ -1074,6 +1074,7 @@ async function handleGetMessage(
       links: msg.links,
       attachments: msg.attachments,
       systemEvent: msg.systemEvent,
+      replyTo: msg.replyTo,
       threadRootId: msg.threadRootId,
       isThreadReply: msg.isThreadReply,
       reactions: msg.reactions,

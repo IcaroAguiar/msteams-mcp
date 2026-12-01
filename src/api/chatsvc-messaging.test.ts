@@ -452,9 +452,10 @@ describe('toThreadMessage links on system events', () => {
 
 describe('toThreadMessage on a quoted reply', () => {
   it('returns only the reply in content and the quoted message in replyTo', () => {
-    const content = '<blockquote itemscope itemtype="http://schema.skype.com/Reply" itemid="1700000000001"><strong itemprop="mri" itemid="8:orgid:other">Ana Souza</strong><span itemprop="time" itemid="1700000000001"></span><p itemprop="preview">consegui aqui</p></blockquote>\n<p>maravilha</p>';
+    const content = '<blockquote itemscope itemtype="http://schema.skype.com/Reply" itemid="1700000000001"><strong itemprop="mri" itemid="8:orgid:other">Ana Souza</strong><span itemprop="time" itemid="1700000000001"></span><p itemprop="preview">consegui aqui <a href="https://example.com/citado">link</a></p></blockquote>\n<p>maravilha</p>';
     const message = toThreadMessage({ id: '1700000000002', messagetype: 'RichText/Html', content, from: '8:orgid:me' }, '19:c@thread.v2', '8:orgid:me');
     expect(message?.content).toBe('maravilha');
-    expect(message?.replyTo).toEqual({ messageId: '1700000000001', authorMri: '8:orgid:other', authorName: 'Ana Souza', preview: 'consegui aqui' });
+    expect(message?.links).toBeUndefined();
+    expect(message?.replyTo).toEqual({ messageId: '1700000000001', authorMri: '8:orgid:other', authorName: 'Ana Souza', preview: 'consegui aqui link' });
   });
 });

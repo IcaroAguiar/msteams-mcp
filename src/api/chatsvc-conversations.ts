@@ -10,6 +10,7 @@ import { CHATSVC_API, getSkypeAuthHeaders } from '../utils/api-config.js';
 import { type Result, ok } from '../types/result.js';
 import { requireMessageAuthWithConfig } from '../utils/auth-guards.js';
 import { stripHtml } from '../utils/parsers.js';
+import { splitReplyQuote } from '../utils/parsers-message-parts.js';
 import { DEFAULT_THREAD_LIMIT } from '../constants.js';
 
 /** Maximum length of a last-message preview before truncation. */
@@ -76,7 +77,7 @@ export function parseConversation(raw: Record<string, unknown>): ChatSummary | n
     chatType: classifyChatType(id),
     lastMessageTime,
     lastMessageFrom,
-    lastMessagePreview: truncatePreview(stripHtml(rawContent)),
+    lastMessagePreview: truncatePreview(stripHtml(splitReplyQuote(rawContent).content)),
   };
 }
 

@@ -15,7 +15,7 @@ import { stripHtml, extractLinks, buildMessageLink, buildOneOnOneConversationId,
 import { resolveNames } from './profile-api.js';
 import { SELF_CHAT_ID, MRI_ORGID_PREFIX, DEFAULT_WAIT_SECONDS, DEFAULT_WAIT_INTERVAL_SECONDS, MAX_WAIT_SECONDS } from '../constants.js';
 import { formatHumanReadableDate } from './chatsvc-common.js';
-import { extractAttachments, parseSystemEvent, type MessageAttachment } from '../utils/parsers-message-parts.js';
+import { extractAttachments, parseSystemEvent, splitReplyQuote, type MessageAttachment, type ReplyQuote } from '../utils/parsers-message-parts.js';
 import type { OutgoingAttachments } from './upload-api.js';
 import type { RawChatsvcMessage, RawConversationResponse, RawCreateThreadResponse } from '../types/api-responses.js';
 
@@ -50,6 +50,8 @@ export interface ThreadMessage {
   links?: ExtractedLink[];
   attachments?: MessageAttachment[];
   systemEvent?: string;
+  /** The message this one quotes (Teams "Reply"); its text is not repeated in content. */
+  replyTo?: ReplyQuote;
   /** For channel messages: the ID of the thread root post (if this is a reply within a thread) */
   threadRootId?: string;
   /** True if this message is a reply within a channel thread (not a top-level post) */
@@ -408,8 +410,9 @@ export function toThreadMessage(msg: RawChatsvcMessage, conversationId: string, 
     : undefined;
 
   const systemEvent = parseSystemEvent(contentType, content);
+  const reply = systemEvent ? { content } : splitReplyQuote(content);
   const keepsLinks = !systemEvent || systemEvent.type === 'call_recording' || systemEvent.type === 'call_transcript';
-  const links = keepsLinks ? extractLinks(content) : [];
+  const links = keepsLinks ? extractLinks(reply.content) : [];
   const attachments = systemEvent ? [] : extractAttachments(msg);
 
   const when = formatHumanReadableDate(timestamp);
@@ -417,9 +420,10 @@ export function toThreadMessage(msg: RawChatsvcMessage, conversationId: string, 
 
   return {
     id,
-    content: systemEvent ? systemEvent.summary : stripHtml(content),
+    content: systemEvent ? systemEvent.summary : stripHtml(reply.content),
     contentType,
     systemEvent: systemEvent?.type,
+    replyTo: reply.quote,
     sender: {
       mri: fromMri,
       displayName,

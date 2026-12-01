@@ -11,6 +11,7 @@ import { requireMessageAuthWithConfig, getTeamsBaseUrl, getTenantId } from '../u
 import { stripHtml, extractLinks, buildMessageLink, extractActivityTimestamp, type ExtractedLink } from '../utils/parsers.js';
 import { DEFAULT_ACTIVITY_LIMIT, VIRTUAL_CONVERSATION_PREFIX } from '../constants.js';
 import type { RawChatsvcMessage } from '../types/api-responses.js';
+import { splitReplyQuote, type ReplyQuote } from '../utils/parsers-message-parts.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -44,6 +45,8 @@ export interface ActivityItem {
   activityLink?: string;
   /** Links extracted from content. */
   links?: ExtractedLink[];
+  /** The message this one quotes (Teams "Reply"); its text is not repeated in content. */
+  replyTo?: ReplyQuote;
 }
 
 /** Result of fetching the activity feed. */
@@ -204,13 +207,16 @@ export async function getActivityFeed(
 
     const activityType = detectActivityType(msg);
 
+    const reply = splitReplyQuote(content);
+
     // Extract links before stripping HTML
-    const links = extractLinks(content);
+    const links = extractLinks(reply.content);
 
     activities.push({
       id,
       type: activityType,
-      content: stripHtml(content),
+      content: stripHtml(reply.content),
+      replyTo: reply.quote,
       contentType,
       sender: {
         mri: fromMri,

@@ -175,3 +175,39 @@ export function parseSystemEvent(messageType: string, content: string): SystemEv
   const name = messageType.split('/').pop() ?? messageType;
   return { type: name.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase(), summary: `Teams event: ${messageType}` };
 }
+
+/** The message a Teams reply quotes, kept apart from what the sender wrote. */
+export interface ReplyQuote {
+  messageId?: string;
+  authorMri?: string;
+  authorName?: string;
+  /** The quoted text as Teams stored it: a preview that may end in "…". */
+  preview: string;
+}
+
+const REPLY_QUOTE = /<blockquote\b[^>]*itemtype="http:\/\/schema\.skype\.com\/Reply"[^>]*>([\s\S]*?)<\/blockquote>/i;
+
+/**
+ * Splits a Teams reply into the quoted message and the sender's own HTML.
+ * Without this, stripping the HTML glues the quoted author and text to the reply.
+ */
+export function splitReplyQuote(content: string): { quote?: ReplyQuote; content: string } {
+  const match = content.match(REPLY_QUOTE);
+  if (!match) return { content };
+  const [whole, inner] = match;
+  // A nested blockquote would end the match early and split the quote wrongly: leave it whole.
+  if (/<blockquote\b/i.test(inner)) return { content };
+  const open = whole.slice(0, whole.indexOf('>') + 1);
+  const author = inner.match(/<strong\b([^>]*)>([\s\S]*?)<\/strong>/i);
+  const preview = inner.match(/<p\b[^>]*itemprop="preview"[^>]*>([\s\S]*?)<\/p>/i);
+  const authorAttrs = author ? attributes(`<strong ${author[1]}>`) : {};
+  return {
+    quote: {
+      messageId: attributes(open).itemid || undefined,
+      authorMri: authorAttrs.itemid || undefined,
+      authorName: author ? stripHtml(author[2]) || undefined : undefined,
+      preview: preview ? stripHtml(preview[1]) : '',
+    },
+    content: content.replace(whole, ''),
+  };
+}

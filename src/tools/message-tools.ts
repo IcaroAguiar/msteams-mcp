@@ -490,7 +490,7 @@ const getFollowedThreadsToolDefinition: Tool = {
 
 const getMessageToolDefinition: Tool = {
   name: 'teams_get_message',
-  description: 'Get a single message by ID with full content. Works for messages of any age - no retention limit. Includes reactions (individual reactors) and reactionSummary (counts per emoji) when present. Pasted images and attached files are listed in attachments (an image-only message has empty content); save them locally with teams_download_attachment. System events (calls, members joining, chat renames) carry systemEvent and a readable summary in content. Use this to resolve truncated search results, saved message stubs, or retrieve any specific message when you have the conversationId and messageId.',
+  description: 'Get a single message by ID with full content. Works for messages of any age - no retention limit. Includes reactions (individual reactors) and reactionSummary (counts per emoji) when present. Pasted images and attached files are listed in attachments (an image-only message has empty content); save them locally with teams_download_attachment. System events (calls, members joining, chat renames) carry systemEvent and a readable summary in content. A quoted reply carries the quoted message in replyTo (messageId, authorName, preview); content holds only what the sender wrote. Use this to resolve truncated search results, saved message stubs, or retrieve any specific message when you have the conversationId and messageId.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -1074,6 +1074,7 @@ async function handleGetMessage(
       links: msg.links,
       attachments: msg.attachments,
       systemEvent: msg.systemEvent,
+      replyTo: msg.replyTo,
       threadRootId: msg.threadRootId,
       isThreadReply: msg.isThreadReply,
       reactions: msg.reactions,

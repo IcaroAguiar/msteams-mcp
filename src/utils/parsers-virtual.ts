@@ -1,8 +1,6 @@
-
 import type { ExtractedLink } from '../types/teams.js';
 import { extractLinks, stripHtml } from './parsers-html.js';
 import { extractActivityTimestamp, buildMessageLink, type LinkContext } from './parsers-identifiers.js';
-
 
 export interface VirtualConversationItem {
   id: string;
@@ -89,7 +87,6 @@ export function parseVirtualConversationMessage(
     links: links.length > 0 ? links : undefined,
   };
 }
-
 
 export interface TranscriptEntry {
   startTime: string;

@@ -1,4 +1,3 @@
-
 type LogLevel = 'error' | 'warn' | 'info' | 'debug';
 
 const LEVEL_PRIORITY: Record<LogLevel, number> = {

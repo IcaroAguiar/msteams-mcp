@@ -1,4 +1,3 @@
-
 export enum ErrorCode {
   AUTH_REQUIRED = 'AUTH_REQUIRED',
   AUTH_EXPIRED = 'AUTH_EXPIRED',

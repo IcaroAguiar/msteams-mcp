@@ -1,10 +1,8 @@
-
 import { httpRequest } from '../utils/http.js';
 import { TAGS_API, getSkypeAuthHeaders } from '../utils/api-config.js';
 import { type Result, ok, err } from '../types/result.js';
 import { ErrorCode, createError } from '../types/errors.js';
 import { requireSkypeSpacesAuth, getRegionConfig } from '../utils/auth-guards.js';
-
 
 interface TeamTag {
   id: string;
@@ -17,7 +15,6 @@ export interface ListTagsResult {
   count: number;
   tags: TeamTag[];
 }
-
 
 export async function listTeamTags(
   teamId: string

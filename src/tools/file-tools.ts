@@ -1,4 +1,3 @@
-
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolResult } from './index.js';
@@ -10,7 +9,6 @@ import {
   DEFAULT_FILES_PAGE_SIZE,
   MAX_FILES_PAGE_SIZE,
 } from '../constants.js';
-
 
 const GetSharedFilesInputSchema = z.object({
   conversationId: z.string().min(1),
@@ -28,7 +26,6 @@ const DownloadFileInputSchema = z.object({
   url: z.string().url(),
   outputPath: z.string().min(1),
 });
-
 
 const getSharedFilesToolDefinition: Tool = {
   name: 'teams_get_shared_files',
@@ -53,7 +50,6 @@ const getSharedFilesToolDefinition: Tool = {
   },
 };
 
-
 async function handleGetSharedFiles(
   input: z.infer<typeof GetSharedFilesInputSchema>
 ): Promise<ToolResult> {
@@ -69,7 +65,6 @@ async function handleGetSharedFiles(
     ...(value.skipToken ? { skipToken: value.skipToken, hasMore: true } : { hasMore: false }),
   }));
 }
-
 
 const getSharedFilesTool: RegisteredTool<typeof GetSharedFilesInputSchema> = {
   definition: getSharedFilesToolDefinition,

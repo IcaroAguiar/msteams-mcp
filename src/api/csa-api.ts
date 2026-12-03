@@ -1,4 +1,3 @@
-
 import { httpRequest } from '../utils/http.js';
 import { CSA_API, getCsaHeaders } from '../utils/api-config.js';
 import { ErrorCode, createError } from '../types/errors.js';
@@ -191,7 +190,6 @@ export async function getMyTeamsAndChannels(): Promise<Result<TeamsListResult>> 
 
   return ok({ teams });
 }
-
 
 interface CustomEmoji {
   id: string;

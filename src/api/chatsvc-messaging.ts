@@ -1,4 +1,3 @@
-
 import { httpRequest } from '../utils/http.js';
 import { CHATSVC_API, getMessagingHeaders, getSkypeAuthHeaders } from '../utils/api-config.js';
 import { ErrorCode, createError } from '../types/errors.js';
@@ -12,7 +11,6 @@ import { formatHumanReadableDate } from './chatsvc-common.js';
 import { extractAttachments, parseSystemEvent, splitReplyQuote, type MessageAttachment, type ReplyQuote } from '../utils/parsers-message-parts.js';
 import type { OutgoingAttachments } from './upload-api.js';
 import type { RawChatsvcMessage, RawConversationResponse, RawCreateThreadResponse } from '../types/api-responses.js';
-
 
 export interface SendMessageResult {
   messageId: string;
@@ -93,7 +91,6 @@ export interface CreateGroupChatResult {
   topic?: string;
   note?: string;
 }
-
 
 /**
  * Generates a Teams client message ID.
@@ -199,6 +196,7 @@ export async function sendMessage(
 
   let response = await httpRequest<{ OriginalArrivalTime?: number }>(url, requestInit);
 
+  // Teams creates the thread on the first message, so a 404 on a 1:1 chat triggers creation and one retry.
   if (!response.ok && response.error.code === ErrorCode.NOT_FOUND) {
     const memberIds = extractOneOnOneMemberIds(conversationId);
     if (memberIds) {
@@ -242,7 +240,6 @@ async function createOneOnOneThread(
   }
   return ok(undefined);
 }
-
 
 export async function getMessage(
   conversationId: string,
@@ -341,7 +338,6 @@ export function toThreadMessage(msg: RawChatsvcMessage, conversationId: string, 
   };
 }
 
-
 export async function getThreadMessages(
   conversationId: string,
   options: { limit?: number; startTime?: number; order?: 'asc' | 'desc'; replyToMessageId?: string; cursor?: string } = {}
@@ -439,7 +435,6 @@ export function cursorFromBackwardLink(backwardLink: string | undefined): string
   }
 }
 
-
 export async function editMessage(
   conversationId: string,
   messageId: string,
@@ -520,7 +515,6 @@ export async function deleteMessage(
     conversationId,
   });
 }
-
 
 export async function getConversationProperties(
   conversationId: string
@@ -662,7 +656,6 @@ export async function extractParticipantNames(
   return ok(result);
 }
 
-
 export function getOneOnOneChatId(
   otherUserIdentifier: string
 ): Result<GetOneOnOneChatResult> {
@@ -703,7 +696,6 @@ export function getOneOnOneChatId(
     currentUserId,
   });
 }
-
 
 export async function createGroupChat(
   memberIdentifiers: string[],
@@ -817,7 +809,6 @@ export async function createGroupChat(
     topic,
   });
 }
-
 
 function timestampFromIdOrNow(id: string): string {
   const parsed = parseInt(id, 10);
@@ -1057,7 +1048,6 @@ export function buildOneOnOneThreadBody(memberIds: string[]): Record<string, unk
   };
 }
 
-
 export interface WaitForReplyResult {
   timedOut: boolean;
   after: string;
@@ -1176,7 +1166,6 @@ export async function waitForReply(
     waitedSeconds,
   });
 }
-
 
 async function enrichReactionNamesFromProfiles(reactions?: Reaction[]): Promise<void> {
   if (!reactions || reactions.length === 0) return;

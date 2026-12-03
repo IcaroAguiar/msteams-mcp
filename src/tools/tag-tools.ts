@@ -1,16 +1,13 @@
-
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolResult } from './index.js';
 import { listTeamTags } from '../api/tags-api.js';
 import { handleApiResult } from './index.js';
 
-
 const GetTagsInputSchema = z.object({
   teamId: z.string().min(1, 'Team ID cannot be empty'),
   query: z.string().optional(),
 });
-
 
 const getTagsDefinition: Tool = {
   name: 'teams_get_tags',
@@ -32,7 +29,6 @@ To @mention a tag in a message, use the tag MRI format: @[TagName](tag:{tagId}).
     required: ['teamId'],
   },
 };
-
 
 async function handleGetTags(
   input: z.infer<typeof GetTagsInputSchema>
@@ -63,7 +59,6 @@ async function handleGetTags(
     };
   });
 }
-
 
 const getTagsTool: RegisteredTool<typeof GetTagsInputSchema> = {
   definition: getTagsDefinition,

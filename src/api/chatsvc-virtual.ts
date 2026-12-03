@@ -1,4 +1,3 @@
-
 import { httpRequest } from '../utils/http.js';
 import { CHATSVC_API, getSkypeAuthHeaders } from '../utils/api-config.js';
 import { type Result, ok, err } from '../types/result.js';
@@ -6,7 +5,6 @@ import { ErrorCode, createError } from '../types/errors.js';
 import { requireMessageAuthWithConfig, getTeamsBaseUrl, getTenantId } from '../utils/auth-guards.js';
 import { parseVirtualConversationMessage, type ExtractedLink } from '../utils/parsers.js';
 import { SAVED_MESSAGES_ID, FOLLOWED_THREADS_ID } from '../constants.js';
-
 
 export interface SaveMessageResult {
   conversationId: string;
@@ -52,7 +50,6 @@ export interface GetFollowedThreadsResult {
   threads: FollowedThread[];
 }
 
-
 const SAVED_MESSAGE_PATTERN = /_M_(\d+)$/;
 
 const FOLLOWED_THREAD_PATTERN = /_P_(\d+)_Threads$/;
@@ -67,7 +64,6 @@ interface VirtualConversationItem {
   sourceReferenceId?: string;
   messageLink?: string;
 }
-
 
 async function fetchVirtualConversation(
   virtualConversationId: string,
@@ -128,7 +124,6 @@ async function fetchVirtualConversation(
 
   return ok(items);
 }
-
 
 export async function getSavedMessages(
   options: { limit?: number } = {}

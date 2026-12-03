@@ -1,4 +1,3 @@
-
 const humanReadableDateFormatter = new Intl.DateTimeFormat('en-US', {
   weekday: 'long',
   day: 'numeric',

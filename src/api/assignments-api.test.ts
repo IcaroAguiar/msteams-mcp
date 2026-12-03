@@ -1,4 +1,3 @@
-
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { httpRequest } from '../utils/http.js';
 import { requireAssignmentsTokenAsync } from '../utils/auth-guards.js';
@@ -217,7 +216,6 @@ describe('actOnSubmission', () => {
     expect((opts as { method: string }).method).toBe('PATCH');
   });
 });
-
 
 describe('Assignments regression cases', () => {
   it('exposes and follows server pagination without rebuilding its cursor', async () => {

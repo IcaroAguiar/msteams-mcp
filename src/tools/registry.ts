@@ -1,4 +1,3 @@
-
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { z } from 'zod';
 import type { ToolResult } from './index.js';
@@ -19,7 +18,6 @@ import { fileTools } from './file-tools.js';
 import { tagTools } from './tag-tools.js';
 import { assignmentTools } from './assignment-tools.js';
 import { tabTools } from './tab-tools.js';
-
 
 const allTools: RegistryEntry[] = [
   ...searchTools,
@@ -57,7 +55,6 @@ const readTools = new Set([
 function allowed(name: string): boolean {
   return process.env.TEAMS_READ_ONLY !== '1' || readTools.has(name);
 }
-
 
 export function getToolDefinitions(): Tool[] {
   return allTools.filter(tool => allowed(tool.definition.name)).map(tool => tool.definition);

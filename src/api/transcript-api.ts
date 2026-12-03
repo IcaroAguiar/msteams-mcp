@@ -1,10 +1,8 @@
-
 import { httpRequest } from '../utils/http.js';
 import { type Result, ok, err } from '../types/result.js';
 import { ErrorCode, createError } from '../types/errors.js';
 import { requireSubstrateTokenAsync } from '../utils/auth-guards.js';
 import { formatTranscriptText, type TranscriptEntry } from '../utils/parsers.js';
-
 
 export interface TranscriptResult {
   meetingTitle?: string;
@@ -16,7 +14,6 @@ export interface TranscriptResult {
   entryCount: number;
   speakers: string[];
 }
-
 
 const WORKING_SET_FILES_URL = 'https://substrate.office.com/api/beta/me/WorkingSetFiles/';
 
@@ -30,7 +27,6 @@ const WORKING_SET_SELECT = [
   'ItemProperties/Default/TranscriptJson',
   'ItemProperties/Default/DocumentLink',
 ].join(',');
-
 
 export async function getTranscriptContent(
   threadId: string,

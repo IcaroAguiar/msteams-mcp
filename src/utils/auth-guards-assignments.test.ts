@@ -1,4 +1,3 @@
-
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ErrorCode, createError } from '../types/errors.js';
 import { ok, err } from '../types/result.js';

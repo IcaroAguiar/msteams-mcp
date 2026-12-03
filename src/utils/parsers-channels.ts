@@ -1,4 +1,3 @@
-
 export interface ChannelSearchResult {
   channelId: string;
   channelName: string;

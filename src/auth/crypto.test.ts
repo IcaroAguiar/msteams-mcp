@@ -1,4 +1,3 @@
-
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { randomBytes } from 'node:crypto';
 import { encrypt, decrypt, type EncryptedData } from './crypto.js';

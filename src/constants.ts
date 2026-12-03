@@ -1,7 +1,4 @@
-
-
 export const MIN_CONTENT_LENGTH = 5;
-
 
 export const DEFAULT_PAGE_SIZE = 25;
 
@@ -23,7 +20,6 @@ export const DEFAULT_CHANNEL_LIMIT = 10;
 
 export const MAX_CHANNEL_LIMIT = 50;
 
-
 export const DOWNLOAD_INACTIVITY_TIMEOUT_MS = 30000;
 
 export const MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024;
@@ -34,10 +30,7 @@ export const OVERLAY_STEP_PAUSE_MS = 1500;
 
 export const OVERLAY_COMPLETE_PAUSE_MS = 2000;
 
-
 export const SESSION_EXPIRY_HOURS = 12;
-
-
 
 export const VIRTUAL_CONVERSATION_PREFIX = '48:';
 
@@ -49,9 +42,7 @@ export const SAVED_MESSAGES_ID = '48:saved';
 
 export const FOLLOWED_THREADS_ID = '48:threads';
 
-
 export const DEFAULT_ACTIVITY_LIMIT = 50;
-
 
 export const DEFAULT_WAIT_SECONDS = 60;
 
@@ -64,13 +55,11 @@ export const MAX_WAIT_SECONDS = 110;
 
 export const DEFAULT_WAIT_INTERVAL_SECONDS = 5;
 
-
 export const DEFAULT_MEETING_DAYS_AHEAD = 7;
 
 export const DEFAULT_MEETING_LIMIT = 50;
 
 export const MAX_MEETING_LIMIT = 200;
-
 
 export const DEFAULT_FILES_PAGE_SIZE = 25;
 
@@ -84,18 +73,15 @@ export const MAX_NOTES_TEXT_CHARS = 100_000;
 
 export const MAX_LOOP_HTML_BYTES = 5 * 1024 * 1024;
 
-
 export const TOKEN_REFRESH_THRESHOLD_MS = 10 * 60 * 1000;
 
 export const ASSIGNMENTS_UNAVAILABLE_TTL_MS = 30 * 60 * 1000;
-
 
 export const MRI_TYPE_PREFIX = '8:';
 
 export const ORGID_PREFIX = 'orgid:';
 
 export const MRI_ORGID_PREFIX = `${MRI_TYPE_PREFIX}${ORGID_PREFIX}`;
-
 
 export interface StandardEmoji {
   key: string;

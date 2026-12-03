@@ -1,4 +1,3 @@
-
 import { ErrorCode, createError, type McpError } from '../types/errors.js';
 import { type Result, err, ok } from '../types/result.js';
 import {
@@ -19,12 +18,10 @@ import { DEFAULT_TEAMS_BASE_URL } from './api-config.js';
 import { TOKEN_REFRESH_THRESHOLD_MS, ASSIGNMENTS_UNAVAILABLE_TTL_MS } from '../constants.js';
 import { refreshTokensViaBrowser, refreshAssignmentsToken, refreshGraphToken } from '../auth/token-refresh.js';
 
-
 export interface CsaAuthInfo {
   auth: MessageAuthInfo;
   csaToken: string;
 }
-
 
 export async function requireSubstrateTokenAsync(): Promise<Result<string, McpError>> {
   const substrate = extractSubstrateToken();
@@ -32,6 +29,7 @@ export async function requireSubstrateTokenAsync(): Promise<Result<string, McpEr
     await refreshTokensViaBrowser();
   }
 
+  // A failed refresh can still leave a cached token valid until its original expiry.
   const token = getValidSubstrateToken();
   if (!token) {
     return err(createError(
@@ -58,6 +56,7 @@ function onDemandTokenGuard(
       if (unavailable && Date.now() < unavailable.until) {
         return current ? ok(current.token) : err(unavailable.error);
       }
+      // Share one refresh so concurrent callers do not request the same credential repeatedly.
       if (!pending) {
         pending = refresh().then(result => {
           if (!result.ok && result.error.code === ErrorCode.ACCESS_DENIED) {
@@ -150,14 +149,12 @@ export function requireSkypeSpacesAuthWithConfig(): Result<SkypeSpacesAuthWithCo
   return ok({ ...authResult.value, regionConfig });
 }
 
-
 export function handleSubstrateError<T>(response: Result<T, McpError>): Result<T, McpError> {
   if (!response.ok && response.error.code === ErrorCode.AUTH_EXPIRED) {
     clearTokenCache();
   }
   return response;
 }
-
 
 const DEFAULT_REGION = 'amer';
 
@@ -220,7 +217,6 @@ export function clearRegionCache(): void {
   cachedRegionConfig = undefined;
   cachedTenantId = undefined;
 }
-
 
 let cachedTenantId: string | null | undefined = undefined;
 

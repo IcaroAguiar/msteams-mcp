@@ -1,4 +1,3 @@
-
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { FLAG_ALIASES, positionalProp, requiredProps, schemaProps, shortName } from './resolve.js';
 import { bold, dim, termWidth, wrap } from './render.js';

@@ -1,4 +1,3 @@
-
 import type { TeamsSearchResult, EmailSearchResult, EmailType } from '../types/teams.js';
 import { MIN_CONTENT_LENGTH } from '../constants.js';
 import { extractLinks, stripHtml } from './parsers-html.js';
@@ -127,7 +126,6 @@ export function parseSearchResults(
 
   return { results, total };
 }
-
 
 const CALENDAR_RESPONSE_PREFIXES = [
   'accepted:',

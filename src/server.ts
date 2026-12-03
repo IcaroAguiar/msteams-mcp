@@ -1,4 +1,3 @@
-
 import { createRequire } from 'module';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 
@@ -32,7 +31,6 @@ import { getToolDefinitions, invokeTool } from './tools/registry.js';
 import { ErrorCode, createError, type McpError } from './types/errors.js';
 import * as log from './utils/logger.js';
 
-
 export class TeamsServer {
 
   private formatError(error: McpError) {
@@ -65,9 +63,7 @@ export class TeamsServer {
     };
   }
 
-
   private static readonly AUTH_TOOL_NAMES = new Set(['teams_login', 'teams_status']);
-
 
   async createServer(): Promise<Server> {
     const server = new Server(
@@ -239,7 +235,6 @@ export class TeamsServer {
     return server;
   }
 }
-
 
 export async function createServer(): Promise<Server> {
   const teamsServer = new TeamsServer();

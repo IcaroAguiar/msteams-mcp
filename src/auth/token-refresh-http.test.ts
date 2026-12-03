@@ -1,4 +1,3 @@
-
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('./session-store.js', () => ({
@@ -11,7 +10,6 @@ vi.mock('./session-store.js', () => ({
 import { refreshTokensViaHttp } from './token-refresh-http.js';
 import { readSessionState, writeSessionState, clearTokenCache, getTeamsOrigin } from './session-store.js';
 import type { SessionState } from './session-store.js';
-
 
 const MOCK_HOME_ACCOUNT_ID = 'user-guid.tenant-guid';
 const MOCK_CLIENT_ID = '5e3ce6c0-2b1f-4285-8d4b-75ee78787346';
@@ -122,7 +120,6 @@ function makeTokenResponse(scope: string, expiresIn = 3600) {
     ext_expires_in: expiresIn + 3600,
   };
 }
-
 
 describe('refreshTokensViaHttp', () => {
   beforeEach(() => {

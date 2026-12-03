@@ -1,4 +1,3 @@
-
 import { describe, it, expect } from 'vitest';
 import { getToolDefinitions } from '../tools/registry.js';
 import {

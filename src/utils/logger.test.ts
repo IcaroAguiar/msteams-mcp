@@ -1,4 +1,3 @@
-
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { error, warn, info, debug, setLogLevel } from './logger.js';
 

@@ -1,10 +1,8 @@
-
 import { httpRequest } from '../utils/http.js';
 import { CHATSVC_API, getSkypeAuthHeaders } from '../utils/api-config.js';
 import { type Result, ok } from '../types/result.js';
 import { requireMessageAuthWithConfig } from '../utils/auth-guards.js';
 import type { RawConsumptionHorizonsResponse } from '../types/api-responses.js';
-
 
 export interface ConsumptionHorizonInfo {
   conversationId: string;
@@ -21,7 +19,6 @@ export interface MarkAsReadResult {
   conversationId: string;
   markedUpTo: string;
 }
-
 
 export async function getConsumptionHorizon(
   conversationId: string
@@ -177,7 +174,6 @@ export async function getUnreadStatus(
     latestMessageId,
   });
 }
-
 
 interface UnreadConversation {
   conversationId: string;

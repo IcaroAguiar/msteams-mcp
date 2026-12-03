@@ -1,4 +1,3 @@
-
 const COLOUR = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
 
 export const bold = (text: string): string => (COLOUR ? `\x1b[1m${text}\x1b[0m` : text);

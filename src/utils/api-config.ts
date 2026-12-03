@@ -1,13 +1,10 @@
-
 import { NOTIFICATIONS_ID } from '../constants.js';
-
 
 export const DEFAULT_TEAMS_BASE_URL = 'https://teams.microsoft.com';
 
 export const DEFAULT_SUBSTRATE_BASE_URL = 'https://substrate.office.com';
 
 const DEFAULT_ASSIGNMENTS_BASE_URL = 'https://assignments.edu.cloud.microsoft';
-
 
 export const SUBSTRATE_API = {
   search: `${DEFAULT_SUBSTRATE_BASE_URL}/searchservice/api/v2/query`,
@@ -20,7 +17,6 @@ export const SUBSTRATE_API = {
   
   channelSearch: `${DEFAULT_SUBSTRATE_BASE_URL}/search/api/v1/suggestions?scenario=powerbar&setflight=TurnOffMPLSuppressionTeams,EnableTeamsChannelDomainPowerbar&domain=TeamsChannel`,
 } as const;
-
 
 export const CHATSVC_API = {
   messages: (region: string, conversationId: string, replyToMessageId?: string, baseUrl = DEFAULT_TEAMS_BASE_URL) => {
@@ -67,14 +63,12 @@ export const CHATSVC_API = {
     `${baseUrl}/api/chatsvc/${region}/v1/users/ME/drafts`,
 } as const;
 
-
 export const CALENDAR_API = {
   calendarView: (regionPartition: string, hasPartition: boolean, baseUrl = DEFAULT_TEAMS_BASE_URL) =>
     hasPartition
       ? `${baseUrl}/api/mt/part/${regionPartition}/v2.1/me/calendars/calendarView`
       : `${baseUrl}/api/mt/${regionPartition}/v2.1/me/calendars/calendarView`,
 } as const;
-
 
 export const MT_API = {
   fetchShortProfile: (regionPartition: string, hasPartition: boolean, baseUrl = DEFAULT_TEAMS_BASE_URL) =>
@@ -83,14 +77,12 @@ export const MT_API = {
       : `${baseUrl}/api/mt/${regionPartition}/beta/users/fetchShortProfile?isMailAddress=false&enableGuest=true&skypeTeamsInfo=true`,
 } as const;
 
-
 export const TAGS_API = {
   teamTags: (regionPartition: string, hasPartition: boolean, teamId: string, baseUrl = DEFAULT_TEAMS_BASE_URL) =>
     hasPartition
       ? `${baseUrl}/api/mt/part/${regionPartition}/beta/teams/${encodeURIComponent(teamId)}/tags`
       : `${baseUrl}/api/mt/${regionPartition}/beta/teams/${encodeURIComponent(teamId)}/tags`,
 } as const;
-
 
 export const CSA_API = {
   conversationFolders: (region: string, baseUrl = DEFAULT_TEAMS_BASE_URL) =>
@@ -102,7 +94,6 @@ export const CSA_API = {
   customEmojis: (region: string, baseUrl = DEFAULT_TEAMS_BASE_URL) =>
     `${baseUrl}/api/csa/${region}/api/v1/customemoji/metadata`,
 } as const;
-
 
 export const ASSIGNMENTS_API = {
   myWork: (baseUrl = DEFAULT_ASSIGNMENTS_BASE_URL) =>
@@ -126,7 +117,6 @@ export const ASSIGNMENTS_API = {
   submissionUnsubmit: (classId: string, assignmentId: string, submissionId: string, baseUrl = DEFAULT_ASSIGNMENTS_BASE_URL) =>
     `${baseUrl}/api/v1.0/edu/classes/${encodeURIComponent(classId)}/assignments/${encodeURIComponent(assignmentId)}/submissions/${encodeURIComponent(submissionId)}/unsubmit`,
 } as const;
-
 
 export function getTeamsHeaders(baseUrl = DEFAULT_TEAMS_BASE_URL): Record<string, string> {
   return {

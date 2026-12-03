@@ -1,4 +1,3 @@
-
 import { httpRequest } from '../utils/http.js';
 import { CALENDAR_API, getTeamsHeaders } from '../utils/api-config.js';
 import { type Result, ok, err } from '../types/result.js';
@@ -8,7 +7,6 @@ import {
   DEFAULT_MEETING_LIMIT,
   DEFAULT_MEETING_DAYS_AHEAD,
 } from '../constants.js';
-
 
 interface MeetingOrganizer {
   name: string;
@@ -41,7 +39,6 @@ export interface CalendarViewResult {
   count: number;
   meetings: Meeting[];
 }
-
 
 function parseMeeting(raw: Record<string, unknown>): Meeting {
   let threadId: string | undefined;
@@ -125,7 +122,6 @@ function getSelectFields(): string {
     'subject',
   ].join(',');
 }
-
 
 export async function getCalendarView(
   options: CalendarViewOptions = {}

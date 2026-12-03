@@ -1,4 +1,3 @@
-
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolResult } from './index.js';
@@ -11,7 +10,6 @@ import {
 } from '../api/assignments-api.js';
 
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../constants.js';
-
 
 export const ListAssignmentsInputSchema = z.object({
   statusFilter: z.enum(['active', 'completed', 'all']).optional().default('active'),
@@ -30,7 +28,6 @@ export const SubmissionActionInputSchema = z.object({
   assignmentId: z.string().regex(ASSIGNMENT_ID_PATTERN),
   submissionId: z.string().regex(ASSIGNMENT_ID_PATTERN),
 });
-
 
 const listAssignmentsToolDefinition: Tool = {
   name: 'teams_list_assignments',
@@ -103,7 +100,6 @@ const submissionActionToolDefinition: Tool = {
   },
 };
 
-
 async function handleListAssignments(
   input: z.infer<typeof ListAssignmentsInputSchema>
 ): Promise<ToolResult> {
@@ -143,7 +139,6 @@ async function handleSubmissionAction(
     succeeded: true,
   }));
 }
-
 
 const listAssignmentsTool: RegisteredTool<typeof ListAssignmentsInputSchema> = {
   definition: listAssignmentsToolDefinition,

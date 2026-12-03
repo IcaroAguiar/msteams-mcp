@@ -1,4 +1,3 @@
-
 import { httpRequest } from '../utils/http.js';
 import { type Result, ok, err } from '../types/result.js';
 import { requireAssignmentsTokenAsync } from '../utils/auth-guards.js';
@@ -48,7 +47,6 @@ function validateNextLink(link: string, base?: string): string | null {
     return null;
   }
 }
-
 
 export type AssignmentStatusFilter = 'active' | 'completed' | 'all';
 
@@ -101,7 +99,6 @@ export interface ListAssignmentsResult {
   nextLink?: string;
 }
 
-
 interface RawOutcome {
   '@odata.type'?: string;
   points?: { points?: number } | null;
@@ -152,7 +149,6 @@ interface RawListResponse {
   '@odata.nextLink'?: string;
   value?: RawAssignment[];
 }
-
 
 function feedbackText(fb: RawOutcome['feedback']): string | undefined {
   if (!fb?.text) return undefined;
@@ -216,7 +212,6 @@ function parseAssignment(raw: RawAssignment): Assignment {
   };
 }
 
-
 const STATUS_PREFIX = "microsoft.education.assignments.api.educationAssignmentStatus";
 
 function buildStatusFilter(filter: AssignmentStatusFilter): string | null {
@@ -249,7 +244,6 @@ function rememberSyntheticPage(link: string, pageIds: string): void {
   }
   syntheticPages.set(link, pageIds);
 }
-
 
 export async function listMyAssignments(
   options: { statusFilter?: AssignmentStatusFilter; top?: number; nextLink?: string } = {}

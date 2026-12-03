@@ -1,4 +1,3 @@
-
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolResult } from './index.js';
@@ -14,7 +13,6 @@ import {
   MAX_CONTACTS_LIMIT,
 } from '../constants.js';
 
-
 const SearchPeopleInputSchema = z.object({
   query: z.string().min(1, 'Query cannot be empty'),
   limit: z.number().min(1).max(MAX_PEOPLE_LIMIT).optional().default(DEFAULT_PEOPLE_LIMIT),
@@ -27,7 +25,6 @@ const FrequentContactsInputSchema = z.object({
 const GetPersonInputSchema = z.object({
   mris: z.array(z.string().min(1)).min(1, 'At least one MRI is required'),
 });
-
 
 const getMeToolDefinition: Tool = {
   name: 'teams_get_me',
@@ -88,7 +85,6 @@ const getPersonToolDefinition: Tool = {
   },
 };
 
-
 async function handleGetMe(
   _input: Record<string, never>
 ): Promise<ToolResult> {
@@ -147,7 +143,6 @@ async function handleGetPerson(
     };
   });
 }
-
 
 const getMeTool: RegisteredTool<z.ZodObject<Record<string, never>>> = {
   definition: getMeToolDefinition,

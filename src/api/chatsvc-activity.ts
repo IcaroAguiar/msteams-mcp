@@ -1,4 +1,3 @@
-
 import { httpRequest } from '../utils/http.js';
 import { CHATSVC_API, getSkypeAuthHeaders } from '../utils/api-config.js';
 import { type Result, ok } from '../types/result.js';
@@ -7,7 +6,6 @@ import { stripHtml, extractLinks, buildMessageLink, extractActivityTimestamp, ty
 import { DEFAULT_ACTIVITY_LIMIT, VIRTUAL_CONVERSATION_PREFIX } from '../constants.js';
 import type { RawChatsvcMessage } from '../types/api-responses.js';
 import { splitReplyQuote, type ReplyQuote } from '../utils/parsers-message-parts.js';
-
 
 type ActivityType = 'mention' | 'reaction' | 'reply' | 'message' | 'unknown';
 
@@ -33,7 +31,6 @@ export interface GetActivityResult {
   syncState?: string;
 }
 
-
 function detectActivityType(msg: Record<string, unknown>): ActivityType {
   const content = msg.content as string || '';
   const messageType = msg.messagetype as string || '';
@@ -57,7 +54,6 @@ function detectActivityType(msg: Record<string, unknown>): ActivityType {
   
   return 'unknown';
 }
-
 
 export async function getActivityFeed(
   options: { limit?: number; syncState?: string } = {}

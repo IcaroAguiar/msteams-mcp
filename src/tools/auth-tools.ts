@@ -1,4 +1,3 @@
-
 import { createRequire } from 'module';
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -27,12 +26,10 @@ import * as log from '../utils/logger.js';
 import { resetAssignmentsAvailability, clearRegionCache } from '../utils/auth-guards.js';
 import { ensureAuthenticated } from '../browser/auth.js';
 
-
 export const LoginInputSchema = z.object({
   forceNew: z.boolean().optional().default(false),
   refresh: z.boolean().optional(),
 });
-
 
 const loginToolDefinition: Tool = {
   name: 'teams_login',
@@ -60,7 +57,6 @@ const statusToolDefinition: Tool = {
     properties: {},
   },
 };
-
 
 const TOKEN_VALID_THRESHOLD_MINUTES = 10;
 
@@ -187,7 +183,6 @@ async function handleStatus(): Promise<ToolResult> {
     },
   };
 }
-
 
 export const loginTool: RegisteredTool<typeof LoginInputSchema> = {
   definition: loginToolDefinition,

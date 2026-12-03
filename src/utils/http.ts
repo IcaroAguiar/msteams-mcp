@@ -1,4 +1,3 @@
-
 import { 
   ErrorCode, 
   createError, 
@@ -24,6 +23,7 @@ export interface HttpResponse<T = unknown> {
   truncated?: boolean;
 }
 
+// Keep Retry-After deadlines per host so a throttled service cannot block other services.
 const rateLimitedUntil = new Map<string, number>();
 
 function hostOf(url: string): string {
@@ -77,6 +77,7 @@ export async function httpRequest<T = unknown>(
         if (retryAfterMs > retryMaxDelayMs) return result;
       }
 
+      // Retry a mutation only on HTTP 429, when the server rejected the request before applying it.
       if (!result.error.retryable || (!idempotent && result.error.code !== ErrorCode.RATE_LIMITED)) {
         return result;
       }

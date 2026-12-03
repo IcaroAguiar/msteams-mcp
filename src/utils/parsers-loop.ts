@@ -1,4 +1,3 @@
-
 import { HTML_ENTITIES } from './html-entities.js';
 
 export interface FileAddTarget {

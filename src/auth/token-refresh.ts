@@ -1,4 +1,3 @@
-
 import { ErrorCode, createError } from '../types/errors.js';
 import { type Result, ok, err } from '../types/result.js';
 import {
@@ -17,6 +16,7 @@ import * as log from '../utils/logger.js';
 const CHROME_REFRESH_COOLDOWN_MS = 10 * 60 * 1000;
 let chromeRetryAfter = 0;
 
+// Serialize refreshes because HTTP and browser renewal both replace the saved session.
 let refreshQueue: Promise<unknown> = Promise.resolve();
 let coreRefresh: Promise<Result<void>> | undefined;
 

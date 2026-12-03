@@ -1,4 +1,3 @@
-
 import { describe, it, expect } from 'vitest';
 import {
   stripHtml,
@@ -899,7 +898,6 @@ describe('formatTranscriptText', () => {
   });
 });
 
-
 describe('parseChannelSuggestion', () => {
   it('parses a complete channel suggestion', () => {
     const result = parseChannelSuggestion({
@@ -1081,7 +1079,6 @@ describe('filterChannelsByName', () => {
   });
 });
 
-
 describe('parseVirtualConversationMessage', () => {
   const savedPattern = /_M_(\d+)$/;
   const followedPattern = /_P_(\d+)_Threads$/;
@@ -1196,7 +1193,6 @@ describe('parseVirtualConversationMessage', () => {
   });
 });
 
-
 describe('hasMarkdownFormatting', () => {
   it('detects bold formatting', () => {
     expect(hasMarkdownFormatting('**bold**')).toBe(true);
@@ -1239,7 +1235,6 @@ describe('hasMarkdownFormatting', () => {
     expect(hasMarkdownFormatting('')).toBe(false);
   });
 });
-
 
 describe('parseEmailResult', () => {
   it('parses a full email result with structured From', () => {
@@ -1318,7 +1313,6 @@ describe('parseEmailResult', () => {
   });
 });
 
-
 describe('classifyEmailType', () => {
   it('classifies normal emails', () => {
     expect(classifyEmailType('Q3 Budget Review')).toBe('email');
@@ -1346,7 +1340,6 @@ describe('classifyEmailType', () => {
     expect(classifyEmailType('AUTOMATIC REPLY: OOO')).toBe('notification');
   });
 });
-
 
 describe('parseEmailSearchResults', () => {
   it('parses full EntitySets response and filters calendar responses by default', () => {
@@ -1387,7 +1380,6 @@ describe('parseEmailSearchResults', () => {
     expect(results).toHaveLength(0);
   });
 });
-
 
 describe('parseReactions', () => {
   type RawMsg = Parameters<typeof parseReactions>[0];

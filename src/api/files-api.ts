@@ -1,4 +1,3 @@
-
 import { httpRequest } from '../utils/http.js';
 import { type Result, ok, err } from '../types/result.js';
 import { ErrorCode, createError } from '../types/errors.js';
@@ -7,7 +6,6 @@ import { extractObjectId } from '../utils/parsers.js';
 import { DEFAULT_FILES_PAGE_SIZE } from '../constants.js';
 import { DEFAULT_SUBSTRATE_BASE_URL } from '../utils/api-config.js';
 import type { RawAllFilesResponse } from '../types/api-responses.js';
-
 
 interface SharedFile {
   itemType: 'File' | 'Link';
@@ -28,7 +26,6 @@ export interface GetSharedFilesResult {
   returned: number;
   skipToken?: string;
 }
-
 
 export async function getSharedFiles(
   conversationId: string,

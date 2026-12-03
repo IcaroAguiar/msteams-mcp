@@ -1,4 +1,3 @@
-
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -16,6 +15,7 @@ const TOKEN_CACHE_PATH = path.join(CONFIG_DIR, 'token-cache.json');
 
 const SECURE_FILE_MODE = 0o600;
 
+// Restrict even an existing directory because it can contain browser cookies and session credentials.
 export function ensureConfigDir(): void {
   fs.mkdirSync(CONFIG_DIR, { recursive: true, mode: 0o700 });
   fs.chmodSync(CONFIG_DIR, 0o700);
@@ -44,6 +44,7 @@ export interface TokenCache {
   extractedAt: number;
 }
 
+// Encrypt session credentials before writing them to an owner-only file.
 function writeSecure(filePath: string, data: unknown): void {
   const json = JSON.stringify(data, null, 2);
   const encrypted = encrypt(json);
@@ -82,6 +83,7 @@ export function writeSessionState(state: SessionState): void {
   writeSecure(SESSION_STATE_PATH, state);
 }
 
+// Reset the browser profile along with the session and token caches so no previous account remains.
 export function clearAllLocalData(): void {
   fs.rmSync(CONFIG_DIR, { recursive: true, force: true });
 }

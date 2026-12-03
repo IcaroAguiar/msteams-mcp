@@ -1,4 +1,3 @@
-
 import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_TEAMS_BASE_URL,

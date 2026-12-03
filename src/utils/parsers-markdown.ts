@@ -1,4 +1,3 @@
-
 import { Marked, type Tokens } from 'marked';
 import { escapeHtmlChars, sanitizeLinkUrl } from './parsers-html.js';
 

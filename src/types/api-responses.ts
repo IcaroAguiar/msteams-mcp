@@ -1,5 +1,3 @@
-
-
 export interface RawChatsvcMessage {
   [key: string]: unknown;
   id?: string;
@@ -56,7 +54,6 @@ export interface RawCreateThreadResponse {
   threadId?: string;
 }
 
-
 export interface RawConsumptionHorizonsResponse {
   id?: string;
   version?: string;
@@ -65,8 +62,6 @@ export interface RawConsumptionHorizonsResponse {
     consumptionhorizon: string;
   }>;
 }
-
-
 
 interface RawFileItem {
   ItemType?: string;

@@ -1,4 +1,3 @@
-
 import type { McpError } from './errors.js';
 
 export interface Ok<T> {

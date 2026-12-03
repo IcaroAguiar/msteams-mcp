@@ -1,6 +1,4 @@
-
 import type { RawChatsvcMessage } from '../types/api-responses.js';
-
 
 export interface Reaction {
   key: string;
@@ -17,7 +15,6 @@ export interface ParsedReactions {
   reactions?: Reaction[];
   reactionSummary?: ReactionSummary;
 }
-
 
 /**
  * Parses reactions from a raw chatsvc message.
@@ -61,7 +58,6 @@ export function parseReactions(msg: RawChatsvcMessage): ParsedReactions {
 
   return result;
 }
-
 
 function parseEmotionsArray(raw: unknown): Reaction[] {
   let items: unknown[];

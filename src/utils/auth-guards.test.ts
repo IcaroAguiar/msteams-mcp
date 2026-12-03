@@ -1,4 +1,3 @@
-
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { handleSubstrateError, getCsaRegion, clearRegionCache } from './auth-guards.js';
 import { extractRegionConfig } from '../auth/token-extractor.js';

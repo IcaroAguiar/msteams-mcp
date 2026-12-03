@@ -1,4 +1,3 @@
-
 import { extractObjectId } from './parsers-identifiers.js';
 
 export interface PersonSearchResult {

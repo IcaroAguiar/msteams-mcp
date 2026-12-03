@@ -1,4 +1,3 @@
-
 import { describe, it, expect } from 'vitest';
 import {
   buildMentionHtml,
@@ -18,7 +17,6 @@ import {
   toThreadMessage,
 } from './chatsvc-messaging.js';
 import { MAX_WAIT_SECONDS } from '../constants.js';
-
 
 describe('buildMentionHtml', () => {
   it('wraps person mentions in readonly + span', () => {
@@ -54,7 +52,6 @@ describe('buildMentionHtml', () => {
     expect(second).toContain('itemid="1"');
   });
 });
-
 
 describe('buildMentionsProperty', () => {
   it('sets mentionType "person" for regular MRIs', () => {
@@ -99,7 +96,6 @@ describe('buildMentionsProperty', () => {
     expect(result[2].itemid).toBe('2');
   });
 });
-
 
 describe('parseContentWithMentionsAndLinks', () => {
   it('parses a person mention', () => {

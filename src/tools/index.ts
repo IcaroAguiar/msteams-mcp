@@ -1,4 +1,3 @@
-
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { z } from 'zod';
 import type { McpError } from '../types/errors.js';

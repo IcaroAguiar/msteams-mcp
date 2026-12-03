@@ -1,4 +1,3 @@
-
 import {
   readSessionState,
   writeSessionState,
@@ -11,7 +10,7 @@ import { parseJwtProfile, type UserProfile } from '../utils/parsers.js';
 import { decodeMsalCache } from './msal-cache.js';
 import { MRI_TYPE_PREFIX, ORGID_PREFIX, MRI_ORGID_PREFIX, ASSIGNMENTS_APP_ID, GRAPH_AUDIENCES } from '../constants.js';
 
-
+// Decoding reads JWT claims without verifying the signature.
 export function decodeJwtPayload(token: string): Record<string, unknown> | null {
   try {
     const parts = token.split('.');
@@ -32,7 +31,6 @@ function isJwtToken(value: unknown): value is string {
   return typeof value === 'string' && value.startsWith('ey');
 }
 
-
 type LocalStorageEntry = { name: string; value: string };
 
 function teamsLocalStorage(state?: SessionState): LocalStorageEntry[] {
@@ -40,7 +38,6 @@ function teamsLocalStorage(state?: SessionState): LocalStorageEntry[] {
   if (!sessionState) return [];
   return getTeamsOrigin(decodeMsalCache(sessionState))?.localStorage ?? [];
 }
-
 
 export interface SubstrateTokenInfo {
   token: string;
@@ -52,7 +49,6 @@ export interface MessageAuthInfo {
   authToken: string;
   userMri: string;
 }
-
 
 function bestJwt(
   state: SessionState | undefined,
@@ -78,7 +74,6 @@ function bestJwt(
 export function extractSubstrateToken(state?: SessionState): SubstrateTokenInfo | null {
   return bestJwt(state, entry => entry.target?.includes('SubstrateSearch') ?? false);
 }
-
 
 export function getValidSubstrateToken(): string | null {
   const cache = readTokenCache();
@@ -110,7 +105,6 @@ export function getSubstrateTokenStatus(): {
     minutesRemaining: Math.round((extracted.expiry.getTime() - Date.now()) / 60000),
   };
 }
-
 
 export function extractAssignmentsToken(state?: SessionState): SubstrateTokenInfo | null {
   return extractTokenByAudience([ASSIGNMENTS_APP_ID], state);
@@ -298,6 +292,7 @@ export function getMessageAuthStatus(): {
 
   const expiry = getJwtExpiry(skypeToken);
   if (!expiry) {
+    // For diagnostics, report a token with unknown expiry as present.
     return { hasToken: true };
   }
 
@@ -351,7 +346,6 @@ export function extractCsaToken(state?: SessionState): string | null {
 
   return null;
 }
-
 
 export function getUserProfile(state?: SessionState): UserProfile | null {
   for (const item of teamsLocalStorage(state)) {

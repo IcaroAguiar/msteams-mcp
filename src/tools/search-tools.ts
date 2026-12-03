@@ -1,4 +1,3 @@
-
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolResult } from './index.js';
@@ -15,7 +14,6 @@ import {
   DEFAULT_CHANNEL_LIMIT,
   MAX_CHANNEL_LIMIT,
 } from '../constants.js';
-
 
 const SearchInputSchema = z.object({
   query: z.string().min(1, 'Query cannot be empty'),
@@ -48,7 +46,6 @@ const SearchEmailInputSchema = z.object({
   from: z.number().min(0).optional().default(0),
   size: z.number().min(1).max(MAX_PAGE_SIZE).optional().default(DEFAULT_PAGE_SIZE),
 });
-
 
 const searchToolDefinition: Tool = {
   name: 'teams_search',
@@ -165,7 +162,6 @@ const searchEmailToolDefinition: Tool = {
     required: ['query'],
   },
 };
-
 
 async function handleSearch(
   input: z.infer<typeof SearchInputSchema>
@@ -350,7 +346,6 @@ async function handleFindChannel(
     channels: value.results,
   }));
 }
-
 
 const searchTool: RegisteredTool<typeof SearchInputSchema> = {
   definition: searchToolDefinition,

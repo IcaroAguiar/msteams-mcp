@@ -1,4 +1,3 @@
-
 import type { ExtractedLink } from '../types/teams.js';
 
 export type { ExtractedLink };

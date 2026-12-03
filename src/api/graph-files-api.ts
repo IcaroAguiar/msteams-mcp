@@ -130,6 +130,7 @@ function tooLarge(size: number | undefined, maxBytes: number): Result<never> {
     `The attachment is too large to save (${seen}; limit ${maxBytes} bytes)`, { retryable: false }));
 }
 
+// An unauthenticated download link cannot signal that the Teams session has expired.
 function downloadErrorCode(status: number, sentCredentials: boolean): ErrorCode {
   if (sentCredentials && status === 401) return ErrorCode.AUTH_EXPIRED;
   if (sentCredentials && status === 403) return ErrorCode.ACCESS_DENIED;
@@ -146,6 +147,7 @@ export async function streamToFile(
 ): Promise<Result<{ size: number; sha256: string; contentType?: string }>> {
   let file;
   try {
+    // Exclusive creation also refuses symlinks at the destination.
     file = await open(outputPath, 'wx', 0o600);
   } catch (error) {
     return err(createError(ErrorCode.INVALID_INPUT,

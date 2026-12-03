@@ -1,4 +1,3 @@
-
 import { ASSIGNMENTS_APP_ID, GRAPH_AUDIENCES } from '../constants.js';
 import {
   readSessionState,
@@ -12,7 +11,6 @@ import { decodeMsalCache } from './msal-cache.js';
 import { ErrorCode, createError } from '../types/errors.js';
 import { type Result, ok, err } from '../types/result.js';
 import * as log from '../utils/logger.js';
-
 
 interface MsalRefreshToken {
   credentialType: 'RefreshToken';
@@ -64,7 +62,6 @@ interface AuthsvcResponse {
   regionGtms?: Record<string, unknown>;
 }
 
-
 const TOKEN_ENDPOINT = 'https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token';
 
 const AUTHSVC_ENDPOINT = 'https://authsvc.teams.microsoft.com/v1.0/authz';
@@ -113,7 +110,6 @@ const REFRESH_SCOPES: ReadonlyArray<{ resource: string; scopes: string; onDemand
 
 const REFRESH_TIMEOUT_MS = 10000;
 
-
 function extractMsalCacheInfo(state: SessionState): { cacheInfo: MsalCacheInfo; refreshTokenEntry: MsalRefreshToken } | { missing: string } {
   const localStorage = getTeamsOrigin(state)?.localStorage ?? [];
   let refreshToken: MsalRefreshToken | null = null;
@@ -151,7 +147,6 @@ function extractMsalCacheInfo(state: SessionState): { cacheInfo: MsalCacheInfo; 
     refreshTokenEntry: refreshToken,
   };
 }
-
 
 async function refreshAccessToken(
   tenantId: string,
@@ -242,7 +237,6 @@ async function refreshAccessToken(
   }
 }
 
-
 async function exchangeSkypeToken(
   skypeSpacesToken: string,
 ): Promise<Result<{ skypeToken: string; expiresIn: number }>> {
@@ -296,7 +290,6 @@ async function exchangeSkypeToken(
     ));
   }
 }
-
 
 type LocalStorage = Array<{ name: string; value: string }>;
 
@@ -384,7 +377,6 @@ function updateSkypeCookies(
     expires: nowSec + spacesExpiresIn, httpOnly: false, secure: true, sameSite: 'None',
   });
 }
-
 
 export async function refreshTokensViaHttp(resource: 'core' | OnDemandResource = 'core'): Promise<Result<void>> {
   const savedState = readSessionState();

@@ -1,4 +1,3 @@
-
 export interface ExtractedLink {
   url: string;
   text: string;

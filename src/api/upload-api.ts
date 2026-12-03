@@ -1,4 +1,3 @@
-
 import { constants } from 'node:fs';
 import { open, realpath, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -110,6 +109,7 @@ export function buildFileEntry(item: UploadedDriveItem, siteUrl: string): Record
   };
 }
 
+// Callers can supply any path, so uploads must exclude hidden paths and Teams, browser, and OS credential stores.
 async function isProtectedPath(resolved: string): Promise<boolean> {
   if (resolved.split(sep).some(segment => segment.startsWith('.'))) return true;
   const home = homedir();
@@ -145,6 +145,7 @@ export async function readCheckedFile(path: string): Promise<Result<Buffer<Array
   if (await isProtectedPath(path) || await isProtectedPath(resolved)) return refusedLocation(path);
   let handle;
   try {
+    // Refuse a final symlink inserted after resolving the path.
     handle = await open(resolved, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   } catch (error) {
     return cannotRead(path, error);
@@ -154,6 +155,7 @@ export async function readCheckedFile(path: string): Promise<Result<Buffer<Array
     if (!info.isFile()) {
       return err(createError(ErrorCode.INVALID_INPUT, `Attachment is not a regular file: ${path}`));
     }
+    // Recheck the opened file against the path in case a parent directory was swapped.
     const after = await realpath(path).catch(() => null);
     if (!after || await isProtectedPath(after)) return refusedLocation(path);
     const named = await stat(after).catch(() => null);
@@ -266,6 +268,7 @@ async function chatMemberObjectIds(conversationId: string): Promise<Result<strin
 }
 
 export async function deleteDriveItems(auth: Record<string, string>, items: UploadedDriveItem[], budgetMs = CLEANUP_DEADLINE_MS): Promise<string[]> {
+  // Use a deadline while holding the session lock and bypass the shared client, which can block cleanup after a 429.
   const deadline = Date.now() + budgetMs;
   let pending = items;
   const failed: string[] = [];

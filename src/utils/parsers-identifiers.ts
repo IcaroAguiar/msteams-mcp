@@ -1,5 +1,3 @@
-
-
 export function getConversationType(conversationId: string): 'channel' | 'meeting' | 'chat' {
   if (conversationId.includes('@thread.tacv2')) {
     return 'channel';
@@ -9,7 +7,6 @@ export function getConversationType(conversationId: string): 'channel' | 'meetin
   }
   return 'chat';
 }
-
 
 const DEFAULT_TEAMS_LINK_BASE = 'https://teams.microsoft.com';
 
@@ -95,7 +92,6 @@ function safeDecode(component: string): string {
   }
 }
 
-
 export function extractMessageTimestamp(
   source: Record<string, unknown> | undefined,
   timestamp?: string
@@ -146,7 +142,6 @@ export function extractActivityTimestamp(msg: Record<string, unknown>): string |
   
   return null;
 }
-
 
 /**
  * Decodes a base64-encoded GUID to its standard string representation.

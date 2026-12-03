@@ -1,4 +1,3 @@
-
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolResult } from './index.js';
@@ -10,7 +9,6 @@ import {
   MAX_MEETING_LIMIT,
 } from '../constants.js';
 
-
 const GetMeetingsInputSchema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional(),
@@ -21,7 +19,6 @@ const GetTranscriptInputSchema = z.object({
   threadId: z.string().min(1),
   meetingDate: z.string().optional(),
 });
-
 
 const getMeetingsToolDefinition: Tool = {
   name: 'teams_get_meetings',
@@ -46,7 +43,6 @@ const getMeetingsToolDefinition: Tool = {
   },
 };
 
-
 async function handleGetMeetings(
   input: z.infer<typeof GetMeetingsInputSchema>
 ): Promise<ToolResult> {
@@ -61,7 +57,6 @@ async function handleGetMeetings(
     meetings: value.meetings,
   }));
 }
-
 
 const getTranscriptToolDefinition: Tool = {
   name: 'teams_get_transcript',
@@ -94,7 +89,6 @@ async function handleGetTranscript(
     transcript: value.formattedText,
   }));
 }
-
 
 const getMeetingsTool: RegisteredTool<typeof GetMeetingsInputSchema> = {
   definition: getMeetingsToolDefinition,

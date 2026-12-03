@@ -1,4 +1,3 @@
-
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolResult } from './index.js';
@@ -27,7 +26,6 @@ import { prepareAttachments, type OutgoingAttachments } from '../api/upload-api.
 import { parseTeamsMessageUrl } from '../utils/parsers.js';
 import { ErrorCode, createError } from '../types/errors.js';
 import { SELF_CHAT_ID, MAX_THREAD_LIMIT, DEFAULT_THREAD_LIMIT, MAX_WAIT_SECONDS, STANDARD_EMOJIS, MAX_OUTGOING_ATTACHMENTS } from '../constants.js';
-
 
 const SendMessageInputSchema = z.object({
   content: z.string().min(1, 'Message content cannot be empty'),
@@ -127,7 +125,6 @@ const WaitForReplyInputSchema = z.object({
 }).refine(d => d.conversationId || d.fromUrl, {
   message: 'Provide either conversationId or fromUrl',
 });
-
 
 const sendMessageToolDefinition: Tool = {
   name: 'teams_send_message',
@@ -545,7 +542,6 @@ const waitForReplyToolDefinition: Tool = {
     },
   },
 };
-
 
 async function handleSendMessage(
   input: z.infer<typeof SendMessageInputSchema>
@@ -1133,7 +1129,6 @@ async function handleWaitForReply(
     },
   };
 }
-
 
 const sendMessageTool: RegisteredTool<typeof SendMessageInputSchema> = {
   definition: sendMessageToolDefinition,

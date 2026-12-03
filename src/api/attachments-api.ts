@@ -73,6 +73,7 @@ async function ensurePrivateDirectory(dir: string): Promise<void> {
   }
 }
 
+// Hash conversation IDs so untrusted identifiers cannot become path segments.
 async function messageDirectory(conversationId: string, messageId: string): Promise<string> {
   ensureConfigDir();
   const conversationDir = path.join(ATTACHMENTS_DIR, shortHash(conversationId));

@@ -1,9 +1,7 @@
-
 import { httpRequest } from '../utils/http.js';
 import { MT_API, getSkypeAuthHeaders } from '../utils/api-config.js';
 import { type Result, ok } from '../types/result.js';
 import { requireSkypeSpacesAuthWithConfig } from '../utils/auth-guards.js';
-
 
 interface ShortProfile {
   mri: string;
@@ -21,7 +19,6 @@ export interface ResolveProfilesResult {
   profiles: Map<string, ShortProfile>;
   unresolved: number;
 }
-
 
 export async function resolveProfiles(
   mris: string[]

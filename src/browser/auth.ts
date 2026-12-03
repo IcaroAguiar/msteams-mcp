@@ -1,4 +1,3 @@
-
 import type { Page, BrowserContext } from 'playwright';
 import { saveSessionState } from './context.js';
 import {
@@ -10,7 +9,6 @@ import { extractSubstrateToken } from '../auth/token-extractor.js';
 import * as logger from '../utils/logger.js';
 
 const TEAMS_URL = 'https://teams.microsoft.com';
-
 
 const PROGRESS_OVERLAY_ID = 'mcp-login-progress-overlay';
 
@@ -130,7 +128,6 @@ async function showLoginProgress(
     // Overlay is cosmetic - don't fail login if it can't be shown
   }
 }
-
 
 const LOGIN_URL_PATTERNS = [
   'login.microsoftonline.com',
@@ -266,7 +263,6 @@ async function waitForManualLogin(
 
   throw new Error('Authentication timeout: user did not complete login within the allowed time');
 }
-
 
 const TOKEN_REFRESH_WAIT_TIMEOUT_MS = 20000;
 

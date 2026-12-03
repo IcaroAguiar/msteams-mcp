@@ -1,4 +1,3 @@
-
 import { describe, it, expect } from 'vitest';
 import { getTeamsOrigin, type SessionState } from './session-store.js';
 

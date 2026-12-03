@@ -1,12 +1,3 @@
-/**
- * Transcript API client for meeting transcript operations.
- * 
- * Uses Substrate WorkingSetFiles API to fetch meeting transcripts.
- * The transcript is embedded as JSON in the WorkingSetFiles response,
- * using the same Substrate token already used for search.
- * 
- * Flow: threadId → Substrate WorkingSetFiles (filter by MeetingThreadId) → parse TranscriptJson
- */
 
 import { httpRequest } from '../utils/http.js';
 import { type Result, ok, err } from '../types/result.js';
@@ -14,38 +5,21 @@ import { ErrorCode, createError } from '../types/errors.js';
 import { requireSubstrateTokenAsync } from '../utils/auth-guards.js';
 import { formatTranscriptText, type TranscriptEntry } from '../utils/parsers.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────────────────────────────────────
 
-/** Result of fetching a transcript. */
 export interface TranscriptResult {
-  /** Meeting title from the recording metadata. */
   meetingTitle?: string;
-  /** Meeting thread ID used for the lookup. */
   threadId: string;
-  /** When the recording started. */
   recordingStartTime?: string;
-  /** When the recording ended. */
   recordingEndTime?: string;
-  /** Parsed transcript entries with timestamps and speakers. */
   entries: TranscriptEntry[];
-  /** Formatted readable transcript text. */
   formattedText: string;
-  /** Number of transcript entries. */
   entryCount: number;
-  /** List of unique speakers in the transcript. */
   speakers: string[];
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Constants
-// ─────────────────────────────────────────────────────────────────────────────
 
-/** Substrate WorkingSetFiles endpoint for finding meeting recordings + transcripts. */
 const WORKING_SET_FILES_URL = 'https://substrate.office.com/api/beta/me/WorkingSetFiles/';
 
-/** Fields to select from WorkingSetFiles. */
 const WORKING_SET_SELECT = [
   'SharePointItem',
   'Visualization',
@@ -57,20 +31,7 @@ const WORKING_SET_SELECT = [
   'ItemProperties/Default/DocumentLink',
 ].join(',');
 
-// ─────────────────────────────────────────────────────────────────────────────
-// API Functions
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Gets the transcript for a meeting by its thread ID.
- * 
- * Uses Substrate WorkingSetFiles to find the recording associated with the
- * meeting thread, then extracts the embedded TranscriptJson.
- * 
- * @param threadId - The meeting thread ID (e.g., "19:meeting_xxx@thread.v2")
- * @param meetingDate - ISO date string of the meeting (used to narrow the search window)
- * @returns Parsed transcript with entries and formatted text
- */
 export async function getTranscriptContent(
   threadId: string,
   meetingDate?: string
@@ -79,7 +40,6 @@ export async function getTranscriptContent(
   if (!authResult.ok) return authResult;
   const token = authResult.value;
 
-  // Build date filter: search ±1 day around the meeting date, or last 30 days
   let dateFilter = '';
   if (meetingDate) {
     const date = new Date(meetingDate);
@@ -129,7 +89,6 @@ export async function getTranscriptContent(
   const props = (item.ItemProperties as Record<string, unknown>)?.Default as Record<string, unknown> | undefined;
   const viz = item.Visualization as Record<string, unknown> | undefined;
 
-  // Extract TranscriptJson
   const transcriptJsonStr = props?.TranscriptJson as string | undefined;
   if (!transcriptJsonStr) {
     return err(createError(
@@ -139,7 +98,6 @@ export async function getTranscriptContent(
     ));
   }
 
-  // Parse the transcript JSON
   let transcriptData: { entries?: Array<Record<string, unknown>> };
   try {
     transcriptData = JSON.parse(transcriptJsonStr);
@@ -158,7 +116,6 @@ export async function getTranscriptContent(
     ));
   }
 
-  // Map to TranscriptEntry format
   // Substrate returns timestamps with microsecond precision (extra 4 trailing zeros) — normalise to milliseconds
   const entries: TranscriptEntry[] = rawEntries.map(e => ({
     startTime: (e.startOffset as string || '').replace(/0{4}$/, ''),

@@ -1,6 +1,3 @@
-/**
- * Meeting/calendar-related tool handlers.
- */
 
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -13,9 +10,6 @@ import {
   MAX_MEETING_LIMIT,
 } from '../constants.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Schemas
-// ─────────────────────────────────────────────────────────────────────────────
 
 const GetMeetingsInputSchema = z.object({
   startDate: z.string().optional(),
@@ -28,9 +22,6 @@ const GetTranscriptInputSchema = z.object({
   meetingDate: z.string().optional(),
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Tool Definitions
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getMeetingsToolDefinition: Tool = {
   name: 'teams_get_meetings',
@@ -55,9 +46,6 @@ const getMeetingsToolDefinition: Tool = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Handlers
-// ─────────────────────────────────────────────────────────────────────────────
 
 async function handleGetMeetings(
   input: z.infer<typeof GetMeetingsInputSchema>
@@ -74,9 +62,6 @@ async function handleGetMeetings(
   }));
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Transcript Tool
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getTranscriptToolDefinition: Tool = {
   name: 'teams_get_transcript',
@@ -110,9 +95,6 @@ async function handleGetTranscript(
   }));
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Exports
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getMeetingsTool: RegisteredTool<typeof GetMeetingsInputSchema> = {
   definition: getMeetingsToolDefinition,
@@ -126,5 +108,4 @@ const getTranscriptTool: RegisteredTool<typeof GetTranscriptInputSchema> = {
   handler: handleGetTranscript,
 };
 
-/** All meeting-related tools. */
 export const meetingTools = [getMeetingsTool, getTranscriptTool];

@@ -1,8 +1,3 @@
-/**
- * Unit tests for auth-guards utilities.
- * 
- * Tests the helper functions that don't require actual browser sessions.
- */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { handleSubstrateError, getCsaRegion, clearRegionCache } from './auth-guards.js';

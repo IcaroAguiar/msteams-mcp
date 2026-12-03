@@ -1,6 +1,3 @@
-/**
- * HTTP utilities with retry, timeout, and error handling.
- */
 
 import { 
   ErrorCode, 
@@ -11,32 +8,22 @@ import {
 } from '../types/errors.js';
 import { type Result, ok, err } from '../types/result.js';
 
-/** Options for HTTP requests. */
 export interface HttpOptions extends Omit<RequestInit, 'signal'> {
-  /** Timeout in milliseconds (default: 30000). */
   timeoutMs?: number;
-  /** Maximum retry attempts (default: 3). */
   maxRetries?: number;
-  /** Base delay for exponential backoff in ms (default: 1000). */
   retryBaseDelayMs?: number;
-  /** Maximum delay between retries in ms (default: 10000). */
   retryMaxDelayMs?: number;
-  /** Safe to repeat after the request may have reached the server (default: by HTTP method). Mark read-only POSTs. */
   idempotent?: boolean;
-  /** Stop reading a text body after this many bytes and flag the response `truncated`. */
   maxResponseBytes?: number;
 }
 
-/** Successful HTTP response. */
 export interface HttpResponse<T = unknown> {
   status: number;
   headers: Headers;
   data: T;
-  /** The body was longer than `maxResponseBytes`; `data` holds only its start. */
   truncated?: boolean;
 }
 
-/** Retry-After deadlines per host: one service's 429 must not block the others. */
 const rateLimitedUntil = new Map<string, number>();
 
 function hostOf(url: string): string {
@@ -47,9 +34,6 @@ function hostOf(url: string): string {
   }
 }
 
-/**
- * Makes an HTTP request with timeout, retry, and error handling.
- */
 export async function httpRequest<T = unknown>(
   url: string,
   options: HttpOptions = {}
@@ -90,22 +74,17 @@ export async function httpRequest<T = unknown>(
       const retryAfterMs = result.error.code === ErrorCode.RATE_LIMITED ? result.error.retryAfterMs : undefined;
       if (retryAfterMs) {
         rateLimitedUntil.set(host, Date.now() + retryAfterMs);
-        // Retrying before Retry-After expires only earns another 429.
         if (retryAfterMs > retryMaxDelayMs) return result;
       }
 
-      // A request that may have been applied is repeated only when repeating it is harmless;
-      // 429 means the server refused it unprocessed.
       if (!result.error.retryable || (!idempotent && result.error.code !== ErrorCode.RATE_LIMITED)) {
         return result;
       }
 
-      // Don't retry on last attempt
       if (attempt === maxRetries) {
         return result;
       }
 
-      // Calculate backoff delay with jitter to avoid thundering herd
       const baseDelay = Math.min(
         retryBaseDelayMs * Math.pow(2, attempt - 1),
         retryMaxDelayMs
@@ -115,7 +94,6 @@ export async function httpRequest<T = unknown>(
       await sleep(delay);
       
     } catch (error) {
-      // Unexpected errors
       lastError = createError(
         ErrorCode.UNKNOWN,
         error instanceof Error ? error.message : String(error),
@@ -131,9 +109,6 @@ export async function httpRequest<T = unknown>(
   return err(lastError ?? createError(ErrorCode.UNKNOWN, 'Request failed'));
 }
 
-/**
- * Makes a single fetch request with timeout.
- */
 async function fetchWithTimeout<T>(
   url: string,
   options: RequestInit,
@@ -142,7 +117,6 @@ async function fetchWithTimeout<T>(
   maxResponseBytes?: number,
 ): Promise<Result<HttpResponse<T>>> {
   const controller = new AbortController();
-  // The deadline covers the body too: a server can send headers promptly and then stall.
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
@@ -228,7 +202,6 @@ async function readText(response: Response, maxBytes: number | undefined): Promi
     const { done, value } = await reader.read();
     if (done) return { text: text + decoder.decode(), truncated: false };
     if (size + value.byteLength > maxBytes) {
-      // Not flushing the decoder drops only a character the cut split.
       text += decoder.decode(value.subarray(0, maxBytes - size), { stream: true });
       await reader.cancel().catch(() => undefined);
       return { text, truncated: true };
@@ -259,16 +232,10 @@ function isIdempotent(method: string | undefined): boolean {
   return ['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE'].includes((method ?? 'GET').toUpperCase());
 }
 
-/**
- * Sleep for a specified duration.
- */
 function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-/**
- * Clears the rate limit state (for testing).
- */
 export function clearRateLimitState(): void {
   rateLimitedUntil.clear();
 }

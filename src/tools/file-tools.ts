@@ -1,7 +1,3 @@
-/**
- * File-related tool handlers: list files shared in a conversation, and
- * download a file (shared file or assignment attachment) via Microsoft Graph.
- */
 
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -15,9 +11,6 @@ import {
   MAX_FILES_PAGE_SIZE,
 } from '../constants.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Schemas
-// ─────────────────────────────────────────────────────────────────────────────
 
 const GetSharedFilesInputSchema = z.object({
   conversationId: z.string().min(1),
@@ -36,9 +29,6 @@ const DownloadFileInputSchema = z.object({
   outputPath: z.string().min(1),
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Tool Definitions
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getSharedFilesToolDefinition: Tool = {
   name: 'teams_get_shared_files',
@@ -63,9 +53,6 @@ const getSharedFilesToolDefinition: Tool = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Handlers
-// ─────────────────────────────────────────────────────────────────────────────
 
 async function handleGetSharedFiles(
   input: z.infer<typeof GetSharedFilesInputSchema>
@@ -83,9 +70,6 @@ async function handleGetSharedFiles(
   }));
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Exports
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getSharedFilesTool: RegisteredTool<typeof GetSharedFilesInputSchema> = {
   definition: getSharedFilesToolDefinition,
@@ -148,5 +132,4 @@ const downloadAttachmentTool: RegisteredTool<typeof DownloadAttachmentInputSchem
   handler: handleDownloadAttachment,
 };
 
-/** All file-related tools. */
 export const fileTools = [getSharedFilesTool, downloadFileTool, downloadAttachmentTool];

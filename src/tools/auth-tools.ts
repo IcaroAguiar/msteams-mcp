@@ -1,6 +1,3 @@
-/**
- * Authentication-related tool handlers.
- */
 
 import { createRequire } from 'module';
 import { z } from 'zod';
@@ -30,18 +27,12 @@ import * as log from '../utils/logger.js';
 import { resetAssignmentsAvailability, clearRegionCache } from '../utils/auth-guards.js';
 import { ensureAuthenticated } from '../browser/auth.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Schemas
-// ─────────────────────────────────────────────────────────────────────────────
 
 export const LoginInputSchema = z.object({
   forceNew: z.boolean().optional().default(false),
   refresh: z.boolean().optional(),
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Tool Definitions
-// ─────────────────────────────────────────────────────────────────────────────
 
 const loginToolDefinition: Tool = {
   name: 'teams_login',
@@ -70,14 +61,9 @@ const statusToolDefinition: Tool = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Handlers
-// ─────────────────────────────────────────────────────────────────────────────
 
-/** Minimum minutes remaining on token to consider it valid (skip browser). */
 const TOKEN_VALID_THRESHOLD_MINUTES = 10;
 
-/** Every core credential a session needs: search, calendar, favourites, messaging. */
 function coreCredentialsComplete(): boolean {
   return extractSubstrateToken() !== null
     && extractSkypeSpacesToken() !== null
@@ -85,16 +71,6 @@ function coreCredentialsComplete(): boolean {
     && extractMessageAuth() !== null;
 }
 
-/**
- * Mints any core credential the browser did not leave in the saved session.
- *
- * Teams JS acquires some resource tokens lazily — the CSA (chatsvcagg) token
- * behind favourites is routinely absent from a session saved straight after
- * SSO, so login would report success while teams_status reported favourites
- * unavailable until some later call happened to trigger a refresh. One HTTP
- * exchange mints every core resource. Failure is non-fatal: the session is
- * still usable and the next tool call retries through auto-login.
- */
 async function fillCoreCredentialGaps(): Promise<void> {
   if (coreCredentialsComplete()) return;
 
@@ -107,7 +83,6 @@ async function fillCoreCredentialGaps(): Promise<void> {
 async function handleLogin(
   input: z.infer<typeof LoginInputSchema>,
 ): Promise<ToolResult> {
-  // A fresh login may have changed what the account can access (e.g. new consent)
   resetAssignmentsAvailability();
   resetChromeRefreshCooldown();
 
@@ -116,14 +91,11 @@ async function handleLogin(
   }
 
   if (input.forceNew) {
-    // Start from nothing: no profile, cookies, MSAL cache or session from any
-    // earlier account can survive to be mixed into the new login.
     clearAllLocalData();
     clearRegionCache();
     return loginInVisibleBrowser();
   }
 
-  // Fast path: if tokens are still valid, skip browser entirely
   const tokenStatus = getSubstrateTokenStatus();
   if (!input.refresh && tokenStatus.hasToken && tokenStatus.minutesRemaining! >= TOKEN_VALID_THRESHOLD_MINUTES) {
     await fillCoreCredentialGaps();
@@ -141,17 +113,14 @@ async function handleLogin(
 
   if (existingChromeRequested()) return loginInVisibleBrowser();
 
-  // Headless-first strategy:
-  // The persistent browser profile retains Microsoft's long-lived session cookies,
-  // so headless SSO can succeed even without a session-state file.
   const headless = await createBrowserContext({ headless: true });
   try {
     await ensureAuthenticated(
       headless.page,
       headless.context,
       (msg) => log.info('login:headless', msg),
-      false, // No overlay in headless
-      true   // Headless mode - throw immediately if user interaction required
+      false,
+      true
     );
     await closeBrowser(headless, true);
     await fillCoreCredentialGaps();
@@ -170,7 +139,6 @@ async function handleLogin(
   return loginInVisibleBrowser();
 }
 
-/** Opens a visible browser for the user to sign in, then saves the session. */
 async function loginInVisibleBrowser(): Promise<ToolResult> {
   const visible = await createBrowserContext({ headless: false });
   let authenticated = false;
@@ -220,9 +188,6 @@ async function handleStatus(): Promise<ToolResult> {
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Exports
-// ─────────────────────────────────────────────────────────────────────────────
 
 export const loginTool: RegisteredTool<typeof LoginInputSchema> = {
   definition: loginToolDefinition,
@@ -236,5 +201,4 @@ const statusTool: RegisteredTool<z.ZodObject<Record<string, never>>> = {
   handler: handleStatus,
 };
 
-/** All auth-related tools. */
 export const authTools = [loginTool, statusTool];

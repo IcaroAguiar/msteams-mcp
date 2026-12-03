@@ -1,14 +1,7 @@
-/**
- * Encryption utilities for credential storage.
- * 
- * Uses a random key held by the operating system credential store.
- * The persistent browser profile remains sensitive and needs OS protection.
- */
 
 import * as crypto from 'crypto';
 import { Entry } from '@napi-rs/keyring';
 
-/** Algorithm for encryption. */
 const ALGORITHM = 'aes-256-gcm';
 
 function credentialKey(create: boolean): Buffer {
@@ -26,21 +19,13 @@ function credentialKey(create: boolean): Buffer {
   return Buffer.from(secret, 'hex');
 }
 
-/** Encrypted data format. */
 export interface EncryptedData {
-  /** Initialisation vector (hex). */
   iv: string;
-  /** Encrypted content (hex). */
   content: string;
-  /** Authentication tag (hex). */
   tag: string;
-  /** Version marker for format compatibility. */
   version: number;
 }
 
-/**
- * Encrypts a string value.
- */
 export function encrypt(plaintext: string): EncryptedData {
   const key = credentialKey(true);
   const iv = crypto.randomBytes(16);
@@ -60,11 +45,6 @@ export function encrypt(plaintext: string): EncryptedData {
   };
 }
 
-/**
- * Decrypts encrypted data.
- * 
- * @throws Error if decryption fails (wrong machine, corrupted data, etc.)
- */
 export function decrypt(data: EncryptedData): string {
   if (data.version !== 2) {
     throw new Error('Legacy or unsupported session encryption. Sign in again to capture a protected session.');

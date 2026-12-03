@@ -33,7 +33,6 @@ import { refreshTokensViaHttp } from '../auth/token-refresh-http.js';
 import { createBrowserContext, closeBrowser } from '../browser/context.js';
 import { ensureAuthenticated } from '../browser/auth.js';
 
-/** A session holding every core credential except the CSA (favourites) token. */
 function sessionMissingCsaToken(): void {
   vi.mocked(getSubstrateTokenStatus).mockReturnValue({ hasToken: true, minutesRemaining: 60 });
   vi.mocked(extractSubstrateToken).mockReturnValue({ token: 'substrate', expiry: new Date(Date.now() + 3.6e6) });
@@ -126,8 +125,6 @@ describe('teams_login core credential top-up', () => {
     expect(clearAllLocalData).toHaveBeenCalledOnce();
     expect(vi.mocked(clearAllLocalData).mock.invocationCallOrder[0])
       .toBeLessThan(vi.mocked(createBrowserContext).mock.invocationCallOrder[0]);
-    // Valid-looking tokens from the old session must not short-circuit the login,
-    // and a wiped profile has nothing for headless SSO to use.
     expect(createBrowserContext).toHaveBeenCalledOnce();
     expect(createBrowserContext).toHaveBeenCalledWith({ headless: false });
   });

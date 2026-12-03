@@ -1,11 +1,3 @@
-/**
- * EDU Assignments tool handlers.
- *
- * Surface the Teams "Assignments" feature: list the signed-in user's
- * assignments, read a single assignment's detail and attachments, and act on
- * the user's own submission (turn in, undo turn-in, mark viewed). Attachments
- * are downloaded with teams_download_file (file-tools.ts).
- */
 
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -20,9 +12,6 @@ import {
 
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../constants.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Schemas
-// ─────────────────────────────────────────────────────────────────────────────
 
 export const ListAssignmentsInputSchema = z.object({
   statusFilter: z.enum(['active', 'completed', 'all']).optional().default('active'),
@@ -42,9 +31,6 @@ export const SubmissionActionInputSchema = z.object({
   submissionId: z.string().regex(ASSIGNMENT_ID_PATTERN),
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Tool Definitions
-// ─────────────────────────────────────────────────────────────────────────────
 
 const listAssignmentsToolDefinition: Tool = {
   name: 'teams_list_assignments',
@@ -117,9 +103,6 @@ const submissionActionToolDefinition: Tool = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Handlers
-// ─────────────────────────────────────────────────────────────────────────────
 
 async function handleListAssignments(
   input: z.infer<typeof ListAssignmentsInputSchema>
@@ -161,9 +144,6 @@ async function handleSubmissionAction(
   }));
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Exports
-// ─────────────────────────────────────────────────────────────────────────────
 
 const listAssignmentsTool: RegisteredTool<typeof ListAssignmentsInputSchema> = {
   definition: listAssignmentsToolDefinition,
@@ -183,7 +163,6 @@ const submissionActionTool: RegisteredTool<typeof SubmissionActionInputSchema> =
   handler: handleSubmissionAction,
 };
 
-/** All assignment-related tools. */
 export const assignmentTools = [
   listAssignmentsTool,
   getAssignmentTool,

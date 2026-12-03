@@ -1,20 +1,8 @@
-/**
- * Help text for the `msteams` CLI, generated from the tool definitions.
- *
- * The index stays to one screen: one line per command, first sentence only.
- * Full parameter detail lives in `msteams help <command>`, and the complete
- * schemas in `msteams help --json`.
- */
 
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { FLAG_ALIASES, positionalProp, requiredProps, schemaProps, shortName } from './resolve.js';
 import { bold, dim, termWidth, wrap } from './render.js';
 
-/**
- * First sentence of a description. The tool descriptions are written for an
- * LLM and run long, so only the opening sentence is useful in a command list.
- * A period followed by a non-capital (as in "e.g.") does not end a sentence.
- */
 export function firstSentence(text: string): string {
   const match = /^(.*?[.!?])(?=\s+[A-Z]|$)/s.exec(text.trim());
   const sentence = (match?.[1] ?? text).replace(/\s+/g, ' ').trim();
@@ -28,14 +16,12 @@ function flagLabel(prop: { type?: string; enum?: string[] }): string {
   return `<${prop.type ?? 'string'}>`;
 }
 
-/** Aliases pointing at a parameter, e.g. conversationId -> ['--to']. */
 function aliasesFor(prop: string): string[] {
   return Object.entries(FLAG_ALIASES)
     .filter(([, target]) => target === prop)
     .map(([alias]) => `--${alias}`);
 }
 
-/** The one-screen command index. */
 export function renderIndex(tools: Tool[], groups: Array<{ name: string; tools: string[] }>, version: string): string {
   const names = tools.map(tool => tool.name);
   const byName = new Map(tools.map(tool => [tool.name, tool]));
@@ -71,7 +57,6 @@ export function renderIndex(tools: Tool[], groups: Array<{ name: string; tools: 
   return lines.join('\n');
 }
 
-/** Detail for one command: what it does, how to call it, every flag. */
 export function renderToolHelp(tools: Tool[], tool: Tool): string {
   const names = tools.map(t => t.name);
   const label = shortName(names, tool.name);
@@ -107,7 +92,6 @@ export function renderToolHelp(tools: Tool[], tool: Tool): string {
       ].filter(Boolean).join(' ');
       const wrapped = wrap(detail, column + 2, 2);
 
-      // A flag too long for the column takes a line of its own.
       if (flag.length >= column) {
         lines.push(`  ${bold(flag)}`);
         for (const line of wrapped) lines.push(`  ${' '.repeat(column)}${line}`);

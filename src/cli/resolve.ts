@@ -1,18 +1,9 @@
-/**
- * Command and argument resolution for the `msteams` CLI.
- *
- * Everything here is derived from the MCP tool definitions - their names and
- * JSON input schemas - so a new tool is callable, documented and type-coerced
- * without touching the CLI.
- */
 
 import { parseArgs } from 'node:util';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 
-/** Thrown for anything the user can fix by retyping the command (exit code 2). */
 export class UsageError extends Error {}
 
-/** The subset of JSON Schema the tool definitions use. */
 export interface SchemaProp {
   type?: string;
   description?: string;
@@ -20,7 +11,6 @@ export interface SchemaProp {
   items?: { type?: string };
 }
 
-/** Flag aliases that read better than the raw parameter name. */
 export const FLAG_ALIASES: Record<string, string> = {
   to: 'conversationId',
   msg: 'messageId',
@@ -31,7 +21,6 @@ export const FLAG_ALIASES: Record<string, string> = {
   force: 'forceNew',
 };
 
-/** Flags accepted for every command. */
 const GLOBAL_FLAGS: Record<string, { type: 'boolean' | 'string'; short?: string }> = {
   json: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
@@ -45,7 +34,6 @@ export function requiredProps(tool: Tool): string[] {
   return (tool.inputSchema.required ?? []) as string[];
 }
 
-/** The parameter a bare value after the command maps to: the first required string. */
 export function positionalProp(tool: Tool): string | null {
   const props = schemaProps(tool);
   return requiredProps(tool).find(name => (props[name]?.type ?? 'string') === 'string') ?? null;
@@ -53,14 +41,6 @@ export function positionalProp(tool: Tool): string | null {
 
 const normalise = (name: string): string => name.replace(/_/g, '').toLowerCase();
 
-/**
- * Resolves a typed command to a tool name.
- *
- * Tries, in order: the exact name, `teams_<cmd>`, `teams_get_<cmd>`,
- * `teams_search_<cmd>`, a unique `teams_<cmd>*` prefix, then a unique
- * substring match ignoring underscores. So `search`, `get_thread`, `thread`,
- * `send` and `markread` all land on the right tool.
- */
 export function resolveToolName(names: string[], command: string): string {
   const cmd = command.toLowerCase();
 
@@ -82,7 +62,6 @@ export function resolveToolName(names: string[], command: string): string {
   );
 }
 
-/** The shortest form that still resolves back to this tool - used in help output. */
 export function shortName(names: string[], toolName: string): string {
   const candidates = [
     toolName.replace(/^teams_(get_|search_|list_|find_)?/, ''),
@@ -99,7 +78,6 @@ export function shortName(names: string[], toolName: string): string {
   return toolName;
 }
 
-/** Coerces one raw flag value using the schema's declared type. */
 function coerce(prop: SchemaProp | undefined, raw: string, flag: string): unknown {
   const type = prop?.type ?? 'string';
 
@@ -129,7 +107,6 @@ function parseJson(raw: string, flag: string): unknown {
   }
 }
 
-/** One-line reminder of a command's flags, used in every usage error. */
 function flagHint(props: Record<string, SchemaProp>, label: string): string {
   const flags = Object.keys(props).map(name => `--${name}`).join(' ') || '(none)';
   return `Flags for '${label}': ${flags}\nRun 'msteams help ${label}' for details.`;
@@ -141,13 +118,6 @@ export interface ParsedToolArgs {
   help: boolean;
 }
 
-/**
- * Parses a command's arguments against its input schema.
- *
- * Flags are whatever the schema declares (plus the aliases above), values are
- * coerced to the schema's types, and an unknown flag is a usage error rather
- * than something the server has to reject.
- */
 export function parseToolArgs(tool: Tool, argv: string[], label = tool.name): ParsedToolArgs {
   const props = schemaProps(tool);
 
@@ -162,9 +132,6 @@ export function parseToolArgs(tool: Tool, argv: string[], label = tool.name): Pa
     if (props[target] && !options[alias]) options[alias] = { type: optionType(props[target]) };
   }
 
-  // `--flag true|false` stays supported for boolean flags (it is how the docs
-  // and the MCP skill spell them), so take the value here rather than letting
-  // parseArgs treat it as a positional.
   const explicitBooleans: Record<string, boolean> = {};
   const tokens: string[] = [];
   for (let i = 0; i < argv.length; i++) {
@@ -183,12 +150,10 @@ export function parseToolArgs(tool: Tool, argv: string[], label = tool.name): Pa
   try {
     parsed = parseArgs({ args: tokens, options, allowPositionals: true, strict: true });
   } catch (error) {
-    // parseArgs messages carry a long tail about '--'; the first sentence is the useful part.
     const reason = (error instanceof Error ? error.message : String(error)).split('. ')[0];
     throw new UsageError(`${reason}.\n${flagHint(props, label)}`);
   }
 
-  // `--help` only wants to read about the command, so skip validation.
   if (parsed.values.help) {
     return { args: {}, json: Boolean(parsed.values.json), help: true };
   }

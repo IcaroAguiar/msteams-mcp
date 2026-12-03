@@ -1,6 +1,3 @@
-/**
- * Unit tests for error taxonomy functions.
- */
 
 import { describe, it, expect } from 'vitest';
 import {
@@ -122,7 +119,6 @@ describe('extractRetryAfter', () => {
   });
 
   it('handles HTTP date format', () => {
-    // Use a future date to get a positive value
     const futureDate = new Date(Date.now() + 60000).toUTCString();
     const headers = new Headers({ 'Retry-After': futureDate });
     const result = extractRetryAfter(headers);

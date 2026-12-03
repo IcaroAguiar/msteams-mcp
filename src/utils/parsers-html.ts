@@ -1,25 +1,11 @@
-/**
- * HTML parsing and escaping utilities.
- */
 
 import type { ExtractedLink } from '../types/teams.js';
 
-// Re-export ExtractedLink so existing imports from parsers.ts continue to work
 export type { ExtractedLink };
 
-/**
- * Extracts links from HTML content before stripping.
- * Returns an array of { url, text, contentType? } objects.
- *
- * Parses both:
- * - <a href="...">text</a> - standard HTML links
- * - <item type="..." uri="..."> - Teams recording/transcript URIs (amsTranscript, onedriveForBusinessVideo, etc.)
- *   Handles type and uri in either order.
- */
 export function extractLinks(html: string): ExtractedLink[] {
   const links: ExtractedLink[] = [];
 
-  // <a href="...">text</a> - standard HTML links
   for (const m of html.matchAll(/<a\s+[^>]*href=["'](?<url>[^"']+)["'][^>]*>(?<text>[\s\S]*?)<\/a>/gi)) {
     const { url, text } = m.groups!;
     if (url && !url.startsWith('javascript:')) {
@@ -27,7 +13,6 @@ export function extractLinks(html: string): ExtractedLink[] {
     }
   }
 
-  // <item type="..." uri="..."> - Teams recording/transcript URIs (attribute order may vary)
   const itemTypeFirst = /<item\s+[^>]*type=["'](?<type>[^"']+)["'][^>]*uri=["'](?<uri>[^"']+)["'][^>]*>/gi;
   const itemUriFirst = /<item\s+[^>]*uri=["'](?<uri>[^"']+)["'][^>]*type=["'](?<type>[^"']+)["'][^>]*>/gi;
   const seen = new Set<string>();
@@ -44,9 +29,6 @@ export function extractLinks(html: string): ExtractedLink[] {
   return links;
 }
 
-/**
- * Strips HTML tags from content for display.
- */
 export function stripHtml(html: string): string {
   return html
     .replace(/<[^>]*>/g, ' ')
@@ -61,9 +43,6 @@ export function stripHtml(html: string): string {
     .trim();
 }
 
-/**
- * Escapes HTML special characters in text.
- */
 export function escapeHtmlChars(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -86,20 +65,10 @@ function urlScheme(url: string): string | undefined {
   if (colon <= 0) return undefined;
   const scheme = url.slice(0, colon);
   if (!/^[a-zA-Z][a-zA-Z0-9+.-]*$/.test(scheme)) return undefined;
-  // A `/`, `?` or `#` before the colon means the colon is inside a relative URL.
   if (/[/?#]/.test(url.slice(0, colon))) return undefined;
   return scheme.toLowerCase();
 }
 
-/**
- * Neutralises a link destination whose URL scheme is not on the allowlist.
- *
- * Only `http`, `https` and `mailto` (case-insensitive) are kept; any other
- * scheme (`javascript:`, `data:`, `vbscript:`, `file:`, …) is rewritten to `#`
- * so a link can never carry an executable scheme into a Teams-rendered message.
- * Scheme-less URLs — relative paths and fragment-only links — carry no
- * executable scheme and pass through unchanged.
- */
 export function sanitizeLinkUrl(url: string): string {
   const scheme = urlScheme(url);
   if (scheme !== undefined && !['http', 'https', 'mailto'].includes(scheme)) {

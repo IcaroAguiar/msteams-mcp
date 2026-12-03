@@ -1,6 +1,3 @@
-/**
- * Unit tests for HTTP utilities.
- */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { httpRequest, clearRateLimitState } from './http.js';
@@ -222,7 +219,6 @@ describe('httpRequest', () => {
       expect(fetch).toHaveBeenCalledTimes(1);
     });
 
-    // A refused connection may belong to a redirect that followed an applied POST.
     it('does not repeat a POST even when the connection was refused', async () => {
       vi.mocked(fetch).mockRejectedValue(fetchFailed('ECONNREFUSED'));
 
@@ -254,7 +250,7 @@ describe('httpRequest', () => {
     const result = await httpRequest('https://api.example.com/data');
 
     expect(result.ok).toBe(false);
-    expect(attempts).toBe(1); // Should not retry
+    expect(attempts).toBe(1);
   });
 
   it('uses default timeout of 30 seconds', async () => {
@@ -264,7 +260,6 @@ describe('httpRequest', () => {
 
     await httpRequest('https://api.example.com/data');
 
-    // Fetch was called - default timeout was applied
     expect(vi.mocked(fetch)).toHaveBeenCalled();
   });
 
@@ -281,7 +276,6 @@ describe('httpRequest', () => {
   });
 
   it('returns RATE_LIMITED error when rate limited', async () => {
-    // First, simulate a rate limit response
     vi.mocked(fetch).mockResolvedValue(
       new Response('Rate Limited', {
         status: 429,
@@ -289,20 +283,16 @@ describe('httpRequest', () => {
       })
     );
 
-    // First request triggers rate limit state
     await httpRequest('https://api.example.com/data');
 
-    // Replace fetch mock for the second request to verify rate limit check
     vi.mocked(fetch).mockClear();
     
-    // Second request should be rate limited without calling fetch
     const result = await httpRequest('https://api.example.com/data');
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.error.code).toBe('RATE_LIMITED');
     }
-    // Should not have called fetch since we were rate limited
     expect(vi.mocked(fetch)).not.toHaveBeenCalled();
   });
 
@@ -369,7 +359,7 @@ describe('httpRequest body limits', () => {
     const denied = await httpRequest('https://denied.example.com/page', { maxResponseBytes: 16, maxRetries: 1 });
     expect(denied).toMatchObject({ ok: false, error: { message: `HTTP 403: ${'x'.repeat(16)}` } });
 
-    const body = new ReadableStream<Uint8Array>({ start() { /* never sends */ } });
+    const body = new ReadableStream<Uint8Array>({ start() {   } });
     vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status: 302, headers: { Location: 'https://next.example.com/' } })));
     const moved = await httpRequest('https://moved.example.com/page', { redirect: 'manual', timeoutMs: 50, maxRetries: 1, maxResponseBytes: 16 });
     expect(moved).toMatchObject({ ok: true, value: { status: 302 } });
@@ -390,13 +380,10 @@ describe('clearRateLimitState', () => {
       })
     ));
 
-    // First request triggers rate limit
     await httpRequest('https://api.example.com/data');
 
-    // Clear the rate limit state
     clearRateLimitState();
 
-    // Second request should work
     vi.mocked(fetch).mockResolvedValue(
       new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })
     );

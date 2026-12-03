@@ -1,9 +1,3 @@
-/**
- * CSA (Chat Service Aggregator) API client for favorites and teams operations.
- * 
- * Handles all calls to teams.microsoft.com/api/csa endpoints.
- * Base URL is extracted from session config to support different Teams environments.
- */
 
 import { httpRequest } from '../utils/http.js';
 import { CSA_API, getCsaHeaders } from '../utils/api-config.js';
@@ -19,7 +13,6 @@ import {
   type TeamWithChannels,
 } from '../utils/parsers.js';
 
-/** A favourite/pinned conversation item. */
 interface FavoriteItem {
   conversationId: string;
   displayName?: string;
@@ -28,16 +21,12 @@ interface FavoriteItem {
   lastUpdatedTime?: number;
 }
 
-/** Response from getting favorites. */
 export interface FavoritesResult {
   favorites: FavoriteItem[];
   folderHierarchyVersion?: number;
   folderId?: string;
 }
 
-/**
- * Gets the user's favourite/pinned conversations.
- */
 export async function getFavorites(): Promise<Result<FavoritesResult>> {
   const authResult = requireCsaAuth();
   if (!authResult.ok) {
@@ -62,7 +51,6 @@ export async function getFavorites(): Promise<Result<FavoritesResult>> {
 
   const data = response.value.data;
 
-  // Find the Favorites folder
   const folders = data.conversationFolders as unknown[] | undefined;
   const favoritesFolder = folders?.find((f: unknown) => {
     const folder = f as Record<string, unknown>;
@@ -86,7 +74,6 @@ export async function getFavorites(): Promise<Result<FavoritesResult>> {
     };
   });
 
-  // Enrich favorites with display names in parallel
   const enrichmentPromises = favorites.map(async (fav) => {
     const props = await getConversationProperties(fav.conversationId);
     if (props.ok) {
@@ -94,7 +81,6 @@ export async function getFavorites(): Promise<Result<FavoritesResult>> {
       fav.conversationType = props.value.conversationType;
     }
 
-    // Fallback: extract from recent messages if no display name
     if (!fav.displayName) {
       const names = await extractParticipantNames(fav.conversationId);
       if (names.ok && names.value) {
@@ -112,27 +98,18 @@ export async function getFavorites(): Promise<Result<FavoritesResult>> {
   });
 }
 
-/**
- * Adds a conversation to the user's favourites.
- */
 export async function addFavorite(
   conversationId: string
 ): Promise<Result<void>> {
   return modifyFavorite(conversationId, 'AddItem');
 }
 
-/**
- * Removes a conversation from the user's favourites.
- */
 export async function removeFavorite(
   conversationId: string
 ): Promise<Result<void>> {
   return modifyFavorite(conversationId, 'RemoveItem');
 }
 
-/**
- * Internal helper to modify the favourites folder.
- */
 async function modifyFavorite(
   conversationId: string,
   action: 'AddItem' | 'RemoveItem'
@@ -145,7 +122,6 @@ async function modifyFavorite(
 
   const { csaRegion, baseUrl } = getApiConfig();
 
-  // Get current folder state
   const currentState = await getFavorites();
   if (!currentState.ok) {
     return err(currentState.error);
@@ -185,17 +161,10 @@ async function modifyFavorite(
   return ok(undefined);
 }
 
-/** Response from getting the user's teams and channels. */
 export interface TeamsListResult {
   teams: TeamWithChannels[];
 }
 
-/**
- * Gets all teams and channels the user is a member of.
- * 
- * This returns the complete list of teams with their channels - not a search,
- * but a full enumeration of the user's memberships.
- */
 export async function getMyTeamsAndChannels(): Promise<Result<TeamsListResult>> {
   const authResult = requireCsaAuth();
   if (!authResult.ok) {
@@ -223,30 +192,18 @@ export async function getMyTeamsAndChannels(): Promise<Result<TeamsListResult>> 
   return ok({ teams });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Custom Emoji Operations
-// ─────────────────────────────────────────────────────────────────────────────
 
-/** A custom emoji from the organisation. */
 interface CustomEmoji {
-  /** The emoji ID (use as reaction key). */
   id: string;
-  /** Short name/shortcut for the emoji. */
   shortcut: string;
-  /** Description of the emoji. */
   description: string;
-  /** When the emoji was created. */
   createdOn?: number;
 }
 
-/** Response from getting custom emojis. */
 export interface CustomEmojisResult {
   emojis: CustomEmoji[];
 }
 
-/**
- * Gets the organisation's custom emojis.
- */
 export async function getCustomEmojis(): Promise<Result<CustomEmojisResult>> {
   const authResult = requireCsaAuth();
   if (!authResult.ok) {

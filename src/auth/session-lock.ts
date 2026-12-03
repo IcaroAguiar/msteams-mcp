@@ -1,8 +1,6 @@
 import { lock } from 'proper-lockfile';
 import { CONFIG_DIR, ensureConfigDir } from './session-store.js';
 
-// One HTTP server serves many clients from a single process, so operations queue
-// here before taking the cross-process file lock (which never retries).
 let queue: Promise<unknown> = Promise.resolve();
 const QUEUE_WAIT_MS = 60_000;
 

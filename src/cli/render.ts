@@ -1,10 +1,3 @@
-/**
- * Terminal output for the `msteams` CLI.
- *
- * One generic record renderer covers every tool response: anything with an
- * array gets a numbered list, anything else gets labelled fields. Colour and
- * emoji only appear on a TTY, so piped output stays clean.
- */
 
 const COLOUR = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
 
@@ -12,15 +5,12 @@ export const bold = (text: string): string => (COLOUR ? `\x1b[1m${text}\x1b[0m` 
 export const dim = (text: string): string => (COLOUR ? `\x1b[2m${text}\x1b[0m` : text);
 const icon = (emoji: string): string => (COLOUR ? `${emoji} ` : '');
 
-/** Terminal width, with a sane default when output is piped. */
 export const termWidth = (): number => process.stdout.columns ?? 80;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T/;
 
-/** Fields tried, in order, as an item's headline. */
 const HEADLINE_KEYS = ['content', 'displayName', 'subject', 'name', 'topic', 'title', 'text', 'preview', 'channelName', 'fileName'];
 
-/** Response keys that are metadata rather than content. */
 const META_KEYS = new Set(['success', 'pagination', 'resultCount', 'count', 'total']);
 
 function oneLine(text: string, max = termWidth() - 4): string {
@@ -28,14 +18,12 @@ function oneLine(text: string, max = termWidth() - 4): string {
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 }
 
-/** Best human label for an object value (sender shapes, profiles, mentions). */
 function objectLabel(value: Record<string, unknown>): string | null {
   const email = value.EmailAddress as Record<string, unknown> | undefined;
   const candidate = value.displayName ?? value.name ?? value.Name ?? email?.Name ?? email?.Address;
   return candidate === undefined || candidate === null ? null : String(candidate);
 }
 
-/** Renders any field value as a single line, or '' when there is nothing to show. */
 function summarise(value: unknown, max = termWidth() - 4, depth = 0): string {
   if (value === null || value === undefined || value === '') return '';
 
@@ -51,7 +39,6 @@ function summarise(value: unknown, max = termWidth() - 4, depth = 0): string {
     const label = objectLabel(value as Record<string, unknown>);
     if (label !== null) return label;
     if (depth > 0) return oneLine(JSON.stringify(value), max);
-    // No name to show, so inline the fields: `available=true, expiresAt=...`.
     const parts = Object.entries(value as Record<string, unknown>)
       .map(([key, nested]) => [key, summarise(nested, max, depth + 1)] as const)
       .filter(([, text]) => text !== '')
@@ -67,7 +54,6 @@ function summarise(value: unknown, max = termWidth() - 4, depth = 0): string {
   return oneLine(String(value), max);
 }
 
-/** A nested object with more fields than fit on one line, e.g. a profile. */
 function isBlock(value: unknown): boolean {
   return typeof value === 'object'
     && value !== null
@@ -105,7 +91,6 @@ function printItem(item: unknown, number: number): void {
   console.log('');
 }
 
-/** Prints a successful tool response. */
 export function printResponse(response: Record<string, unknown>): void {
   const listEntry = Object.entries(response)
     .find(([key, value]) => Array.isArray(value) && !META_KEYS.has(key));
@@ -132,7 +117,6 @@ export function printResponse(response: Record<string, unknown>): void {
   }
 }
 
-/** Prints a failed tool response to stderr. */
 export function printFailure(response: Record<string, unknown>): void {
   console.error(`${icon('❌')}${response.error ?? 'Unknown error'}`);
   if (response.errorCode) console.error(dim(`   code: ${response.errorCode}`));
@@ -142,7 +126,6 @@ export function printFailure(response: Record<string, unknown>): void {
   }
 }
 
-/** Wraps text to the terminal width with a hanging indent, clipped to maxLines. */
 export function wrap(text: string, indent: number, maxLines = 2): string[] {
   const width = Math.max(40, termWidth()) - indent;
   const lines: string[] = [];

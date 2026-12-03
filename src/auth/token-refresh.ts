@@ -1,22 +1,3 @@
-/**
- * Token refresh orchestrator.
- * 
- * Tries HTTP-based refresh first (direct OAuth2 token endpoint call, ~100ms),
- * then falls back to headless browser refresh (~8s) if HTTP fails.
- * 
- * HTTP refresh works by extracting the MSAL refresh token from session state
- * and exchanging it for new access tokens via Azure AD's token endpoint.
- * This works identically for standard Microsoft login and corporate SSO
- * (ADFS/Okta federation) — refresh tokens are standard Azure AD tokens
- * regardless of how the user originally authenticated.
- * 
- * Browser fallback covers cases where:
- * - The refresh token has expired (typically after days/weeks of inactivity)
- * - Conditional Access policies require interactive auth
- * - The MSAL cache format has changed unexpectedly
- * 
- * First login always requires a browser — there's no refresh token to use yet.
- */
 
 import { ErrorCode, createError } from '../types/errors.js';
 import { type Result, ok, err } from '../types/result.js';
@@ -36,7 +17,6 @@ import * as log from '../utils/logger.js';
 const CHROME_REFRESH_COOLDOWN_MS = 10 * 60 * 1000;
 let chromeRetryAfter = 0;
 
-/** Serialize refreshes because both HTTP and browser flows replace session state. */
 let refreshQueue: Promise<unknown> = Promise.resolve();
 let coreRefresh: Promise<Result<void>> | undefined;
 
@@ -46,7 +26,6 @@ function serializeRefresh<T>(refresh: () => Promise<T>): Promise<T> {
   return pending;
 }
 
-/** Refresh core Teams credentials, with browser fallback. */
 export function refreshTokensViaBrowser(): Promise<Result<void>> {
   if (!coreRefresh) {
     coreRefresh = serializeRefresh(refreshCoreTokens).finally(() => { coreRefresh = undefined; });
@@ -54,11 +33,6 @@ export function refreshTokensViaBrowser(): Promise<Result<void>> {
   return coreRefresh;
 }
 
-/**
- * Acquire an optional resource's token on demand with a single HTTP exchange.
- * Optional features never launch a browser, refresh core credentials, or return
- * an error that would trigger the server's auto-login.
- */
 function refreshOnDemandToken(resource: OnDemandResource, label: string, getValid: () => string | null): Promise<Result<string>> {
   return serializeRefresh(async () => {
     const result = await refreshTokensViaHttp(resource);
@@ -75,20 +49,15 @@ function refreshOnDemandToken(resource: OnDemandResource, label: string, getVali
   });
 }
 
-/** Acquire the optional EDU Assignments token. */
 export function refreshAssignmentsToken(): Promise<Result<string>> {
   return refreshOnDemandToken('assignments', 'Assignments', getValidAssignmentsToken);
 }
 
-/** Acquire the optional Microsoft Graph token (used for file downloads). */
 export function refreshGraphToken(): Promise<Result<string>> {
   return refreshOnDemandToken('graph', 'Microsoft Graph', getValidGraphToken);
 }
 
 async function refreshCoreTokens(): Promise<Result<void>> {
-  // ── Strategy 1: HTTP refresh (fast, no browser needed) ──────────────
-  // An expired access token does not block this: the MSAL refresh token in
-  // session state is sufficient to acquire new resource tokens.
   const httpResult = await refreshTokensViaHttp();
   if (httpResult.ok && extractSubstrateToken()) return ok(undefined);
 
@@ -96,7 +65,6 @@ async function refreshCoreTokens(): Promise<Result<void>> {
     ? 'HTTP refresh reported success but no valid Substrate token found, falling back to browser'
     : `HTTP refresh failed: ${httpResult.error.message}, falling back to browser (session cookies may still be valid)`);
 
-  // ── Strategy 2: Browser refresh (fallback) ──────────────────────────
   if (!existingChromeRequested()) return refreshViaHeadlessBrowser();
   if (!httpResult.ok && httpResult.error.retryable) return httpResult;
 

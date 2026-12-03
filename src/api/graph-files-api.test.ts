@@ -59,7 +59,6 @@ describe('downloadFile', () => {
     const [metaUrl, metaOpts] = mockHttp.mock.calls[0];
     expect(new URL(metaUrl as string).searchParams.get('$select')).toContain('content.downloadUrl');
     expect((metaOpts as { headers: Record<string, string> }).headers.Authorization).toBe('Bearer graph-token');
-    // The pre-authenticated link gets no bearer token and no redirects.
     const [dlUrl, dlOpts] = fetchMock.mock.calls[0];
     expect(dlUrl).toBe(DOWNLOAD_URL);
     expect(dlOpts).toMatchObject({ redirect: 'error' });
@@ -74,7 +73,6 @@ describe('downloadFile', () => {
     expect(await downloadFile(webUrl, out)).toMatchObject({ ok: true, value: { size: BYTES.length } });
 
     const metaUrl = new URL(mockHttp.mock.calls[0][0] as string);
-    // The SharePoint URL only ever travels to Graph, encoded as a share ID.
     expect(metaUrl.origin).toBe('https://graph.microsoft.com');
     expect(metaUrl.pathname).toBe(`/v1.0/shares/u!${Buffer.from(webUrl).toString('base64url')}/driveItem`);
     expect(await readFile(out)).toEqual(BYTES);

@@ -1,4 +1,3 @@
-/** Outgoing attachments as the Teams web client sends them: docs/API-REFERENCE.md, Send Attachments. */
 
 import { constants } from 'node:fs';
 import { open, realpath, stat } from 'node:fs/promises';
@@ -28,7 +27,6 @@ const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp']);
 export interface OutgoingAttachments {
   imagesHtml: string;
   filesProperty?: string;
-  /** Deletes uploaded files, revoking their access, and says what is left; only after a definite rejection. */
   discard: () => Promise<string>;
   sent: Array<{ name: string; kind: 'image' | 'file' }>;
 }
@@ -41,7 +39,6 @@ function isChannelConversation(conversationId: string): boolean {
   return /@thread\.(tacv2|skype)$/.test(conversationId);
 }
 
-/** Pixel size from PNG, GIF, WebP or JPEG headers; null for anything else. */
 export function readImageSize(bytes: Uint8Array): { width: number; height: number } | null {
   const b = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (b.length >= 24 && b.readUInt32BE(0) === 0x89504e47) {
@@ -113,7 +110,6 @@ export function buildFileEntry(item: UploadedDriveItem, siteUrl: string): Record
   };
 }
 
-/** Any agent reaching this server can name a path, so dotfiles and the session store never leave. */
 async function isProtectedPath(resolved: string): Promise<boolean> {
   if (resolved.split(sep).some(segment => segment.startsWith('.'))) return true;
   const home = homedir();
@@ -147,7 +143,6 @@ export async function readCheckedFile(path: string): Promise<Result<Buffer<Array
     return cannotRead(path, error);
   }
   if (await isProtectedPath(path) || await isProtectedPath(resolved)) return refusedLocation(path);
-  // Nonblocking, so a FIFO cannot stall the shared server; no final symlink is followed.
   let handle;
   try {
     handle = await open(resolved, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
@@ -159,8 +154,6 @@ export async function readCheckedFile(path: string): Promise<Result<Buffer<Array
     if (!info.isFile()) {
       return err(createError(ErrorCode.INVALID_INPUT, `Attachment is not a regular file: ${path}`));
     }
-    // Resolved again after opening: an ancestor swapped in between either shows a
-    // protected location here or names a different file than the descriptor holds.
     const after = await realpath(path).catch(() => null);
     if (!after || await isProtectedPath(after)) return refusedLocation(path);
     const named = await stat(after).catch(() => null);
@@ -263,7 +256,6 @@ async function chatMemberObjectIds(conversationId: string): Promise<Result<strin
     { method: 'GET', headers: getSkypeAuthHeaders(auth.skypeToken, auth.authToken, baseUrl) }
   );
   if (!response.ok) return response;
-  // Bots (28:) never open files; anyone else outside the organisation cannot be invited by object id.
   const people = (response.value.data.members ?? []).map(member => member.id ?? '').filter(id => !id.startsWith('28:'));
   const outsiders = people.filter(id => !id.startsWith(MRI_ORGID_PREFIX));
   if (outsiders.length > 0) {
@@ -274,9 +266,6 @@ async function chatMemberObjectIds(conversationId: string): Promise<Result<strin
 }
 
 export async function deleteDriveItems(auth: Record<string, string>, items: UploadedDriveItem[], budgetMs = CLEANUP_DEADLINE_MS): Promise<string[]> {
-  // Plain fetch: the shared client refuses every call during a rate-limit window. The session
-  // lock is held, so there is a hard deadline. Each round deletes every pending file in
-  // parallel; only transient failures go to the next round, after Graph's longest Retry-After.
   const deadline = Date.now() + budgetMs;
   let pending = items;
   const failed: string[] = [];
@@ -325,7 +314,6 @@ async function ensureChatFilesFolder(auth: Record<string, string>): Promise<Resu
     headers: { ...auth, 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: CHAT_FILES_FOLDER, folder: {}, '@microsoft.graph.conflictBehavior': 'fail' }),
   });
-  // 409: created meanwhile by another upload.
   return created.ok || created.error.message.includes('409') ? ok(undefined) : created;
 }
 

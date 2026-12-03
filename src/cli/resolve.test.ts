@@ -1,10 +1,3 @@
-/**
- * CLI resolution tests.
- *
- * These run against the real tool definitions, so they also guard the
- * assumption the CLI rests on: that commands, flags and positional arguments
- * can be derived from the schemas.
- */
 
 import { describe, it, expect } from 'vitest';
 import { getToolDefinitions } from '../tools/registry.js';

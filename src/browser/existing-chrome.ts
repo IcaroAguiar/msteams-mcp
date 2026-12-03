@@ -56,7 +56,6 @@ async function openBackgroundTab(browser: Browser, context: BrowserContext): Pro
   const session = await browser.newBrowserCDPSession();
   const created = session.send('Target.createTarget', { url: 'about:blank', background: true });
   try {
-    // Another tab may open at the same moment; only the target we created may be driven and closed.
     const [page] = await Promise.all([
       context.waitForEvent('page', {
         timeout: 15000,

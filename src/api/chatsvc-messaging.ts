@@ -1,9 +1,3 @@
-/**
- * Chat Service API - Messaging operations.
- * 
- * Send, edit, delete messages. Get thread messages. 1:1 and group chat creation.
- * Conversation properties and participant extraction.
- */
 
 import { httpRequest } from '../utils/http.js';
 import { CHATSVC_API, getMessagingHeaders, getSkypeAuthHeaders } from '../utils/api-config.js';
@@ -19,19 +13,13 @@ import { extractAttachments, parseSystemEvent, splitReplyQuote, type MessageAtta
 import type { OutgoingAttachments } from './upload-api.js';
 import type { RawChatsvcMessage, RawConversationResponse, RawCreateThreadResponse } from '../types/api-responses.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────────────────────────────────────
 
-/** Result of sending a message. */
 export interface SendMessageResult {
   messageId: string;
   timestamp?: number;
-  /** For scheduled messages: the ISO 8601 UTC time the message will be sent. */
   scheduledFor?: string;
 }
 
-/** A message from a thread/conversation. */
 export interface ThreadMessage {
   id: string;
   content: string;
@@ -41,7 +29,6 @@ export interface ThreadMessage {
     displayName?: string;
   };
   timestamp: string;
-  /** Human-readable date with day of week, e.g., "Friday, January 30, 2026, 10:45 AM UTC" */
   when?: string;
   conversationId: string;
   clientMessageId?: string;
@@ -50,113 +37,63 @@ export interface ThreadMessage {
   links?: ExtractedLink[];
   attachments?: MessageAttachment[];
   systemEvent?: string;
-  /** The message this one quotes (Teams "Reply"); its text is not repeated in content. */
   replyTo?: ReplyQuote;
-  /** For channel messages: the ID of the thread root post (if this is a reply within a thread) */
   threadRootId?: string;
-  /** True if this message is a reply within a channel thread (not a top-level post) */
   isThreadReply?: boolean;
-  /** Emoji reactions on this message, with reactor identity (names resolved where possible). */
   reactions?: Reaction[];
-  /** Reaction counts keyed by emoji (e.g. { like: 3, heart: 1 }). */
   reactionSummary?: ReactionSummary;
 }
 
-/** Result of getting thread messages. */
 export interface GetThreadResult {
   conversationId: string;
   messages: ThreadMessage[];
-  /** Opaque cursor for the next-older page; absent when there is no older history. */
   olderCursor?: string;
 }
 
-/** Result of editing a message. */
 export interface EditMessageResult {
   messageId: string;
   conversationId: string;
 }
 
-/** Result of deleting a message. */
 export interface DeleteMessageResult {
   messageId: string;
   conversationId: string;
 }
 
-/** A mention to include in a message. */
 export interface Mention {
-  /** The user's MRI (e.g., '8:orgid:uuid') or tag MRI (e.g., 'tag:abc123'). */
   mri: string;
-  /** Display name to show for the mention. */
   displayName: string;
 }
 
-/** Returns true if the MRI refers to a channel tag (e.g., 'tag:abc123'). */
 function isTagMention(mri: string): boolean {
   return mri.startsWith('tag:');
 }
 
-/** Returns the actual MRI to send in the API payload (strips 'tag:' prefix for tags). */
 function getActualMri(mri: string): string {
   return isTagMention(mri) ? mri.substring(4) : mri;
 }
 
-/** Options for sending a message. */
 export interface SendMessageOptions {
-  /**
-   * Message ID of the thread root to reply to.
-   * 
-   * When provided, the message is posted as a reply to an existing thread
-   * in a channel. The conversationId should be the channel ID, and this
-   * should be the ID of the first message in the thread.
-   * 
-   * For chats (1:1, group, meeting), this is not needed - all messages
-   * are part of the same flat conversation.
-   */
   replyToMessageId?: string;
-  /**
-   * How to interpret the content. Defaults to `markdown` (convert markdown +
-   * @mentions + links to Teams HTML — the historical behaviour). Use `text` to
-   * send verbatim with no reinterpretation, `html` for caller-supplied Teams
-   * HTML, or `auto` to convert only when markdown/mention syntax is present.
-   */
   contentType?: ContentType;
-  /**
-   * For channel posts: a thread subject/title. Starts a new titled thread.
-   * Ignored for 1:1/group chats (they have no per-message subject).
-   */
   subject?: string;
-  /**
-   * Schedule the message for future delivery. ISO 8601 (e.g.
-   * "2026-04-11T09:00:00Z"); a timezone-less value is treated as UTC. Cannot be
-   * combined with mentions or a thread reply.
-   */
   scheduleAt?: string;
-  /** Uploaded attachments from `prepareAttachments()`; forces an HTML message. */
   attachments?: OutgoingAttachments;
 }
 
-/** Result of getting a 1:1 conversation. */
 export interface GetOneOnOneChatResult {
   conversationId: string;
   otherUserId: string;
   currentUserId: string;
 }
 
-/** Result of creating a group chat. */
 export interface CreateGroupChatResult {
-  /** The newly created conversation ID. */
   conversationId: string;
-  /** The member MRIs included in the chat. */
   members: string[];
-  /** Optional topic/name set for the chat. */
   topic?: string;
-  /** Optional note about the result, e.g. if the ID could not be retrieved. */
   note?: string;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Message Sending
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Generates a Teams client message ID.
@@ -172,16 +109,6 @@ export function generateClientMessageId(): string {
   return `${Date.now()}${random}`;
 }
 
-/**
- * Sends a message to a Teams conversation.
- * 
- * For channels, you can either:
- * - Post a new top-level message: just provide the channel's conversationId
- * - Reply to a thread: provide the channel's conversationId AND replyToMessageId
- * 
- * For chats (1:1, group, meeting), all messages go to the same conversation
- * without threading - just provide the conversationId.
- */
 export async function sendMessage(
   conversationId: string,
   content: string,
@@ -198,11 +125,8 @@ export async function sendMessage(
 
   const clientMessageId = generateClientMessageId();
 
-  // Resolve content per the requested content type (markdown by default).
   const resolved = resolveMessageContent(content, contentType);
 
-  // Scheduled send goes through the chatsvc drafts API (same as the Teams web
-  // client). Drafts do not support mentions or thread replies.
   if (scheduleAt) {
     if (resolved.mentions.length > 0 || replyToMessageId) {
       return err(createError(
@@ -244,7 +168,6 @@ export async function sendMessage(
     resolved.messagetype = 'RichText/Html';
   }
 
-  // Build the message body
   const body: Record<string, unknown> = {
     content: resolved.content,
     messagetype: resolved.messagetype,
@@ -253,7 +176,6 @@ export async function sendMessage(
     clientmessageid: clientMessageId,
   };
 
-  // Message properties: mentions and/or a channel thread subject.
   const properties: Record<string, unknown> = {};
   if (resolved.mentions.length > 0) {
     properties.mentions = buildMentionsProperty(resolved.mentions);
@@ -277,9 +199,6 @@ export async function sendMessage(
 
   let response = await httpRequest<{ OriginalArrivalTime?: number }>(url, requestInit);
 
-  // A 1:1 chat that has never been messaged has no chatsvc thread yet, so the
-  // deterministic @unq.gbl.spaces id 404s. Create the unique-roster thread (what
-  // the Teams client does when starting a new chat) and retry once.
   if (!response.ok && response.error.code === ErrorCode.NOT_FOUND) {
     const memberIds = extractOneOnOneMemberIds(conversationId);
     if (memberIds) {
@@ -300,10 +219,6 @@ export async function sendMessage(
   });
 }
 
-/**
- * Creates the unique-roster 1:1 thread for a `19:<a>_<b>@unq.gbl.spaces`
- * conversation so the first message to a never-used 1:1 chat can be delivered.
- */
 async function createOneOnOneThread(
   region: string,
   baseUrl: string,
@@ -328,17 +243,7 @@ async function createOneOnOneThread(
   return ok(undefined);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Single Message
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Fetches a single message by ID from a conversation.
- * 
- * Works for messages of any age - no retention limit observed.
- * Useful for resolving saved message stubs, search result snippets,
- * or any case where you have a conversationId + messageId.
- */
 export async function getMessage(
   conversationId: string,
   messageId: string
@@ -436,20 +341,7 @@ export function toThreadMessage(msg: RawChatsvcMessage, conversationId: string, 
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Thread Messages
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Gets messages from a Teams conversation/thread.
- * 
- * @param conversationId - The conversation ID to fetch messages from
- * @param options.limit - Maximum messages to return (default 50)
- * @param options.startTime - Fetch messages from this timestamp onwards
- * @param options.order - Sort order: 'desc' (newest-first, default) or 'asc' (oldest-first)
- * @param options.replyToMessageId - For channels: scope to replies of a specific top-level post
- * @param options.cursor - olderCursor from a previous call, to fetch the next-older page
- */
 export async function getThreadMessages(
   conversationId: string,
   options: { limit?: number; startTime?: number; order?: 'asc' | 'desc'; replyToMessageId?: string; cursor?: string } = {}
@@ -492,13 +384,11 @@ export async function getThreadMessages(
   for (const raw of rawMessages) {
     const msg = raw as RawChatsvcMessage;
 
-    // Skip non-message types
     const messageType = msg.messagetype;
     if (!messageType || messageType.startsWith('Control/') || messageType === 'ThreadActivity/AddMember') {
       continue;
     }
 
-    // Skip deleted messages (they have empty content and a deletetime property)
     if (msg.properties?.deletetime) {
       continue;
     }
@@ -507,19 +397,13 @@ export async function getThreadMessages(
     if (message) messages.push(message);
   }
 
-  // Enrich reactor names via fetchShortProfile batch API.
-  // Collects all unresolved reactor MRIs across all messages and resolves
-  // them in a single batch call.
   const allReactions = messages.flatMap(m => m.reactions ?? []);
   await enrichReactionNamesFromProfiles(allReactions);
 
-  // Sort by timestamp - default to newest-first (desc) for "what's latest" use cases
   const order = options.order ?? 'desc';
   if (order === 'asc') {
-    // Oldest first (chronological reading order)
     messages.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
   } else {
-    // Newest first (default - latest activity at top)
     messages.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   }
 
@@ -530,10 +414,6 @@ export async function getThreadMessages(
   });
 }
 
-/**
- * Builds the chatsvc messages URL. A cursor only contributes query parameters, so it can never
- * redirect the authenticated request to another host or conversation.
- */
 export function buildThreadMessagesUrl(
   baseUrl: string,
   options: { limit: number; startTime?: number; cursor?: string }
@@ -547,7 +427,6 @@ export function buildThreadMessagesUrl(
   return `${baseUrl}?view=msnp24Equivalent|supportsMessageProperties&${params}`;
 }
 
-/** Reduces chatsvc's _metadata.backwardLink (a full URL) to an opaque cursor of its query parameters. */
 export function cursorFromBackwardLink(backwardLink: string | undefined): string | undefined {
   if (!backwardLink) return undefined;
   try {
@@ -560,23 +439,7 @@ export function cursorFromBackwardLink(backwardLink: string | undefined): string
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Edit / Delete
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Edits an existing message.
- *
- * Uses the same content pipeline as {@link sendMessage} (markdown, @[mentions], links).
- *
- * Note: You can only edit your own messages. The API will reject
- * attempts to edit messages from other users.
- *
- * @param conversationId - The conversation containing the message
- * @param messageId - The ID of the message to edit
- * @param newContent - New content (markdown by default; supports mentions like sendMessage)
- * @param contentType - How to interpret the content (default `markdown`)
- */
 export async function editMessage(
   conversationId: string,
   messageId: string,
@@ -590,7 +453,6 @@ export async function editMessage(
   const { auth, region, baseUrl } = authResult.value;
   const displayName = getUserDisplayName() || 'User';
 
-  // Same pipeline as sendMessage: resolve content per the requested type.
   const resolved = resolveMessageContent(newContent, contentType);
 
   const body: Record<string, unknown> = {
@@ -630,15 +492,6 @@ export async function editMessage(
   });
 }
 
-/**
- * Deletes a message (soft delete).
- * 
- * Note: You can only delete your own messages, unless you are a
- * channel owner/moderator. The API will reject unauthorised attempts.
- * 
- * @param conversationId - The conversation containing the message
- * @param messageId - The ID of the message to delete
- */
 export async function deleteMessage(
   conversationId: string,
   messageId: string
@@ -668,13 +521,7 @@ export async function deleteMessage(
   });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Conversation Properties
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Gets properties for a single conversation.
- */
 export async function getConversationProperties(
   conversationId: string
 ): Promise<Result<{ displayName?: string; conversationType?: string; groupId?: string }>> {
@@ -701,7 +548,6 @@ export async function getConversationProperties(
   const threadProps = data.threadProperties;
   const productType = threadProps?.productThreadType;
 
-  // Try to get display name from various sources
   let displayName: string | undefined;
 
   if (threadProps?.topicThreadTopic) {
@@ -720,7 +566,6 @@ export async function getConversationProperties(
     displayName = threadProps.threadtopic as string;
   }
 
-  // For chats without a topic: build from members
   if (!displayName) {
     const members = data.members as Array<Record<string, unknown>> | undefined;
     if (members && members.length > 0) {
@@ -737,7 +582,6 @@ export async function getConversationProperties(
     }
   }
 
-  // Determine conversation type
   let conversationType: string | undefined;
 
   if (productType) {
@@ -750,7 +594,6 @@ export async function getConversationProperties(
     }
   }
 
-  // Fallback to ID pattern detection
   if (!conversationType) {
     if (conversationId.includes('meeting_')) {
       conversationType = 'Meeting';
@@ -766,15 +609,12 @@ export async function getConversationProperties(
   return ok({ displayName, conversationType, groupId: threadProps?.groupId });
 }
 
-/**
- * Extracts unique participant names from recent messages.
- */
 export async function extractParticipantNames(
   conversationId: string
 ): Promise<Result<string | undefined>> {
   const authResult = requireMessageAuthWithConfig();
   if (!authResult.ok) {
-    return ok(undefined); // Non-critical: just return undefined if not authenticated
+    return ok(undefined);
   }
   const { auth, region, baseUrl } = authResult.value;
   let url = CHATSVC_API.messages(region, conversationId, undefined, baseUrl);
@@ -822,17 +662,7 @@ export async function extractParticipantNames(
   return ok(result);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// 1:1 Chat
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Gets the conversation ID for a 1:1 chat with another user.
- * 
- * Constructs the predictable format: `19:{id1}_{id2}@unq.gbl.spaces`
- * where IDs are sorted lexicographically. The conversation is created
- * implicitly when the first message is sent.
- */
 export function getOneOnOneChatId(
   otherUserIdentifier: string
 ): Result<GetOneOnOneChatResult> {
@@ -842,7 +672,6 @@ export function getOneOnOneChatId(
   }
   const auth = authResult.value;
 
-  // Extract the current user's object ID from their MRI
   const currentUserId = extractObjectId(auth.userMri);
   if (!currentUserId) {
     return err(createError(
@@ -851,7 +680,6 @@ export function getOneOnOneChatId(
     ));
   }
 
-  // Extract the other user's object ID
   const otherUserId = extractObjectId(otherUserIdentifier);
   if (!otherUserId) {
     return err(createError(
@@ -863,7 +691,6 @@ export function getOneOnOneChatId(
   const conversationId = buildOneOnOneConversationId(currentUserId, otherUserId);
 
   if (!conversationId) {
-    // This shouldn't happen if both IDs were validated above, but handle it anyway
     return err(createError(
       ErrorCode.UNKNOWN,
       'Failed to construct conversation ID.'
@@ -877,31 +704,7 @@ export function getOneOnOneChatId(
   });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Group Chat
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Creates a new group chat with multiple members.
- * 
- * Unlike 1:1 chats which have a predictable ID format, group chats require
- * an API call to create. The conversation ID is returned by the server.
- * 
- * @param memberIdentifiers - Array of user identifiers (MRI, object ID, or GUID)
- * @param topic - Optional chat topic/name
- * 
- * @example
- * ```typescript
- * // Create a group chat with 2 other people
- * const result = await createGroupChat(
- *   ['8:orgid:abc123...', '8:orgid:def456...'],
- *   'Project Discussion'
- * );
- * if (result.ok) {
- *   console.log('Created chat:', result.value.conversationId);
- * }
- * ```
- */
 export async function createGroupChat(
   memberIdentifiers: string[],
   topic?: string
@@ -912,7 +715,6 @@ export async function createGroupChat(
   }
   const { auth, region, baseUrl } = authResult.value;
 
-  // Validate we have at least 2 other members (plus current user = 3+ total)
   if (!memberIdentifiers || memberIdentifiers.length < 2) {
     return err(createError(
       ErrorCode.INVALID_INPUT,
@@ -920,7 +722,6 @@ export async function createGroupChat(
     ));
   }
 
-  // Check for duplicate members
   const uniqueIdentifiers = new Set(memberIdentifiers);
   if (uniqueIdentifiers.size !== memberIdentifiers.length) {
     return err(createError(
@@ -929,7 +730,6 @@ export async function createGroupChat(
     ));
   }
 
-  // Teams group chats have a 250-member limit
   if (memberIdentifiers.length > 250) {
     return err(createError(
       ErrorCode.INVALID_INPUT,
@@ -937,11 +737,9 @@ export async function createGroupChat(
     ));
   }
 
-  // Build MRI list for all members, including current user
   const memberMris: string[] = [auth.userMri];
 
   for (const identifier of memberIdentifiers) {
-    // Extract object ID and convert to MRI format
     const objectId = extractObjectId(identifier);
     if (!objectId) {
       return err(createError(
@@ -950,15 +748,12 @@ export async function createGroupChat(
       ));
     }
     
-    // Convert to MRI format if not already
     const mri = identifier.startsWith(MRI_ORGID_PREFIX) 
       ? identifier 
       : `${MRI_ORGID_PREFIX}${objectId}`;
     memberMris.push(mri);
   }
 
-  // Build the request body
-  // Format discovered via API research: POST /threads with members having "Admin" role
   const body: Record<string, unknown> = {
     members: memberMris.map(mri => ({
       id: mri,
@@ -969,7 +764,6 @@ export async function createGroupChat(
     },
   };
 
-  // Add topic if provided
   if (topic) {
     (body.properties as Record<string, unknown>).topic = topic;
   }
@@ -992,14 +786,12 @@ export async function createGroupChat(
     return response;
   }
 
-  // The response returns threadResource.id with the new conversation ID
   // Note: Sometimes the API returns an empty body {} but includes the ID in the Location header
   const responseData = response.value.data;
   let conversationId = responseData.threadResource?.id
     || responseData.id
     || responseData.threadId;
   
-  // Fallback: extract from Location header (format: .../threads/19:xxx@thread.v2)
   if (!conversationId) {
     const locationHeader = response.value.headers.get('location');
     if (locationHeader) {
@@ -1011,7 +803,6 @@ export async function createGroupChat(
   }
   
   if (!conversationId) {
-    // Chat was likely created (201 status) but we couldn't find the ID
     return ok({
       conversationId: '(created - check Teams for conversation ID)',
       members: memberMris,
@@ -1027,13 +818,7 @@ export async function createGroupChat(
   });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Internal Helpers (mention/link parsing)
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Derives an ISO timestamp from a numeric message ID, or returns the current time.
- */
 function timestampFromIdOrNow(id: string): string {
   const parsed = parseInt(id, 10);
   return !isNaN(parsed) && parsed > 0 ? new Date(parsed).toISOString() : new Date().toISOString();
@@ -1052,11 +837,6 @@ export function buildMentionHtml(displayName: string, itemId: number, mri: strin
   return `<readonly class="skipProofing" itemtype="http://schema.skype.com/Mention" contenteditable="false" spellcheck="false">${spanHtml}</readonly>`;
 }
 
-/**
- * Builds the mentions property array for the API request.
- * 
- * Tag mentions use mentionType 'tag' with the raw tag ID (without 'tag:' prefix).
- */
 export function buildMentionsProperty(mentions: Mention[]): string {
   const mentionObjects = mentions.map((mention, index) => ({
     '@type': 'http://schema.skype.com/Mention',
@@ -1068,26 +848,18 @@ export function buildMentionsProperty(mentions: Mention[]): string {
   return JSON.stringify(mentionObjects);
 }
 
-/**
- * Parses content for both mentions @[Name](mri) and links [text](url).
- * Processes them in a single pass to avoid escaping conflicts.
- */
 export function parseContentWithMentionsAndLinks(content: string): { html: string; mentions: Mention[] } {
-  // Patterns for mentions and links
-  // Note: Link pattern uses [^)\s] to reject URLs with spaces
   const mentionPattern = /@\[([^\]]+)\]\(([^)]+)\)/g;
   const linkPattern = /(?<!@)\[([^\]]+)\]\((https?:\/\/[^)\s]+|mailto:[^)\s]+)\)/g;
   
-  // Match type for tracking positions
   interface Match {
     index: number;
     length: number;
     type: 'mention' | 'link';
     text: string;
-    target: string; // mri for mentions, url for links
+    target: string;
   }
   
-  // Helper to find all matches for a pattern
   const findAll = (pattern: RegExp, type: 'mention' | 'link'): Match[] => {
     const results: Match[] = [];
     let match;
@@ -1103,27 +875,19 @@ export function parseContentWithMentionsAndLinks(content: string): { html: strin
     return results;
   };
   
-  // Find all mentions and links, then sort by position
   const matches = [
     ...findAll(mentionPattern, 'mention'),
     ...findAll(linkPattern, 'link'),
   ].sort((a, b) => a.index - b.index);
   
-  // No mentions or links - use full markdown conversion
   if (matches.length === 0) {
     return { html: markdownToTeamsHtml(content), mentions: [] };
   }
   
-  // Strategy: replace mentions/links with unique placeholders, run the whole
-  // content through markdownToTeamsHtml (so links stay inline within their
-  // paragraph), then substitute placeholders back with actual HTML.
   const mentions: Mention[] = [];
   const placeholders: Map<string, string> = new Map();
   let mentionId = 0;
   
-  // Build content with placeholders (process in reverse to preserve indices).
-  // Uses Unicode Private Use Area characters (U+E000, U+E001) as delimiters —
-  // these never appear in normal text, so they're safe as unique markers.
   let placeholderContent = content;
   for (let i = matches.length - 1; i >= 0; i--) {
     const m = matches[i];
@@ -1144,13 +908,10 @@ export function parseContentWithMentionsAndLinks(content: string): { html: strin
     placeholderContent = placeholderContent.substring(0, m.index) + placeholder + placeholderContent.substring(m.index + m.length);
   }
   
-  // Reverse mentions array since we processed in reverse order
   mentions.reverse();
   
-  // Convert the whole content (with placeholders) through markdown pipeline
   let result = markdownToTeamsHtml(placeholderContent);
   
-  // Substitute placeholders back with actual HTML
   for (const [placeholder, html] of placeholders) {
     result = result.replace(placeholder, html);
   }
@@ -1158,20 +919,14 @@ export function parseContentWithMentionsAndLinks(content: string): { html: strin
   return { html: result, mentions };
 }
 
-/** How message content should be interpreted before sending. */
 export type ContentType = 'auto' | 'text' | 'html' | 'markdown';
 
-/** Content resolved into the shape the chatsvc/Graph message body expects. */
 export interface ResolvedContent {
-  /** The body content to send. */
   content: string;
-  /** The wire message type: plain `Text` or `RichText/Html`. */
   messagetype: 'Text' | 'RichText/Html';
-  /** Any @mentions extracted from the content (empty for text/html modes). */
   mentions: Mention[];
 }
 
-/** Detects whether content contains @[mention](mri) or [text](url) markdown syntax. */
 function hasMentionOrLink(content: string): boolean {
   return (
     /@\[[^\]]+\]\([^)]+\)/.test(content) ||
@@ -1179,18 +934,6 @@ function hasMentionOrLink(content: string): boolean {
   );
 }
 
-/**
- * Resolves outbound message content according to the requested content type.
- *
- * - `markdown` (default): convert markdown + @mentions + links to Teams HTML.
- *   This preserves the historical behaviour where all content was converted.
- * - `text`: send verbatim as plain text — no markdown, mention or link
- *   processing. The escape hatch for content that should not be reinterpreted
- *   (e.g. `5*3*2`, `a_b_c`).
- * - `html`: caller-supplied Teams HTML, sent as `RichText/Html` unchanged.
- * - `auto`: convert only when the content actually contains markdown formatting
- *   or mention/link syntax; otherwise send plain text.
- */
 export function resolveMessageContent(
   content: string,
   contentType: ContentType = 'markdown'
@@ -1204,7 +947,6 @@ export function resolveMessageContent(
       if (!hasMarkdownFormatting(content) && !hasMentionOrLink(content)) {
         return { content, messagetype: 'Text', mentions: [] };
       }
-    // falls through to markdown conversion when formatting is detected
     // eslint-disable-next-line no-fallthrough
     case 'markdown':
     default: {
@@ -1214,14 +956,6 @@ export function resolveMessageContent(
   }
 }
 
-/**
- * Parses and validates a schedule datetime for a scheduled message.
- *
- * Accepts ISO 8601 (with or without a timezone) and a space-separated
- * `YYYY-MM-DD HH:mm[:ss]` form. A timezone-less value is treated as UTC (so
- * results are deterministic regardless of the host clock). Rejects unparseable
- * or past times. `now` is injectable for testing.
- */
 export function parseScheduleTime(
   input: string,
   now: number = Date.now()
@@ -1233,7 +967,6 @@ export function parseScheduleTime(
       'Schedule time cannot be empty. Use ISO 8601, e.g. "2026-04-11T09:00:00Z".'
     ));
   }
-  // Allow a space separator and treat a timezone-less datetime as UTC.
   let normalized = trimmed.replace(' ', 'T');
   const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/.test(normalized);
   if (!hasTimezone) normalized += 'Z';
@@ -1305,11 +1038,6 @@ export function buildScheduledDraftBody(opts: {
   };
 }
 
-/**
- * Extracts the two member object IDs from a 1:1 conversation ID of the form
- * `19:<a>_<b>@unq.gbl.spaces`. Returns null for any other conversation type or
- * a malformed ID (so the caller only attempts thread creation for real 1:1s).
- */
 export function extractOneOnOneMemberIds(conversationId: string): string[] | null {
   const match = /^19:(.+)@unq\.gbl\.spaces$/.exec(conversationId);
   if (!match) return null;
@@ -1318,11 +1046,6 @@ export function extractOneOnOneMemberIds(conversationId: string): string[] | nul
   return parts;
 }
 
-/**
- * Builds the `/v1/threads` body that creates the unique-roster 1:1 thread — what
- * the Teams client does the first time you message someone. Both members are
- * added as Admins with the fixed unique-roster properties.
- */
 export function buildOneOnOneThreadBody(memberIds: string[]): Record<string, unknown> {
   return {
     members: memberIds.map(id => ({ id: `${MRI_ORGID_PREFIX}${id}`, role: 'Admin' })),
@@ -1334,41 +1057,24 @@ export function buildOneOnOneThreadBody(memberIds: string[]): Record<string, unk
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Wait for reply
-// ─────────────────────────────────────────────────────────────────────────────
 
-/** Result of waiting for a new message in a conversation. */
 export interface WaitForReplyResult {
-  /** True if the wait timed out before any new message arrived. */
   timedOut: boolean;
-  /** The baseline message ID the wait started from. */
   after: string;
-  /** Resume cursor: pass as `after` to a follow-up wait to continue from here. */
   nextAfter: string;
-  /** The new messages that arrived (oldest first), or empty on timeout. */
   newMessages: ThreadMessage[];
-  /** How many poll iterations ran. */
   polls: number;
-  /** How many seconds the wait blocked for. */
   waitedSeconds: number;
 }
 
-/** Options for {@link waitForReply}. */
 export interface WaitForReplyOptions {
-  /** Only return messages newer than this message ID. Defaults to the caller's most recent message. */
   after?: string;
-  /** Maximum seconds to block (clamped to MAX_WAIT_SECONDS). */
   maxWaitSeconds?: number;
-  /** Seconds between polls. */
   intervalSeconds?: number;
-  /** Include the caller's own messages in the result (default false). */
   includeSelf?: boolean;
-  /** Messages fetched per poll (default 50). */
   limit?: number;
 }
 
-/** Clamps the wait timing knobs into their sane range (pure, for testability). */
 export function clampWaitParams(
   maxWaitSeconds: number,
   intervalSeconds: number
@@ -1378,17 +1084,11 @@ export function clampWaitParams(
   return { maxWait, interval };
 }
 
-/** Parses a numeric Teams message ID, or null if it is not a positive integer string. */
 function parseMessageId(id: string): number | null {
   const n = Number(id);
   return Number.isFinite(n) ? n : null;
 }
 
-/**
- * Selects the messages strictly newer than `afterId`, oldest first. Excludes the
- * caller's own messages unless `includeSelf` is set; ignores non-numeric IDs.
- * Pure so the filter/sort semantics are unit-testable.
- */
 export function selectNewMessages<T extends { id: string; isFromMe?: boolean }>(
   messages: readonly T[],
   afterId: number,
@@ -1404,12 +1104,6 @@ export function selectNewMessages<T extends { id: string; isFromMe?: boolean }>(
     .sort((a, b) => (parseMessageId(a.id) ?? 0) - (parseMessageId(b.id) ?? 0));
 }
 
-/**
- * Resolves the baseline message ID for a wait with no explicit `after`: the
- * caller's own most recent message, else the most recent message overall, else
- * 0 for an empty thread. Anchoring to the caller's own last message makes a wait
- * restarted after a send idempotent without remembering the sent ID. Pure.
- */
 export function resolveWaitBaseline(
   messages: readonly { id: string; isFromMe?: boolean }[]
 ): number {
@@ -1426,16 +1120,6 @@ export function resolveWaitBaseline(
 
 const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
 
-/**
- * Blocks until a new message appears in a conversation, then returns only the
- * new messages. Polls inside the call so a waiting agent makes a single tool
- * call instead of a poll loop. Read-only and idempotent: it never posts, and the
- * `after` baseline makes a restart resume from the same point without replaying.
- *
- * The block is capped at MAX_WAIT_SECONDS so an MCP client timeout never kills
- * the call; on timeout it returns `timedOut: true` with `nextAfter` so the
- * caller can simply call again to keep waiting.
- */
 export async function waitForReply(
   conversationId: string,
   options: WaitForReplyOptions = {}
@@ -1446,8 +1130,6 @@ export async function waitForReply(
     options.intervalSeconds ?? DEFAULT_WAIT_INTERVAL_SECONDS
   );
 
-  // Resolve the idempotent baseline: an explicit `after` wins, otherwise anchor
-  // to the caller's own last message (fetched once).
   let afterId: number;
   if (after !== undefined) {
     const parsed = parseMessageId(after);
@@ -1480,10 +1162,6 @@ export async function waitForReply(
     await sleep(Math.min(interval * 1000, remaining));
   }
 
-  // ponytail: advance the cursor to the last returned id. If more than `limit`
-  // messages arrive between two polls the surplus is re-fetched next call by id;
-  // a burst larger than `limit` could strand the oldest — upgrade to a
-  // backfill scan (like the Rust CLI) only if that proves to matter.
   const nextAfter = newMessages.length > 0
     ? newMessages[newMessages.length - 1].id
     : String(afterId);
@@ -1499,16 +1177,7 @@ export async function waitForReply(
   });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Internal Helpers (reaction name enrichment)
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Enriches reaction display names via the fetchShortProfile batch API.
- *
- * Collects MRIs missing display names from the given reactions, resolves
- * them in a single batch call, then updates the reaction objects in-place.
- */
 async function enrichReactionNamesFromProfiles(reactions?: Reaction[]): Promise<void> {
   if (!reactions || reactions.length === 0) return;
 
@@ -1518,7 +1187,6 @@ async function enrichReactionNamesFromProfiles(reactions?: Reaction[]): Promise<
 
   if (unresolvedMris.length === 0) return;
 
-  // Deduplicate MRIs for the batch call
   const uniqueMris = [...new Set(unresolvedMris)];
   const nameMap = await resolveNames(uniqueMris);
 

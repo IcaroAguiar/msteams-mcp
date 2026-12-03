@@ -1,7 +1,3 @@
-/**
- * Tests for requireAssignmentsTokenAsync: Assignments is optional, so accounts
- * without it must get a clear non-auth error and no repeated refreshes.
- */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ErrorCode, createError } from '../types/errors.js';

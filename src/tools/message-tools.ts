@@ -1,6 +1,3 @@
-/**
- * Messaging-related tool handlers.
- */
 
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -31,9 +28,6 @@ import { parseTeamsMessageUrl } from '../utils/parsers.js';
 import { ErrorCode, createError } from '../types/errors.js';
 import { SELF_CHAT_ID, MAX_THREAD_LIMIT, DEFAULT_THREAD_LIMIT, MAX_WAIT_SECONDS, STANDARD_EMOJIS, MAX_OUTGOING_ATTACHMENTS } from '../constants.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Schemas
-// ─────────────────────────────────────────────────────────────────────────────
 
 const SendMessageInputSchema = z.object({
   content: z.string().min(1, 'Message content cannot be empty'),
@@ -134,9 +128,6 @@ const WaitForReplyInputSchema = z.object({
   message: 'Provide either conversationId or fromUrl',
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Tool Definitions
-// ─────────────────────────────────────────────────────────────────────────────
 
 const sendMessageToolDefinition: Tool = {
   name: 'teams_send_message',
@@ -555,9 +546,6 @@ const waitForReplyToolDefinition: Tool = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Handlers
-// ─────────────────────────────────────────────────────────────────────────────
 
 async function handleSendMessage(
   input: z.infer<typeof SendMessageInputSchema>
@@ -583,7 +571,6 @@ async function handleSendMessage(
   });
 
   if (!result.ok) {
-    // Only a definite rejection (4xx other than 408/429) proves the message was not stored; a timeout or 5xx may have delivered it.
     if (attachments?.filesProperty && /^HTTP 4(?!08|29)\d\d\b/.test(result.error.message)) {
       const note = await attachments.discard();
       return { success: false, error: { ...result.error, message: `${result.error.message} ${note}` } };
@@ -591,7 +578,6 @@ async function handleSendMessage(
     return { success: false, error: result.error };
   }
 
-  // Scheduled messages return a draft confirmation, not a sent message.
   if (result.value.scheduledFor) {
     return {
       success: true,
@@ -604,7 +590,6 @@ async function handleSendMessage(
     };
   }
 
-  // The timestamp is the server-assigned ID - use this for reactions, threading, edits, etc.
   const serverMessageId = result.value.timestamp ? String(result.value.timestamp) : undefined;
 
   const response: Record<string, unknown> = {
@@ -616,12 +601,10 @@ async function handleSendMessage(
     response.attachments = attachments.sent;
   }
 
-  // Always include serverMessageId - this is the ID to use for reactions, edits, etc.
   if (serverMessageId) {
     response.serverMessageId = serverMessageId;
   }
 
-  // Include replyToMessageId in response if this was a thread reply
   if (input.replyToMessageId) {
     response.replyToMessageId = input.replyToMessageId;
     response.note = 'Message posted as a reply to the thread. Use serverMessageId (not messageId) for reactions, edits, or threading.';
@@ -811,7 +794,6 @@ async function handleDeleteMessage(
 async function handleGetUnread(
   input: z.infer<typeof GetUnreadInputSchema>
 ): Promise<ToolResult> {
-  // If a specific conversation is provided, just check that one
   if (input.conversationId) {
     const result = await getUnreadStatus(input.conversationId);
     if (!result.ok) {
@@ -829,7 +811,6 @@ async function handleGetUnread(
     };
   }
 
-  // Aggregate mode: bulk check all conversations in a single API call
   const result = await getUnreadConversations();
   if (!result.ok) {
     return { success: false, error: result.error };
@@ -899,7 +880,6 @@ async function handleSearchEmoji(
 ): Promise<ToolResult> {
   const query = input.query.toLowerCase();
   
-  // Search standard emojis
   const standardMatches = STANDARD_EMOJIS.filter(emoji =>
     emoji.key.toLowerCase().includes(query) ||
     emoji.description.toLowerCase().includes(query)
@@ -910,7 +890,6 @@ async function handleSearchEmoji(
     category: emoji.category,
   }));
 
-  // Try to get custom emojis
   let customMatches: Array<{
     key: string;
     description: string;
@@ -933,7 +912,6 @@ async function handleSearchEmoji(
       }));
   }
 
-  // Combine results, standard first
   const results = [...standardMatches, ...customMatches];
 
   return {
@@ -1156,9 +1134,6 @@ async function handleWaitForReply(
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Exports
-// ─────────────────────────────────────────────────────────────────────────────
 
 const sendMessageTool: RegisteredTool<typeof SendMessageInputSchema> = {
   definition: sendMessageToolDefinition,
@@ -1286,7 +1261,6 @@ const waitForReplyTool: RegisteredTool<typeof WaitForReplyInputSchema> = {
   handler: handleWaitForReply,
 };
 
-/** All message-related tools. */
 export const messageTools = [
   sendMessageTool,
   getFavoritesTool,

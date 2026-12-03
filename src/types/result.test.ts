@@ -1,6 +1,3 @@
-/**
- * Unit tests for Result type utilities.
- */
 
 import { describe, it, expect } from 'vitest';
 import { ok, err } from './result.js';

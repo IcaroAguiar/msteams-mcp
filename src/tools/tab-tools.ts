@@ -1,4 +1,3 @@
-/** Conversation tab tools (read-only): list tabs and read Notes/Loop pages as text. */
 
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -75,7 +74,6 @@ async function handleGetNotes(input: z.infer<typeof GetNotesInputSchema>): Promi
   const { tabs, notesSearch, tabsError } = listed.value;
 
   const selected = input.tabId ? tabs.filter(tab => tab.id === input.tabId) : tabs;
-  // Only the history scan yields notes: IDs; any other ID depends on the Graph listing.
   const graphDependent = !input.tabId || !input.tabId.startsWith('notes:');
   if (tabsError && graphDependent && selected.length === 0) {
     return {

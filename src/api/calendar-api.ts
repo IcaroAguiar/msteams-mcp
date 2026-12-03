@@ -1,8 +1,3 @@
-/**
- * Calendar API client for meeting operations.
- * 
- * Handles calls to teams.microsoft.com/api/mt/part/{region}/v2.1/me/calendars endpoints.
- */
 
 import { httpRequest } from '../utils/http.js';
 import { CALENDAR_API, getTeamsHeaders } from '../utils/api-config.js';
@@ -14,73 +9,41 @@ import {
   DEFAULT_MEETING_DAYS_AHEAD,
 } from '../constants.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────────────────────────────────────
 
-/** Organiser information for a meeting. */
 interface MeetingOrganizer {
   name: string;
   email: string;
 }
 
-/** A calendar meeting/event. */
 interface Meeting {
-  /** Unique identifier for the meeting. */
   id: string;
-  /** Meeting subject/title. */
   subject: string;
-  /** Start time (ISO 8601). */
   startTime: string;
-  /** End time (ISO 8601). */
   endTime: string;
-  /** Meeting organiser. */
   organizer: MeetingOrganizer;
-  /** Location (room name or text). */
   location?: string;
-  /** Whether this is a Teams online meeting. */
   isOnlineMeeting: boolean;
-  /** Teams join URL (if online meeting). */
   joinUrl?: string;
-  /** Meeting chat thread ID (for use with teams_get_thread). */
   threadId?: string;
-  /** Your RSVP status. */
   myResponse: 'None' | 'Accepted' | 'Tentative' | 'Declined';
-  /** Calendar show-as status. */
   showAs: 'Free' | 'Busy' | 'Tentative' | 'OutOfOffice' | 'Unknown';
-  /** Whether you're the organiser. */
   isOrganizer: boolean;
-  /** Event type (Single, Occurrence, Exception, SeriesMaster). */
   eventType: string;
 }
 
-/** Options for fetching calendar view. */
 export interface CalendarViewOptions {
-  /** Start of date range (ISO 8601). Defaults to now. */
   startDate?: string;
-  /** End of date range (ISO 8601). Defaults to 7 days from now. */
   endDate?: string;
-  /** Maximum results to return. */
   limit?: number;
 }
 
-/** Response from getting calendar view. */
 export interface CalendarViewResult {
-  /** Number of meetings returned. */
   count: number;
-  /** List of meetings. */
   meetings: Meeting[];
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Parses a raw API meeting response into our Meeting type.
- */
 function parseMeeting(raw: Record<string, unknown>): Meeting {
-  // Extract thread ID from skypeTeamsData if present
   let threadId: string | undefined;
   const skypeTeamsData = raw.skypeTeamsData as string | undefined;
   if (skypeTeamsData) {
@@ -92,7 +55,6 @@ function parseMeeting(raw: Record<string, unknown>): Meeting {
     }
   }
 
-  // Map response type to our enum values
   const rawResponse = raw.myResponseType as string | undefined;
   let myResponse: Meeting['myResponse'] = 'None';
   if (rawResponse === 'Accepted' || rawResponse === 'Organizer') {
@@ -103,7 +65,6 @@ function parseMeeting(raw: Record<string, unknown>): Meeting {
     myResponse = 'Declined';
   }
 
-  // Map showAs values
   const rawShowAs = raw.showAs as string | undefined;
   let showAs: Meeting['showAs'] = 'Unknown';
   if (rawShowAs === 'Free') {
@@ -136,9 +97,6 @@ function parseMeeting(raw: Record<string, unknown>): Meeting {
   };
 }
 
-/**
- * Builds the select fields for the calendar API.
- */
 function getSelectFields(): string {
   return [
     'cleanGlobalObjectId',
@@ -168,19 +126,7 @@ function getSelectFields(): string {
   ].join(',');
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// API Functions
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Gets meetings from the user's calendar for a date range.
- * 
- * The region and partition are extracted from the user's session (DISCOVER-REGION-GTM),
- * so we always use the correct endpoint without guessing.
- * 
- * @param options - Options for filtering meetings
- * @returns List of meetings
- */
 export async function getCalendarView(
   options: CalendarViewOptions = {}
 ): Promise<Result<CalendarViewResult>> {
@@ -199,7 +145,6 @@ export async function getCalendarView(
     ));
   }
 
-  // Calculate default date range
   const now = new Date();
   const defaultEnd = new Date(now);
   defaultEnd.setDate(defaultEnd.getDate() + DEFAULT_MEETING_DAYS_AHEAD);
@@ -208,7 +153,6 @@ export async function getCalendarView(
   const endDate = options.endDate || defaultEnd.toISOString();
   const limit = options.limit ?? DEFAULT_MEETING_LIMIT;
 
-  // Build query parameters
   const params = new URLSearchParams({
     startDate,
     endDate,
@@ -216,13 +160,10 @@ export async function getCalendarView(
     '$count': 'true',
     '$skip': '0',
     '$orderby': 'startTime asc',
-    // Filter out appointments (blocks), all-day events, and cancelled meetings
     '$filter': 'isAppointment eq false and isAllDayEvent eq false and isCancelled eq false',
     '$select': getSelectFields(),
   });
 
-  // Use the exact region-partition from session discovery
-  // Some tenants use partitioned URLs (/api/mt/part/amer-02), others don't (/api/mt/emea)
   const calendarUrl = CALENDAR_API.calendarView(regionConfig.regionPartition, regionConfig.hasPartition, regionConfig.teamsBaseUrl);
   const url = `${calendarUrl}?${params.toString()}`;
 

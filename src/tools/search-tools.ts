@@ -1,6 +1,3 @@
-/**
- * Search-related tool handlers.
- */
 
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -19,9 +16,6 @@ import {
   MAX_CHANNEL_LIMIT,
 } from '../constants.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Schemas
-// ─────────────────────────────────────────────────────────────────────────────
 
 const SearchInputSchema = z.object({
   query: z.string().min(1, 'Query cannot be empty'),
@@ -55,9 +49,6 @@ const SearchEmailInputSchema = z.object({
   size: z.number().min(1).max(MAX_PAGE_SIZE).optional().default(DEFAULT_PAGE_SIZE),
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Tool Definitions
-// ─────────────────────────────────────────────────────────────────────────────
 
 const searchToolDefinition: Tool = {
   name: 'teams_search',
@@ -175,9 +166,6 @@ const searchEmailToolDefinition: Tool = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Handlers
-// ─────────────────────────────────────────────────────────────────────────────
 
 async function handleSearch(
   input: z.infer<typeof SearchInputSchema>
@@ -215,7 +203,6 @@ async function handleSearch(
 async function handleGetThread(
   input: z.infer<typeof GetThreadInputSchema>
 ): Promise<ToolResult> {
-  // Resolve conversation and thread root from a deep link when fromUrl is given.
   let conversationId = input.conversationId;
   let threadRootId = input.threadRootId;
   if (input.fromUrl) {
@@ -230,7 +217,6 @@ async function handleGetThread(
       };
     }
     conversationId = parsed.conversationId;
-    // A link into a channel thread reply carries the thread root as parentMessageId.
     threadRootId = threadRootId ?? parsed.threadRootId;
   }
 
@@ -241,7 +227,6 @@ async function handleGetThread(
     };
   }
 
-  // Validate since parameter if provided
   let startTime: number | undefined;
   if (input.since) {
     const parsed = new Date(input.since).getTime();
@@ -269,7 +254,6 @@ async function handleGetThread(
     return { success: false, error: result.error };
   }
 
-  // Get unread status
   let unreadCount: number | undefined;
   let lastReadMessageId: string | undefined;
   
@@ -277,9 +261,7 @@ async function handleGetThread(
   if (horizonResult.ok) {
     lastReadMessageId = horizonResult.value.lastReadMessageId;
     
-    // Count messages newer than the last-read message
     if (lastReadMessageId) {
-      // Find the last-read message to get its timestamp
       const lastReadMsg = result.value.messages.find(m => m.id === lastReadMessageId);
       
       if (lastReadMsg) {
@@ -288,20 +270,15 @@ async function handleGetThread(
           m => !m.isFromMe && new Date(m.timestamp).getTime() > lastReadTime
         ).length;
       } else {
-        // Last-read message not in our window - it's older, so all messages are unread
         unreadCount = result.value.messages.filter(m => !m.isFromMe).length;
       }
     } else {
-      // No consumption horizon means all messages are unread (new conversation)
       unreadCount = result.value.messages.filter(m => !m.isFromMe).length;
     }
   }
 
-  // Mark as read if requested
   let markedAsRead = false;
   if (input.markRead && result.value.messages.length > 0) {
-    // Find the latest message - depends on sort order
-    // desc (default): newest is first [0], asc: newest is last [-1]
     const latestMessage = input.order === 'asc' 
       ? result.value.messages[result.value.messages.length - 1]
       : result.value.messages[0];
@@ -374,9 +351,6 @@ async function handleFindChannel(
   }));
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Exports
-// ─────────────────────────────────────────────────────────────────────────────
 
 const searchTool: RegisteredTool<typeof SearchInputSchema> = {
   definition: searchToolDefinition,
@@ -402,5 +376,4 @@ const searchEmailTool: RegisteredTool<typeof SearchEmailInputSchema> = {
   handler: handleSearchEmail,
 };
 
-/** All search-related tools. */
 export const searchTools = [searchTool, getThreadTool, findChannelTool, searchEmailTool];

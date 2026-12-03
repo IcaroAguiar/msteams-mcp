@@ -1,16 +1,9 @@
-/**
- * Virtual conversation message parsing and transcript formatting.
- */
 
 import type { ExtractedLink } from '../types/teams.js';
 import { extractLinks, stripHtml } from './parsers-html.js';
 import { extractActivityTimestamp, buildMessageLink, type LinkContext } from './parsers-identifiers.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Virtual Conversation Parsing
-// ─────────────────────────────────────────────────────────────────────────────
 
-/** Common fields from a virtual conversation message (48:saved, 48:threads, etc). */
 export interface VirtualConversationItem {
   id: string;
   content: string;
@@ -42,7 +35,6 @@ export function parseVirtualConversationMessage(
   referencePattern: RegExp,
   linkContext?: LinkContext
 ): VirtualConversationItem | null {
-  // Skip non-message types
   const messageType = msg.messagetype as string || msg.type as string;
   if (!messageType || messageType.startsWith('Control/')) {
     return null;
@@ -57,14 +49,11 @@ export function parseVirtualConversationMessage(
   const fromMri = msg.from as string || '';
   const displayName = msg.imdisplayname as string || msg.displayName as string;
 
-  // Safe timestamp extraction - use extractActivityTimestamp pattern
   const timestamp = extractActivityTimestamp(msg);
   if (!timestamp) return null;
 
-  // clumpId contains the original conversation where the message lives
   const sourceConversationId = msg.clumpId as string || '';
   
-  // Extract source reference ID from secondaryReferenceId if available
   let sourceReferenceId: string | undefined;
   const secondaryRef = msg.secondaryReferenceId as string;
   if (secondaryRef) {
@@ -74,7 +63,6 @@ export function parseVirtualConversationMessage(
     }
   }
 
-  // Build message link to original message
   const messageLink = sourceConversationId && sourceReferenceId
     ? buildMessageLink({
         conversationId: sourceConversationId,
@@ -84,7 +72,6 @@ export function parseVirtualConversationMessage(
       })
     : undefined;
 
-  // Extract links before stripping HTML
   const links = extractLinks(content);
 
   return {
@@ -103,31 +90,14 @@ export function parseVirtualConversationMessage(
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Transcript Formatting
-// ─────────────────────────────────────────────────────────────────────────────
 
-/** A single entry from a meeting transcript. */
 export interface TranscriptEntry {
-  /** Start time (e.g., "00:00:22.287"). */
   startTime: string;
-  /** End time (e.g., "00:00:23.167"). */
   endTime: string;
-  /** Speaker display name. */
   speaker: string;
-  /** Spoken text content. */
   text: string;
 }
 
-/**
- * Formats transcript entries into a readable text format.
- * 
- * Merges consecutive entries from the same speaker into a single block
- * to reduce noise and improve readability.
- * 
- * @param entries - Transcript entries
- * @returns Formatted transcript string
- */
 export function formatTranscriptText(entries: TranscriptEntry[]): string {
   if (entries.length === 0) return '';
   
@@ -138,7 +108,6 @@ export function formatTranscriptText(entries: TranscriptEntry[]): string {
   
   for (const entry of entries) {
     if (entry.speaker !== currentSpeaker) {
-      // Flush previous block
       if (currentTexts.length > 0) {
         const prefix = currentSpeaker
           ? `[${blockStartTime}] ${currentSpeaker}:`
@@ -153,7 +122,6 @@ export function formatTranscriptText(entries: TranscriptEntry[]): string {
     }
   }
   
-  // Flush last block
   if (currentTexts.length > 0) {
     const prefix = currentSpeaker
       ? `[${blockStartTime}] ${currentSpeaker}:`

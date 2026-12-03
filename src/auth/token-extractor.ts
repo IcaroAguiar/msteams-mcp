@@ -1,10 +1,3 @@
-/**
- * Token extraction from session state.
- * 
- * Extracts various authentication tokens from Playwright's saved session state.
- * Teams stores MSAL tokens in localStorage; we parse these to get bearer tokens
- * for various APIs (Substrate search, chatsvc messaging, etc.).
- */
 
 import {
   readSessionState,
@@ -18,13 +11,7 @@ import { parseJwtProfile, type UserProfile } from '../utils/parsers.js';
 import { decodeMsalCache } from './msal-cache.js';
 import { MRI_TYPE_PREFIX, ORGID_PREFIX, MRI_ORGID_PREFIX, ASSIGNMENTS_APP_ID, GRAPH_AUDIENCES } from '../constants.js';
 
-// ============================================================================
-// JWT Utilities
-// ============================================================================
 
-/**
- * Decodes a JWT token's payload without verifying the signature.
- */
 export function decodeJwtPayload(token: string): Record<string, unknown> | null {
   try {
     const parts = token.split('.');
@@ -35,61 +22,38 @@ export function decodeJwtPayload(token: string): Record<string, unknown> | null 
   }
 }
 
-/**
- * Gets the expiry date from a JWT token's `exp` claim.
- */
 function getJwtExpiry(token: string): Date | null {
   const payload = decodeJwtPayload(token);
   if (!payload?.exp || typeof payload.exp !== 'number') return null;
   return new Date(payload.exp * 1000);
 }
 
-/**
- * Checks if a string looks like a JWT (starts with 'ey').
- */
 function isJwtToken(value: unknown): value is string {
   return typeof value === 'string' && value.startsWith('ey');
 }
 
-// ============================================================================
-// Session Helpers
-// ============================================================================
 
-/** localStorage entry from Teams origin. */
 type LocalStorageEntry = { name: string; value: string };
 
-/** Teams origin localStorage entries, or [] when there is no session. */
 function teamsLocalStorage(state?: SessionState): LocalStorageEntry[] {
   const sessionState = state ?? readSessionState();
   if (!sessionState) return [];
   return getTeamsOrigin(decodeMsalCache(sessionState))?.localStorage ?? [];
 }
 
-// ============================================================================
-// Types
-// ============================================================================
 
-/** A JWT access token and its expiry. */
 export interface SubstrateTokenInfo {
   token: string;
   expiry: Date;
 }
 
-/** Cookie-based auth for messaging APIs. */
 export interface MessageAuthInfo {
   skypeToken: string;
   authToken: string;
   userMri: string;
 }
 
-// ============================================================================
-// Token Extraction
-// ============================================================================
 
-/**
- * Longest-lived unexpired JWT among MSAL cache entries matching `match`.
- * `payload` is the decoded JWT payload of the entry's secret.
- */
 function bestJwt(
   state: SessionState | undefined,
   match: (entry: { credentialType?: string; target?: string }, payload: Record<string, unknown>) => boolean,
@@ -111,26 +75,11 @@ function bestJwt(
   return best;
 }
 
-/**
- * Extracts the Substrate search token from session state.
- * This token is used for search and people APIs.
- *
- * The target scope containing 'SubstrateSearch' matches all known formats:
- *   - substrate.office.com/search/SubstrateSearch (old)
- *   - substrate.office.com/SubstrateSearch-Internal.ReadWrite (new)
- *   - outlook.office.com/search/SubstrateSearch-Internal.ReadWrite (some Enterprise tenants)
- */
 export function extractSubstrateToken(state?: SessionState): SubstrateTokenInfo | null {
   return bestJwt(state, entry => entry.target?.includes('SubstrateSearch') ?? false);
 }
 
-// ============================================================================
-// Cached Token Access
-// ============================================================================
 
-/**
- * Gets a valid Substrate token, either from cache or by extracting from session.
- */
 export function getValidSubstrateToken(): string | null {
   const cache = readTokenCache();
   if (cache && cache.substrateTokenExpiry > Date.now()) {
@@ -148,9 +97,6 @@ export function getValidSubstrateToken(): string | null {
   return extracted.token;
 }
 
-/**
- * Gets Substrate token status for diagnostics.
- */
 export function getSubstrateTokenStatus(): {
   hasToken: boolean;
   expiresAt?: string;
@@ -165,37 +111,20 @@ export function getSubstrateTokenStatus(): {
   };
 }
 
-// ============================================================================
-// Optional Tokens (EDU Assignments, Microsoft Graph)
-// ============================================================================
 
-/**
- * Extracts the EDU Assignments API token from session state.
- *
- * This token authenticates calls to `assignments.edu.cloud.microsoft`. It is
- * minted on demand by HTTP token refresh and stored in the MSAL cache.
- * Select AccessToken entries by the JWT audience, since Microsoft Graph uses
- * the same EduAssignments permission names for a different resource.
- */
 export function extractAssignmentsToken(state?: SessionState): SubstrateTokenInfo | null {
   return extractTokenByAudience([ASSIGNMENTS_APP_ID], state);
 }
 
-/**
- * Extracts a Microsoft Graph token from session state. Teams web caches one for
- * its own client; the on-demand refresh (`refreshTokensViaHttp('graph')`) renews it.
- */
 export function extractGraphToken(state?: SessionState): SubstrateTokenInfo | null {
   return extractTokenByAudience(GRAPH_AUDIENCES, state);
 }
 
-/** Longest-lived unexpired AccessToken whose JWT audience is one of `audiences`. */
 function extractTokenByAudience(audiences: readonly string[], state?: SessionState): SubstrateTokenInfo | null {
   return bestJwt(state, (entry, payload) =>
     entry.credentialType === 'AccessToken' && audiences.includes(String(payload.aud)));
 }
 
-/** Remove only the rejected credential; leave other API tokens untouched. */
 export function invalidateAccessToken(token: string): void {
   const savedState = readSessionState();
   const state = savedState ? decodeMsalCache(savedState) : null;
@@ -212,15 +141,10 @@ export function invalidateAccessToken(token: string): void {
   writeSessionState(state);
 }
 
-/**
- * Gets a valid EDU Assignments token from the session, or null. Refreshed on
- * demand by `refreshTokensViaHttp('assignments')`.
- */
 export function getValidAssignmentsToken(): string | null {
   return extractAssignmentsToken()?.token ?? null;
 }
 
-/** Gets a valid Microsoft Graph token from the session, or null. */
 export function getValidGraphToken(): string | null {
   return extractGraphToken()?.token ?? null;
 }
@@ -235,29 +159,17 @@ export function extractSkypeSpacesToken(state?: SessionState): string | null {
   return bestJwt(state, entry => entry.target?.includes('api.spaces.skype.com') ?? false)?.token ?? null;
 }
 
-/** Region configuration from Teams discovery. */
 export interface RegionConfig {
-  /** Base region (e.g., "amer", "emea", "apac") - used by chatsvc, csa APIs. */
   region: string;
-  /** Partition number (e.g., "02", "01") - only needed for mt/part APIs. */
   partition: string;
-  /** Full region with partition (e.g., "amer-02") - for mt/part APIs. */
   regionPartition: string;
-  /** Whether this tenant uses partitioned mt/part URLs. */
   hasPartition: boolean;
   
-  // Full service URLs from DISCOVER-REGION-GTM (use these directly)
-  /** Full middleTier URL (e.g., "https://teams.microsoft.com/api/mt/part/amer-02"). */
   middleTierUrl: string;
-  /** Chat service URL base (e.g., "https://teams.microsoft.com/api/chatsvc/amer"). */
   chatServiceUrl: string;
-  /** CSA service URL base (e.g., "https://teams.microsoft.com/api/csa/amer"). */
   csaServiceUrl: string;
   
-  // Extracted base URLs for constructing other endpoints
-  /** Teams base URL (e.g., "https://teams.microsoft.com" or "https://teams.microsoft.us" for GCC). */
   teamsBaseUrl: string;
-  /** Async Media Service URL for chat images (e.g., "https://us-api.asm.skype.com"), when the session lists one. */
   amsUrl?: string;
 }
 
@@ -291,8 +203,7 @@ export function extractRegionConfig(state?: SessionState): RegionConfig | null {
       
       if (!chatServiceUrl) continue;
 
-      // Extract Teams base URL from any of the URLs (chatServiceAfd is reliable)
-      let teamsBaseUrl = 'https://teams.microsoft.com'; // fallback
+      let teamsBaseUrl = 'https://teams.microsoft.com';
       try {
         const url = new URL(chatServiceUrl);
         teamsBaseUrl = `${url.protocol}//${url.host}`;
@@ -300,13 +211,10 @@ export function extractRegionConfig(state?: SessionState): RegionConfig | null {
         // Use fallback
       }
 
-      // Extract region from chatServiceAfd (e.g., /api/chatsvc/amer or /api/chatsvc/uk)
       const chatMatch = chatServiceUrl.match(/\/api\/chatsvc\/([a-z]+)$/);
       if (!chatMatch) continue;
       const region = chatMatch[1];
 
-      // Try to extract partition from middleTier if it's partitioned
-      // Format: /api/mt/part/amer-02 (partitioned) or /api/mt/emea (non-partitioned)
       let partition: string | undefined;
       let regionPartition: string | undefined;
       let hasPartition = false;
@@ -318,10 +226,8 @@ export function extractRegionConfig(state?: SessionState): RegionConfig | null {
           partition = partitionMatch[2];
           regionPartition = `${partitionMatch[1]}-${partition}`;
         } else {
-          // Non-partitioned format: /api/mt/emea
           const simpleMatch = middleTierUrl.match(/\/api\/mt\/([a-z]+)$/);
           if (simpleMatch) {
-            // No partition - calendar API uses non-partitioned URL
             regionPartition = simpleMatch[1];
           }
         }
@@ -346,10 +252,6 @@ export function extractRegionConfig(state?: SessionState): RegionConfig | null {
   return null;
 }
 
-/**
- * Extracts authentication info needed for messaging API.
- * Unlike other APIs, messaging uses cookies rather than localStorage tokens.
- */
 export function extractMessageAuth(state?: SessionState): MessageAuthInfo | null {
   const sessionState = state ?? readSessionState();
   if (!sessionState) return null;
@@ -357,19 +259,16 @@ export function extractMessageAuth(state?: SessionState): MessageAuthInfo | null
   const cookies = sessionState.cookies ?? [];
   const teamsCookies = cookies.filter(c => c.domain?.includes('teams.microsoft.com'));
 
-  // Extract the two required cookies
   const skypeToken = teamsCookies.find(c => c.name === 'skypetoken_asm')?.value ?? null;
   const rawAuthToken = teamsCookies.find(c => c.name === 'authtoken')?.value ?? null;
   
   if (!skypeToken || !rawAuthToken) return null;
 
-  // Decode authtoken (URL-encoded, may have 'Bearer=' prefix)
   let authToken = decodeURIComponent(rawAuthToken);
   if (authToken.startsWith('Bearer=')) {
     authToken = authToken.substring(7);
   }
 
-  // Extract userMri from skypeToken's skypeid claim, or fall back to authToken's oid
   const userMri = extractMriFromSkypeToken(skypeToken) 
     ?? extractMriFromAuthToken(authToken);
 
@@ -378,10 +277,6 @@ export function extractMessageAuth(state?: SessionState): MessageAuthInfo | null
   return { skypeToken, authToken, userMri };
 }
 
-/**
- * Gets messaging token status for diagnostics.
- * The skypetoken_asm cookie is a JWT with an exp claim.
- */
 export function getMessageAuthStatus(): {
   hasToken: boolean;
   expiresAt?: string;
@@ -403,7 +298,6 @@ export function getMessageAuthStatus(): {
 
   const expiry = getJwtExpiry(skypeToken);
   if (!expiry) {
-    // Token exists but can't parse expiry - assume valid
     return { hasToken: true };
   }
 
@@ -422,7 +316,6 @@ function extractMriFromSkypeToken(token: string): string | null {
   if (typeof payload?.skypeid !== 'string') return null;
   
   // The skypeid claim may be 'orgid:guid' without the '8:' prefix
-  // Ensure we return the full MRI format '8:orgid:guid'
   const skypeid = payload.skypeid;
   if (skypeid.startsWith(MRI_TYPE_PREFIX)) {
     return skypeid;
@@ -437,10 +330,6 @@ function extractMriFromAuthToken(token: string): string | null {
   return typeof payload?.oid === 'string' ? `${MRI_ORGID_PREFIX}${payload.oid}` : null;
 }
 
-/**
- * Extracts the CSA token for the conversationFolders API.
- * This searches all origins, not just teams.microsoft.com.
- */
 export function extractCsaToken(state?: SessionState): string | null {
   const savedState = state ?? readSessionState();
   if (!savedState) return null;
@@ -448,7 +337,6 @@ export function extractCsaToken(state?: SessionState): string | null {
 
   for (const origin of sessionState.origins ?? []) {
     for (const item of origin.localStorage ?? []) {
-      // Skip temporary entries, look for chatsvcagg tokens
       if (item.name.startsWith('tmp.')) continue;
       if (!item.name.includes('chatsvcagg.teams.microsoft.com')) continue;
 
@@ -464,13 +352,7 @@ export function extractCsaToken(state?: SessionState): string | null {
   return null;
 }
 
-// ============================================================================
-// User Profile
-// ============================================================================
 
-/**
- * Gets the current user's profile from cached JWT tokens.
- */
 export function getUserProfile(state?: SessionState): UserProfile | null {
   for (const item of teamsLocalStorage(state)) {
     try {
@@ -501,13 +383,8 @@ export function getSessionIdentities(state?: SessionState): Set<string> {
   return identities;
 }
 
-/**
- * Gets user's display name from session state.
- * Searches localStorage entries first, then falls back to JWT claims.
- */
 export function getUserDisplayName(state?: SessionState): string | null {
   for (const item of teamsLocalStorage(state)) {
-    // Quick filter before parsing
     if (!item.value?.includes('displayName') && !item.value?.includes('givenName')) continue;
     try {
       const entry = JSON.parse(item.value);

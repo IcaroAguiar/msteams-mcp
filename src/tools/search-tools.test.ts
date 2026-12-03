@@ -1,11 +1,3 @@
-/**
- * Unit tests for search tools.
- *
- * Tests the schema validation and since-to-startTime conversion logic.
- *
- * Note: Schemas are defined locally to avoid circular import issues through
- * the tool registry. A sync test validates these match the actual exports.
- */
 
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
@@ -14,8 +6,6 @@ import {
   MAX_THREAD_LIMIT,
 } from '../constants.js';
 
-// Local schema definitions to avoid circular imports through registry
-// These MUST match the actual schemas in search-tools.ts and message-tools.ts
 const GetThreadInputSchema = z.object({
   conversationId: z.string().min(1, 'Conversation ID cannot be empty').optional(),
   fromUrl: z.string().min(1).optional(),
@@ -91,14 +81,12 @@ describe('GetThreadInputSchema', () => {
   });
 
   it('accepts limit at boundary values', () => {
-    // Min boundary
     const minResult = GetThreadInputSchema.parse({
       conversationId: '19:abc@thread.tacv2',
       limit: 1,
     });
     expect(minResult.limit).toBe(1);
 
-    // Max boundary
     const maxResult = GetThreadInputSchema.parse({
       conversationId: '19:abc@thread.tacv2',
       limit: MAX_THREAD_LIMIT,
@@ -119,7 +107,6 @@ describe('since to startTime conversion', () => {
     const isoString = '2026-02-26T00:00:00Z';
     const expectedTimestamp = new Date(isoString).getTime();
 
-    // This mirrors the logic in handleGetThread
     const startTime = new Date(isoString).getTime();
 
     expect(startTime).toBe(expectedTimestamp);
@@ -153,7 +140,7 @@ describe('since to startTime conversion', () => {
       'yesterday',
       'not-a-date',
       'last week',
-      '26-02-2026', // wrong order (DD-MM-YYYY)
+      '26-02-2026',
       '',
     ];
 
@@ -215,22 +202,17 @@ describe('GetActivityInputSchema', () => {
   });
 
   it('accepts limit at boundary values', () => {
-    // Min boundary
     const minResult = GetActivityInputSchema.parse({ limit: 1 });
     expect(minResult.limit).toBe(1);
 
-    // Max boundary
     const maxResult = GetActivityInputSchema.parse({ limit: 200 });
     expect(maxResult.limit).toBe(200);
   });
 });
 
 describe('schema sync validation', () => {
-  // These tests ensure the local test schemas stay in sync with actual schemas
-  // by testing the same inputs produce the same outputs
 
   it('GetThreadInputSchema matches actual schema behavior', () => {
-    // Test a complex input that exercises all fields
     const input = {
       conversationId: '19:test@thread.tacv2',
       limit: 25,
@@ -241,7 +223,6 @@ describe('schema sync validation', () => {
 
     const result = GetThreadInputSchema.parse(input);
 
-    // Verify the parsed result matches expected shape
     expect(result).toEqual({
       conversationId: '19:test@thread.tacv2',
       limit: 25,

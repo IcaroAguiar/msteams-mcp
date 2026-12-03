@@ -1,11 +1,7 @@
-/**
- * Unit tests for tools/registry.
- */
 
 import { describe, it, expect, vi } from 'vitest';
 import { z } from 'zod';
 
-// Mock the MCP SDK
 vi.mock('@modelcontextprotocol/sdk/types.js', () => ({
   Tool: {},
 }));
@@ -128,7 +124,6 @@ describe('invokeTool', () => {
   });
 
   it('returns validation error for invalid input', async () => {
-    // teams_search_messages requires a string query
     const result = await invokeTool('teams_search_messages', { query: 123 } as Record<string, unknown>);
     
     expect(result.success).toBe(false);

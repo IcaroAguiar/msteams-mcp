@@ -1,6 +1,3 @@
-/**
- * Unit tests for encryption utilities.
- */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { randomBytes } from 'node:crypto';
@@ -50,7 +47,6 @@ describe('encrypt/decrypt round-trip', () => {
     const plaintext = 'same input';
     const encrypted1 = encrypt(plaintext);
     const encrypted2 = encrypt(plaintext);
-    // IVs should differ, so ciphertext differs
     expect(encrypted1.iv).not.toBe(encrypted2.iv);
     expect(encrypted1.content).not.toBe(encrypted2.content);
   });

@@ -1,9 +1,3 @@
-/**
- * Unit tests for the EDU Assignments API client.
- *
- * Mocks the HTTP layer and the auth guard so we exercise the real URL/filter
- * building and response parsing without a live session.
- */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { httpRequest } from '../utils/http.js';

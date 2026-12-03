@@ -1,6 +1,3 @@
-/**
- * Unit tests for conversation-list parsing.
- */
 
 import { describe, it, expect } from 'vitest';
 import { parseConversation } from './chatsvc-conversations.js';
@@ -39,7 +36,7 @@ describe('parseConversation', () => {
   it('truncates a long preview to 120 characters with an ellipsis', () => {
     const long = 'a'.repeat(200);
     const result = parseConversation({ id: '19:x@thread.v2', lastMessage: { content: long } });
-    expect(result?.lastMessagePreview.length).toBe(121); // 120 chars + ellipsis
+    expect(result?.lastMessagePreview.length).toBe(121);
     expect(result?.lastMessagePreview.endsWith('…')).toBe(true);
   });
 

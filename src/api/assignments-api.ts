@@ -1,18 +1,3 @@
-/**
- * EDU Assignments API client.
- *
- * Talks to the Teams Assignments service at `assignments.edu.cloud.microsoft`
- * (backed by OneNote EDU). This is the API behind the Teams "Assignments" tab —
- * not Microsoft Graph, though the data model mirrors Graph's `education` types.
- *
- * Auth: a Bearer token for the Assignments app (audience `8f348934-...`), obtained
- * via `requireAssignmentsTokenAsync()`. That token is minted by the HTTP token
- * refresh (the `EduAssignments` entry in `token-refresh-http.ts`).
- *
- * Read endpoints (my work, assignment detail, submissions) and the submit /
- * unsubmit actions are verified live against an education tenant; the "mark
- * viewed" PATCH against a captured web session.
- */
 
 import { httpRequest } from '../utils/http.js';
 import { type Result, ok, err } from '../types/result.js';
@@ -22,7 +7,6 @@ import { ErrorCode, createError } from '../types/errors.js';
 import { invalidateAccessToken } from '../auth/token-extractor.js';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../constants.js';
 
-/** IDs are opaque single path segments; reject dot segments and URL delimiters. */
 export const ASSIGNMENT_ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
 
 function validIds(...ids: string[]): boolean {
@@ -34,8 +18,6 @@ function invalidInput(message: string) {
 }
 
 function handleAssignmentsError<T>(response: Result<T>, token: string): Result<T> {
-  // Never surface AUTH_EXPIRED: it would make the server re-authenticate the
-  // whole Teams session (and replay the tool) for this optional feature.
   if (!response.ok && response.error.code === ErrorCode.AUTH_EXPIRED) {
     invalidateAccessToken(token);
     return err(createError(ErrorCode.API_ERROR,
@@ -53,7 +35,6 @@ function handleAssignmentsError<T>(response: Result<T>, token: string): Result<T
   return response;
 }
 
-/** Never send the bearer token to a host or endpoint supplied by a continuation link. */
 function validateNextLink(link: string, base?: string): string | null {
   try {
     const url = new URL(link, base);
@@ -68,55 +49,35 @@ function validateNextLink(link: string, base?: string): string | null {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────────────────────────────────────
 
-/** Which slice of the user's assignments to list. */
 export type AssignmentStatusFilter = 'active' | 'completed' | 'all';
 
-/** A grade/feedback outcome on a submission (best-effort parse of Graph education shapes). */
 interface SubmissionOutcome {
-  /** Awarded points, if a points grade has been given. */
   points?: number;
-  /** Points visible to the student (after release). */
   publishedPoints?: number;
-  /** Feedback text, if given. */
   feedback?: string;
-  /** Feedback text visible to the student (after release). */
   publishedFeedback?: string;
 }
 
-/** A file, form or link attached to an assignment or submission. */
 interface AssignmentAttachment {
   id?: string;
   name?: string;
-  /** word | powerpoint | excel | file | form | link | … (from the resource's OData type). */
   type: string;
-  /** Graph drive-item URL; pass to teams_download_file. Absent for forms and links. */
   fileUrl?: string;
-  /** Web URL for non-file resources (e.g. a Microsoft Forms quiz or a link). */
   url?: string;
-  /** True when each student gets their own copy (found in their submission's attachments). */
   copiedForEachStudent?: boolean;
 }
 
-/** A compact view of the signed-in user's submission for an assignment. */
 interface SubmissionSummary {
   id?: string;
-  /** working | submitted | returned | reassigned | excused (Graph education states). */
   status?: string;
   submittedDateTime?: string;
   returnedDateTime?: string;
-  /** Merged grade/feedback from the submission's outcomes. */
   outcome?: SubmissionOutcome;
-  /** The student's working files, including their copies of distributed attachments. */
   attachments?: AssignmentAttachment[];
-  /** Files as they were when last turned in. */
   submittedAttachments?: AssignmentAttachment[];
 }
 
-/** A single assignment as surfaced to the caller. */
 export interface Assignment {
   id: string;
   classId: string;
@@ -126,30 +87,20 @@ export interface Assignment {
   assignedDateTime?: string;
   closeDateTime?: string;
   allowLateSubmissions?: boolean;
-  /** Max points, when the assignment is points-graded. */
   maxPoints?: number;
-  /** Plain-ish instructions content (HTML as stored by the service). */
   instructions?: string;
-  /** Deep link that opens the assignment in Teams. */
   webUrl?: string;
-  /** The caller's own submission summary, when expanded. */
   submission?: SubmissionSummary;
-  /** Teacher-provided attachments (teams_get_assignment only). */
   attachments?: AssignmentAttachment[];
 }
 
-/** Result of listing the user's assignments. */
 export interface ListAssignmentsResult {
   statusFilter: AssignmentStatusFilter;
   returned: number;
   assignments: Assignment[];
-  /** Follow this link for the next page. A full page may require an empty final fetch. */
   nextLink?: string;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Raw response shapes (partial — only fields we read)
-// ─────────────────────────────────────────────────────────────────────────────
 
 interface RawOutcome {
   '@odata.type'?: string;
@@ -202,16 +153,12 @@ interface RawListResponse {
   value?: RawAssignment[];
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Parsing
-// ─────────────────────────────────────────────────────────────────────────────
 
 function feedbackText(fb: RawOutcome['feedback']): string | undefined {
   if (!fb?.text) return undefined;
   return typeof fb.text === 'string' ? fb.text : fb.text.content;
 }
 
-/** Merges a submission's outcome array into a single grade/feedback object. */
 function parseOutcomes(outcomes?: RawOutcome[]): SubmissionOutcome | undefined {
   if (!outcomes?.length) return undefined;
   const merged: SubmissionOutcome = {};
@@ -231,7 +178,6 @@ function parseAttachments(resources?: RawResource[]): AssignmentAttachment[] | u
   return resources.map(({ id, distributeForStudentWork, resource }) => ({
     id,
     name: resource?.displayName,
-    // '#microsoft.education.assignments.api.educationPowerPointResource' -> 'powerpoint'
     type: (resource?.['@odata.type'] ?? '').replace(/^.*\.education/, '').replace(/Resource$/, '').toLowerCase() || 'unknown',
     fileUrl: resource?.fileUrl,
     url: resource?.link ?? resource?.viewUrl,
@@ -270,9 +216,6 @@ function parseAssignment(raw: RawAssignment): Assignment {
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// $filter builders
-// ─────────────────────────────────────────────────────────────────────────────
 
 const STATUS_PREFIX = "microsoft.education.assignments.api.educationAssignmentStatus";
 
@@ -287,7 +230,6 @@ function buildStatusFilter(filter: AssignmentStatusFilter): string | null {
   }
 }
 
-/** Recover the slice a continuation URL actually queries, whatever the caller passed. */
 function statusFilterFromUrl(url: string): AssignmentStatusFilter | undefined {
   const filter = new URL(url).searchParams.get('$filter');
   return (['active', 'completed', 'all'] as const).find(s => buildStatusFilter(s) === filter);
@@ -308,20 +250,7 @@ function rememberSyntheticPage(link: string, pageIds: string): void {
   syntheticPages.set(link, pageIds);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// API functions
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Lists the signed-in user's assignments across all their classes.
- *
- * Uses the `/edu/me/work` endpoint with the caller's submission (and its grade
- * outcomes) expanded inline, so a single call yields due dates, status, points,
- * and the user's own submission state.
- *
- * @param options.statusFilter - active (assigned, not completed) | completed | all. Default active.
- * @param options.top - max assignments to return (default 25).
- */
 export async function listMyAssignments(
   options: { statusFilter?: AssignmentStatusFilter; top?: number; nextLink?: string } = {}
 ): Promise<Result<ListAssignmentsResult>> {
@@ -380,12 +309,6 @@ export async function listMyAssignments(
   return ok({ statusFilter, returned: items.length, assignments: items.map(parseAssignment), nextLink });
 }
 
-/**
- * Gets a single assignment's full detail.
- *
- * @param classId - the class (group) ID the assignment belongs to.
- * @param assignmentId - the assignment ID.
- */
 export async function getAssignment(
   classId: string,
   assignmentId: string
@@ -415,17 +338,8 @@ export async function getAssignment(
   return ok(parseAssignment({ ...response.value.data, submissions: submissions.value.data.value }));
 }
 
-/** The submission action to perform on the caller's own submission. */
 export type SubmissionAction = 'submit' | 'unsubmit' | 'view';
 
-/**
- * Performs an action on the caller's own submission: turn in (submit), undo
- * turn-in (unsubmit), or mark viewed. These change state on the user's real
- * Teams account, so callers should confirm intent before invoking.
- *
- * submit/unsubmit (POST, no body) are verified live; `view` (PATCH) against a
- * captured session.
- */
 export async function actOnSubmission(
   action: SubmissionAction,
   classId: string,
@@ -456,9 +370,7 @@ export async function actOnSubmission(
   const response = await httpRequest<RawSubmission>(url, {
     method,
     headers: getAssignmentsHeaders(tokenResult.value),
-    // Do not replay a mutation after a timeout or server error.
     maxRetries: 1,
-    // Graph parity specifies no request body; do not guess a private API payload.
   });
 
   if (!response.ok) {

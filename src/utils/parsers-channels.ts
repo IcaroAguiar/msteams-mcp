@@ -1,24 +1,14 @@
-/**
- * Channel and team list parsing from Substrate and CSA API responses.
- */
 
-/** Channel search result from Substrate suggestions API or Teams List API. */
 export interface ChannelSearchResult {
-  channelId: string;         // Conversation ID (19:xxx@thread.tacv2)
-  channelName: string;       // Channel display name
-  teamName: string;          // Parent team name
-  teamId: string;            // Team group ID
-  channelType: string;       // "Standard", "Private", etc.
-  description?: string;      // Channel description if available
-  isMember?: boolean;        // Whether user is a member of this channel's team
+  channelId: string;
+  channelName: string;
+  teamName: string;
+  teamId: string;
+  channelType: string;
+  description?: string;
+  isMember?: boolean;
 }
 
-/**
- * Parses a single channel suggestion from the API response.
- * 
- * @param suggestion - Raw suggestion object from API
- * @returns Parsed channel result or null if required fields are missing
- */
 export function parseChannelSuggestion(
   suggestion: Record<string, unknown>
 ): ChannelSearchResult | null {
@@ -27,7 +17,6 @@ export function parseChannelSuggestion(
   const teamName = suggestion.TeamName as string | undefined;
   const groupId = suggestion.GroupId as string | undefined;
   
-  // All required fields must be present
   if (!name || !threadId || !teamName || !groupId) {
     return null;
   }
@@ -42,12 +31,6 @@ export function parseChannelSuggestion(
   };
 }
 
-/**
- * Parses channel search results from the Groups/Suggestions structure.
- * 
- * @param groups - Raw Groups array from suggestions API response
- * @returns Array of parsed channel results
- */
 export function parseChannelResults(groups: unknown[] | undefined): ChannelSearchResult[] {
   const results: ChannelSearchResult[] = [];
   
@@ -62,7 +45,6 @@ export function parseChannelResults(groups: unknown[] | undefined): ChannelSearc
     if (Array.isArray(suggestions)) {
       for (const suggestion of suggestions) {
         const s = suggestion as Record<string, unknown>;
-        // Only parse ChannelSuggestion entities
         if (s.EntityType === 'ChannelSuggestion') {
           const parsed = parseChannelSuggestion(s);
           if (parsed) results.push(parsed);
@@ -74,21 +56,14 @@ export function parseChannelResults(groups: unknown[] | undefined): ChannelSearc
   return results;
 }
 
-/** Team with channels from the Teams List API response. */
 export interface TeamWithChannels {
-  teamId: string;           // Team group ID (GUID)
-  teamName: string;         // Team display name
-  threadId: string;         // Team root conversation ID
-  description?: string;     // Team description
+  teamId: string;
+  teamName: string;
+  threadId: string;
+  description?: string;
   channels: ChannelSearchResult[];
 }
 
-/**
- * Parses the Teams List API response to extract all teams and channels.
- * 
- * @param data - Raw response data from /api/csa/{region}/api/v3/teams/users/me
- * @returns Array of teams with their channels
- */
 export function parseTeamsList(data: Record<string, unknown> | undefined): TeamWithChannels[] {
   const results: TeamWithChannels[] = [];
   
@@ -99,7 +74,6 @@ export function parseTeamsList(data: Record<string, unknown> | undefined): TeamW
   
   for (const team of teams) {
     const t = team as Record<string, unknown>;
-    // Team's id IS the thread ID (format: 19:xxx@thread.tacv2)
     const threadId = t.id as string | undefined;
     const displayName = t.displayName as string | undefined;
     
@@ -116,9 +90,7 @@ export function parseTeamsList(data: Record<string, unknown> | undefined): TeamW
         
         if (!channelId || !channelName) continue;
         
-        // Channel has groupId directly, and channelType as a number
         const groupId = (c.groupId as string) || '';
-        // Map numeric channelType to string (0=Standard, 1=Private, 2=Shared)
         const channelTypeNum = c.channelType as number | undefined;
         const channelType = channelTypeNum === 1 ? 'Private' 
           : channelTypeNum === 2 ? 'Shared' 
@@ -131,13 +103,13 @@ export function parseTeamsList(data: Record<string, unknown> | undefined): TeamW
           teamId: groupId,
           channelType,
           description: c.description as string | undefined,
-          isMember: true, // User is always a member for channels returned by this API
+          isMember: true,
         });
       }
     }
     
     results.push({
-      teamId: threadId, // Use thread ID as team identifier
+      teamId: threadId,
       teamName: displayName,
       threadId,
       description: t.description as string | undefined,
@@ -148,13 +120,6 @@ export function parseTeamsList(data: Record<string, unknown> | undefined): TeamW
   return results;
 }
 
-/**
- * Filters channels from the Teams List by name.
- * 
- * @param teams - Array of teams with channels from parseTeamsList
- * @param query - Search query (case-insensitive partial match)
- * @returns Matching channels flattened into a single array
- */
 export function filterChannelsByName(
   teams: TeamWithChannels[],
   query: string

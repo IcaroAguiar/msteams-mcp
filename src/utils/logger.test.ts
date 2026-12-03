@@ -1,6 +1,3 @@
-/**
- * Unit tests for logger utilities.
- */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { error, warn, info, debug, setLogLevel } from './logger.js';
@@ -20,7 +17,6 @@ describe('logger', () => {
       log: vi.spyOn(console, 'log').mockImplementation(() => {}),
       debug: vi.spyOn(console, 'debug').mockImplementation(() => {}),
     };
-    // Reset to default log level before each test
     setLogLevel('info');
   });
 
@@ -126,8 +122,6 @@ describe('logger', () => {
       debug('c', 'debug');
     };
 
-    // error, info and debug all write to stderr, so count the messages that
-    // got through rather than which console method carried them.
     it.each([
       ['error', 1, 0],
       ['warn', 1, 1],
@@ -142,8 +136,6 @@ describe('logger', () => {
       expect(consoleSpy.warn).toHaveBeenCalledTimes(warnCalls);
     });
 
-    // stdout is the MCP stdio protocol channel and the CLI's data output, so
-    // nothing may log there.
     it('never writes to stdout', () => {
       setLogLevel('debug');
 

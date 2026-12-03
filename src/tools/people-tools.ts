@@ -1,6 +1,3 @@
-/**
- * People-related tool handlers.
- */
 
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -17,9 +14,6 @@ import {
   MAX_CONTACTS_LIMIT,
 } from '../constants.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Schemas
-// ─────────────────────────────────────────────────────────────────────────────
 
 const SearchPeopleInputSchema = z.object({
   query: z.string().min(1, 'Query cannot be empty'),
@@ -34,9 +28,6 @@ const GetPersonInputSchema = z.object({
   mris: z.array(z.string().min(1)).min(1, 'At least one MRI is required'),
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Tool Definitions
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getMeToolDefinition: Tool = {
   name: 'teams_get_me',
@@ -97,9 +88,6 @@ const getPersonToolDefinition: Tool = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Handlers
-// ─────────────────────────────────────────────────────────────────────────────
 
 async function handleGetMe(
   _input: Record<string, never>
@@ -160,9 +148,6 @@ async function handleGetPerson(
   });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Exports
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getMeTool: RegisteredTool<z.ZodObject<Record<string, never>>> = {
   definition: getMeToolDefinition,
@@ -188,5 +173,4 @@ const getPersonTool: RegisteredTool<typeof GetPersonInputSchema> = {
   handler: handleGetPerson,
 };
 
-/** All people-related tools. */
 export const peopleTools = [getMeTool, searchPeopleTool, frequentContactsTool, getPersonTool];

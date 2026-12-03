@@ -7,7 +7,6 @@ vi.mock('../auth/token-extractor.js', () => ({ extractSubstrateToken: vi.fn() })
 import { ensureAuthenticated, getAuthStatus, isTeamsUrl } from './auth.js';
 import { saveSessionState } from './context.js';
 
-/** A page on `url` with no Teams DOM markers and `tokenMinutes` left on MSAL. */
 function fakePage(url: string, tokenMinutes: number): Page {
   return {
     url: () => url,
@@ -18,7 +17,6 @@ function fakePage(url: string, tokenMinutes: number): Page {
 
 describe('isTeamsUrl', () => {
   it('covers every host Microsoft redirects Teams users to', () => {
-    // New Teams settles on the bare host, with no path.
     for (const url of [
       'https://teams.microsoft.com/',
       'https://teams.cloud.microsoft/',
@@ -59,8 +57,6 @@ describe('getAuthStatus', () => {
 
 describe('ensureAuthenticated', () => {
   it('keeps a visible browser open for sign-in when Teams loads with expired tokens', async () => {
-    // Teams can render without redirecting to login while the Microsoft SSO
-    // session is gone; only a fresh MSAL token proves the user has signed in.
     const tokenMinutes = [-1, -1, 55];
     const page = {
       goto: async () => null,

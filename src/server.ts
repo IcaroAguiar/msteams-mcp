@@ -1,7 +1,3 @@
-/**
- * MCP Server implementation for Microsoft Teams.
- * Exposes tools and resources for searching, messaging, calendar, files, and more.
- */
 
 import { createRequire } from 'module';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -16,7 +12,6 @@ import {
   ReadResourceRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-// Auth modules
 import {
   hasSessionState,
   isSessionLikelyExpired,
@@ -30,31 +25,16 @@ import {
 import { refreshTokensViaBrowser } from './auth/token-refresh.js';
 import { withSessionLock } from './auth/session-lock.js';
 
-// API modules
 import { getFavorites } from './api/csa-api.js';
 
-// Tool registry
 import { getToolDefinitions, invokeTool } from './tools/registry.js';
 
-// Types
 import { ErrorCode, createError, type McpError } from './types/errors.js';
 import * as log from './utils/logger.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// MCP Server Class
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * MCP Server for Teams integration.
- */
 export class TeamsServer {
-  // ───────────────────────────────────────────────────────────────────────────
-  // Response Formatting
-  // ───────────────────────────────────────────────────────────────────────────
 
-  /**
-   * Returns a standard MCP error response.
-   */
   private formatError(error: McpError) {
     return {
       content: [
@@ -74,9 +54,6 @@ export class TeamsServer {
     };
   }
 
-  /**
-   * Returns a standard MCP success response.
-   */
   private formatSuccess(data: Record<string, unknown>) {
     return {
       content: [
@@ -88,20 +65,10 @@ export class TeamsServer {
     };
   }
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // Auto-Login on Auth Failure
-  // ───────────────────────────────────────────────────────────────────────────
 
-  /** Auth tool names that should not trigger auto-login retry. */
   private static readonly AUTH_TOOL_NAMES = new Set(['teams_login', 'teams_status']);
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // Server Creation
-  // ───────────────────────────────────────────────────────────────────────────
 
-  /**
-   * Creates and configures the MCP server.
-   */
   async createServer(): Promise<Server> {
     const server = new Server(
       {
@@ -116,7 +83,6 @@ export class TeamsServer {
       }
     );
 
-    // Handle resource listing
     server.setRequestHandler(ListResourcesRequestSchema, async () => {
       return {
         resources: [
@@ -142,7 +108,6 @@ export class TeamsServer {
       };
     });
 
-    // Handle resource reading
     server.setRequestHandler(ReadResourceRequestSchema, async (request) => withSessionLock(async () => {
       const { uri } = request.params;
 
@@ -216,12 +181,10 @@ export class TeamsServer {
       }
     }));
 
-    // Handle tool listing
     server.setRequestHandler(ListToolsRequestSchema, async () => {
       return { tools: getToolDefinitions() };
     });
 
-    // Handle tool calls (with auto-login retry for auth errors)
     server.setRequestHandler(CallToolRequestSchema, async (request) => withSessionLock(async () => {
       const { name, arguments: args } = request.params;
 
@@ -232,11 +195,9 @@ export class TeamsServer {
           return this.formatSuccess(result.data);
         }
 
-        // Auto-login retry for auth errors (skip for login/status tools themselves)
         const isAuthError = result.error.code === ErrorCode.AUTH_REQUIRED || result.error.code === ErrorCode.AUTH_EXPIRED;
         if (isAuthError && !TeamsServer.AUTH_TOOL_NAMES.has(name)) {
           log.warn('auto-login', `Tool '${name}' returned ${result.error.code}, attempting automatic re-authentication...`);
-          // HTTP refresh, then headless browser SSO; concurrent calls share one attempt
           const refresh = await refreshTokensViaBrowser();
 
           if (refresh.ok) {
@@ -245,12 +206,10 @@ export class TeamsServer {
             if (retryResult.success) {
               return this.formatSuccess(retryResult.data);
             }
-            // Retry also failed after successful re-auth — log for diagnostics
             log.error('auto-login', `Retry failed after successful re-authentication: ${retryResult.error.message}`);
             return this.formatError(retryResult.error);
           }
 
-          // Auto-login failed — return a strongly-worded error directing to forceNew
           log.error('auto-login', `Automatic re-authentication failed: ${refresh.error.message}`);
           return this.formatError(createError(
             ErrorCode.AUTH_REQUIRED,
@@ -281,22 +240,12 @@ export class TeamsServer {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Exports
-// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Creates and runs the MCP server.
- * Exported for backward compatibility.
- */
 export async function createServer(): Promise<Server> {
   const teamsServer = new TeamsServer();
   return teamsServer.createServer();
 }
 
-/**
- * Runs the server with stdio transport.
- */
 export async function runServer(): Promise<void> {
   const teamsServer = new TeamsServer();
   const server = await teamsServer.createServer();

@@ -1,8 +1,6 @@
-/** Parsers for the `ThreadActivity/FileAdd` event and Graph's Loop HTML rendering. */
 
 import { HTML_ENTITIES } from './html-entities.js';
 
-/** A file attached to a conversation, as recorded by a `ThreadActivity/FileAdd` event. */
 export interface FileAddTarget {
   id: string;
   uri: string;
@@ -17,7 +15,6 @@ function tagText(xml: string, tag: string): string | undefined {
   return match ? decodeEntities(match[1]).trim() : undefined;
 }
 
-/** Parses the `<fileadd>` XML of a `ThreadActivity/FileAdd` event; null when it has no usable target. */
 export function parseFileAddEvent(content: string): FileAddTarget | null {
   const target = content.match(/<target>([\s\S]*?)<\/target>/)?.[1];
   if (!target) return null;
@@ -36,7 +33,6 @@ export function parseFileAddEvent(content: string): FileAddTarget | null {
   };
 }
 
-/** True for the Loop page Teams creates as a chat's Notes tab. */
 export function isChatNotesTarget(target: FileAddTarget): boolean {
   return target.type === 'loop' && target.subtype?.toLowerCase() === 'loopthread';
 }
@@ -70,20 +66,15 @@ function decodeEntities(text: string): string {
 
 const BLOCK_TAGS = new Set(['p', 'section', 'article', 'blockquote', 'pre', 'table', 'tr', 'ul', 'ol', 'hr']);
 
-/** Loop HTML to text: `#` headings, `-`/`1.` bullets by depth, `[ ]`/`[x]`, `|` cells. */
 export function loopHtmlToText(html: string, { cut = false }: { cut?: boolean } = {}): string {
   let source = html
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style|head)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
-  // Only a cut body can end inside a comment, a script or style block, or a tag; on a complete page
-  // the same pattern would also match `<script` inside an attribute value.
   if (cut) source = source.replace(/<!--[\s\S]*$|<(?:script|style)\b[\s\S]*$|<[^>]*$/i, '');
 
   const lists: Array<{ ordered: boolean; next: number }> = [];
-  // Loop wraps @mentions in `<div style="display: inline">`, which must not break the line.
   const divIsInline: boolean[] = [];
   let out = '';
-  // Inside a table cell a block break becomes a space, so each row stays on one line.
   let cellDepth = 0;
   const newline = () => {
     if (cellDepth > 0) {

@@ -13,7 +13,7 @@ import { getUserDisplayName } from '../auth/token-extractor.js';
 import { requireMessageAuth, requireMessageAuthWithConfig, getTeamsBaseUrl, getTenantId } from '../utils/auth-guards.js';
 import { stripHtml, extractLinks, buildMessageLink, buildOneOnOneConversationId, extractObjectId, markdownToTeamsHtml, hasMarkdownFormatting, escapeHtmlChars, sanitizeLinkUrl, parseReactions, type ExtractedLink, type Reaction, type ReactionSummary } from '../utils/parsers.js';
 import { resolveNames } from './profile-api.js';
-import { SELF_CHAT_ID, MRI_ORGID_PREFIX, DEFAULT_WAIT_SECONDS, DEFAULT_WAIT_INTERVAL_SECONDS, MAX_WAIT_SECONDS } from '../constants.js';
+import { MRI_ORGID_PREFIX, DEFAULT_WAIT_SECONDS, DEFAULT_WAIT_INTERVAL_SECONDS, MAX_WAIT_SECONDS } from '../constants.js';
 import { formatHumanReadableDate } from './chatsvc-common.js';
 import { extractAttachments, parseSystemEvent, splitReplyQuote, type MessageAttachment, type ReplyQuote } from '../utils/parsers-message-parts.js';
 import type { OutgoingAttachments } from './upload-api.js';
@@ -326,13 +326,6 @@ async function createOneOnOneThread(
     return response;
   }
   return ok(undefined);
-}
-
-/**
- * Sends a message to your own notes/self-chat.
- */
-export async function sendNoteToSelf(content: string): Promise<Result<SendMessageResult>> {
-  return sendMessage(SELF_CHAT_ID, content);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

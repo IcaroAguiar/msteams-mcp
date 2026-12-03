@@ -18,10 +18,10 @@ import { splitReplyQuote, type ReplyQuote } from '../utils/parsers-message-parts
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Type of activity item. */
-export type ActivityType = 'mention' | 'reaction' | 'reply' | 'message' | 'unknown';
+type ActivityType = 'mention' | 'reaction' | 'reply' | 'message' | 'unknown';
 
 /** An activity item from the notifications feed. */
-export interface ActivityItem {
+interface ActivityItem {
   /** Activity/message ID. */
   id: string;
   /** Type of activity (mention, reaction, reply, etc.). */

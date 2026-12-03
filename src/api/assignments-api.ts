@@ -76,7 +76,7 @@ function validateNextLink(link: string, base?: string): string | null {
 export type AssignmentStatusFilter = 'active' | 'completed' | 'all';
 
 /** A grade/feedback outcome on a submission (best-effort parse of Graph education shapes). */
-export interface SubmissionOutcome {
+interface SubmissionOutcome {
   /** Awarded points, if a points grade has been given. */
   points?: number;
   /** Points visible to the student (after release). */
@@ -88,7 +88,7 @@ export interface SubmissionOutcome {
 }
 
 /** A file, form or link attached to an assignment or submission. */
-export interface AssignmentAttachment {
+interface AssignmentAttachment {
   id?: string;
   name?: string;
   /** word | powerpoint | excel | file | form | link | … (from the resource's OData type). */
@@ -102,7 +102,7 @@ export interface AssignmentAttachment {
 }
 
 /** A compact view of the signed-in user's submission for an assignment. */
-export interface SubmissionSummary {
+interface SubmissionSummary {
   id?: string;
   /** working | submitted | returned | reassigned | excused (Graph education states). */
   status?: string;

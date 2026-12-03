@@ -19,7 +19,7 @@ import type { RawAllFilesResponse } from '../types/api-responses.js';
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** A file shared in a conversation. */
-export interface SharedFile {
+interface SharedFile {
   /** Item type: "File" or "Link". */
   itemType: 'File' | 'Link';
   /** File name (for files). */

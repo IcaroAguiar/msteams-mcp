@@ -247,7 +247,7 @@ export function getRegionConfig(): RegionConfig | null {
 }
 
 /** Gets the user's region (e.g. "amer"), falling back to 'amer'. */
-export function getRegion(): string {
+function getRegion(): string {
   return getRegionConfig()?.region ?? DEFAULT_REGION;
 }
 

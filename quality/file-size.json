@@ -1,5 +1,5 @@
 {
-  "src/api/chatsvc-messaging.ts": 1540,
+  "src/api/chatsvc-messaging.ts": 1533,
   "src/api/substrate-api.ts": 513,
   "src/auth/token-extractor.ts": 521,
   "src/auth/token-refresh-http.ts": 606,

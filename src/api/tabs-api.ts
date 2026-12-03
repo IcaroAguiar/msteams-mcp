@@ -20,7 +20,7 @@ import { MAX_LOOP_HTML_BYTES, MAX_NOTES_TEXT_CHARS, NOTES_SCAN_MAX_PAGES, NOTES_
 const GRAPH = 'https://graph.microsoft.com/v1.0';
 
 /** What a tab holds, and so whether `teams_get_notes` can read it. */
-export type TabKind = 'notes' | 'loop' | 'onenote' | 'files' | 'website' | 'wiki' | 'other';
+type TabKind = 'notes' | 'loop' | 'onenote' | 'files' | 'website' | 'wiki' | 'other';
 
 export interface ConversationTab {
   id: string;
@@ -46,7 +46,7 @@ export interface ConversationTabs {
   tabsError?: TabsError;
 }
 
-export interface TabsError {
+interface TabsError {
   code: ErrorCode;
   message: string;
   retryable: boolean;
@@ -77,7 +77,7 @@ const REASONS: Record<Exclude<TabKind, 'notes' | 'loop'>, string> = {
 };
 
 /** True for a SharePoint URL of a Loop/Fluid file, which Graph can render as HTML. */
-export function isLoopUrl(url: string | undefined): boolean {
+function isLoopUrl(url: string | undefined): boolean {
   if (!url || !toDriveItemUrl(url)) return false;
   try {
     const { pathname } = new URL(url);
@@ -123,7 +123,7 @@ export function classifyTab(raw: RawGraphTab): ConversationTab {
   };
 }
 
-export function notesTab(target: FileAddTarget): ConversationTab {
+function notesTab(target: FileAddTarget): ConversationTab {
   return {
     id: `notes:${target.id}`,
     name: 'Notes',

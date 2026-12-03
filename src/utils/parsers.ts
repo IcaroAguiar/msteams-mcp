@@ -24,9 +24,7 @@ export {
   decodeBase64Guid,
   extractObjectId,
   buildOneOnOneConversationId,
-  type MessageLinkOptions,
   type LinkContext,
-  type ParsedMessageUrl,
 } from './parsers-identifiers.js';
 export {
   parseV2Result,
@@ -54,12 +52,10 @@ export {
 export {
   parseVirtualConversationMessage,
   formatTranscriptText,
-  type VirtualConversationItem,
   type TranscriptEntry,
 } from './parsers-virtual.js';
 export {
   parseReactions,
   type Reaction,
   type ReactionSummary,
-  type ParsedReactions,
 } from './parsers-reactions.js';

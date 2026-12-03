@@ -20,7 +20,7 @@ import {
 } from '../utils/parsers.js';
 
 /** A favourite/pinned conversation item. */
-export interface FavoriteItem {
+interface FavoriteItem {
   conversationId: string;
   displayName?: string;
   conversationType?: string;
@@ -228,7 +228,7 @@ export async function getMyTeamsAndChannels(): Promise<Result<TeamsListResult>> 
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** A custom emoji from the organisation. */
-export interface CustomEmoji {
+interface CustomEmoji {
   /** The emoji ID (use as reaction key). */
   id: string;
   /** Short name/shortcut for the emoji. */

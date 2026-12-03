@@ -35,7 +35,7 @@ import { SELF_CHAT_ID, MAX_THREAD_LIMIT, DEFAULT_THREAD_LIMIT, MAX_WAIT_SECONDS,
 // Schemas
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const SendMessageInputSchema = z.object({
+const SendMessageInputSchema = z.object({
   content: z.string().min(1, 'Message content cannot be empty'),
   conversationId: z.string().optional().default(SELF_CHAT_ID),
   replyToMessageId: z.string().optional(),
@@ -45,85 +45,85 @@ export const SendMessageInputSchema = z.object({
   attachments: z.array(z.string().min(1)).max(MAX_OUTGOING_ATTACHMENTS, `At most ${MAX_OUTGOING_ATTACHMENTS} attachments per message; send the rest in another message.`).optional(),
 });
 
-export const FavoriteInputSchema = z.object({
+const FavoriteInputSchema = z.object({
   conversationId: z.string().min(1, 'Conversation ID cannot be empty'),
 });
 
-export const SaveMessageInputSchema = z.object({
+const SaveMessageInputSchema = z.object({
   conversationId: z.string().min(1, 'Conversation ID cannot be empty'),
   messageId: z.string().min(1, 'Message ID cannot be empty'),
   rootMessageId: z.string().optional(),
 });
 
-export const GetChatInputSchema = z.object({
+const GetChatInputSchema = z.object({
   userId: z.string().min(1, 'User ID cannot be empty'),
 });
 
-export const CreateGroupChatInputSchema = z.object({
+const CreateGroupChatInputSchema = z.object({
   userIds: z.array(z.string().min(1)).min(2, 'At least 2 user IDs are required for a group chat'),
   topic: z.string().optional(),
 });
 
-export const EditMessageInputSchema = z.object({
+const EditMessageInputSchema = z.object({
   conversationId: z.string().min(1, 'Conversation ID cannot be empty'),
   messageId: z.string().min(1, 'Message ID cannot be empty'),
   content: z.string().min(1, 'Content cannot be empty'),
   contentType: z.enum(['auto', 'text', 'html', 'markdown']).optional(),
 });
 
-export const DeleteMessageInputSchema = z.object({
+const DeleteMessageInputSchema = z.object({
   conversationId: z.string().min(1, 'Conversation ID cannot be empty'),
   messageId: z.string().min(1, 'Message ID cannot be empty'),
 });
 
-export const GetUnreadInputSchema = z.object({
+const GetUnreadInputSchema = z.object({
   conversationId: z.string().min(1).optional(),
 });
 
-export const MarkAsReadInputSchema = z.object({
+const MarkAsReadInputSchema = z.object({
   conversationId: z.string().min(1, 'Conversation ID cannot be empty'),
   messageId: z.string().min(1, 'Message ID cannot be empty'),
 });
 
-export const GetActivityInputSchema = z.object({
+const GetActivityInputSchema = z.object({
   limit: z.number().min(1).max(200).optional(),
   syncState: z.string().optional(),
 });
 
-export const SearchEmojiInputSchema = z.object({
+const SearchEmojiInputSchema = z.object({
   query: z.string().min(1, 'Search query cannot be empty'),
 });
 
-export const AddReactionInputSchema = z.object({
+const AddReactionInputSchema = z.object({
   conversationId: z.string().min(1, 'Conversation ID cannot be empty'),
   messageId: z.string().min(1, 'Message ID cannot be empty'),
   emoji: z.string().min(1, 'Emoji key cannot be empty'),
 });
 
-export const RemoveReactionInputSchema = z.object({
+const RemoveReactionInputSchema = z.object({
   conversationId: z.string().min(1, 'Conversation ID cannot be empty'),
   messageId: z.string().min(1, 'Message ID cannot be empty'),
   emoji: z.string().min(1, 'Emoji key cannot be empty'),
 });
 
-export const GetSavedMessagesInputSchema = z.object({
+const GetSavedMessagesInputSchema = z.object({
   limit: z.number().min(1).max(MAX_THREAD_LIMIT).optional(),
 });
 
-export const GetFollowedThreadsInputSchema = z.object({
+const GetFollowedThreadsInputSchema = z.object({
   limit: z.number().min(1).max(MAX_THREAD_LIMIT).optional(),
 });
 
-export const GetMessageInputSchema = z.object({
+const GetMessageInputSchema = z.object({
   conversationId: z.string().min(1, 'Conversation ID cannot be empty'),
   messageId: z.string().min(1, 'Message ID cannot be empty'),
 });
 
-export const ListChatsInputSchema = z.object({
+const ListChatsInputSchema = z.object({
   limit: z.number().min(1).max(MAX_THREAD_LIMIT).optional().default(DEFAULT_THREAD_LIMIT),
 });
 
-export const WaitForReplyInputSchema = z.object({
+const WaitForReplyInputSchema = z.object({
   conversationId: z.string().min(1).optional(),
   fromUrl: z.string().min(1).optional(),
   after: z.string().optional(),
@@ -1160,127 +1160,127 @@ async function handleWaitForReply(
 // Exports
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const sendMessageTool: RegisteredTool<typeof SendMessageInputSchema> = {
+const sendMessageTool: RegisteredTool<typeof SendMessageInputSchema> = {
   definition: sendMessageToolDefinition,
   schema: SendMessageInputSchema,
   handler: handleSendMessage,
 };
 
-export const getFavoritesTool: RegisteredTool<z.ZodObject<Record<string, never>>> = {
+const getFavoritesTool: RegisteredTool<z.ZodObject<Record<string, never>>> = {
   definition: getFavoritesToolDefinition,
   schema: z.object({}),
   handler: handleGetFavorites,
 };
 
-export const addFavoriteTool: RegisteredTool<typeof FavoriteInputSchema> = {
+const addFavoriteTool: RegisteredTool<typeof FavoriteInputSchema> = {
   definition: addFavoriteToolDefinition,
   schema: FavoriteInputSchema,
   handler: handleAddFavorite,
 };
 
-export const removeFavoriteTool: RegisteredTool<typeof FavoriteInputSchema> = {
+const removeFavoriteTool: RegisteredTool<typeof FavoriteInputSchema> = {
   definition: removeFavoriteToolDefinition,
   schema: FavoriteInputSchema,
   handler: handleRemoveFavorite,
 };
 
-export const saveMessageTool: RegisteredTool<typeof SaveMessageInputSchema> = {
+const saveMessageTool: RegisteredTool<typeof SaveMessageInputSchema> = {
   definition: saveMessageToolDefinition,
   schema: SaveMessageInputSchema,
   handler: handleSaveMessage,
 };
 
-export const unsaveMessageTool: RegisteredTool<typeof SaveMessageInputSchema> = {
+const unsaveMessageTool: RegisteredTool<typeof SaveMessageInputSchema> = {
   definition: unsaveMessageToolDefinition,
   schema: SaveMessageInputSchema,
   handler: handleUnsaveMessage,
 };
 
-export const getChatTool: RegisteredTool<typeof GetChatInputSchema> = {
+const getChatTool: RegisteredTool<typeof GetChatInputSchema> = {
   definition: getChatToolDefinition,
   schema: GetChatInputSchema,
   handler: handleGetChat,
 };
 
-export const createGroupChatTool: RegisteredTool<typeof CreateGroupChatInputSchema> = {
+const createGroupChatTool: RegisteredTool<typeof CreateGroupChatInputSchema> = {
   definition: createGroupChatToolDefinition,
   schema: CreateGroupChatInputSchema,
   handler: handleCreateGroupChat,
 };
 
-export const editMessageTool: RegisteredTool<typeof EditMessageInputSchema> = {
+const editMessageTool: RegisteredTool<typeof EditMessageInputSchema> = {
   definition: editMessageToolDefinition,
   schema: EditMessageInputSchema,
   handler: handleEditMessage,
 };
 
-export const deleteMessageTool: RegisteredTool<typeof DeleteMessageInputSchema> = {
+const deleteMessageTool: RegisteredTool<typeof DeleteMessageInputSchema> = {
   definition: deleteMessageToolDefinition,
   schema: DeleteMessageInputSchema,
   handler: handleDeleteMessage,
 };
 
-export const getUnreadTool: RegisteredTool<typeof GetUnreadInputSchema> = {
+const getUnreadTool: RegisteredTool<typeof GetUnreadInputSchema> = {
   definition: getUnreadToolDefinition,
   schema: GetUnreadInputSchema,
   handler: handleGetUnread,
 };
 
-export const markAsReadTool: RegisteredTool<typeof MarkAsReadInputSchema> = {
+const markAsReadTool: RegisteredTool<typeof MarkAsReadInputSchema> = {
   definition: markAsReadToolDefinition,
   schema: MarkAsReadInputSchema,
   handler: handleMarkAsRead,
 };
 
-export const getActivityTool: RegisteredTool<typeof GetActivityInputSchema> = {
+const getActivityTool: RegisteredTool<typeof GetActivityInputSchema> = {
   definition: getActivityToolDefinition,
   schema: GetActivityInputSchema,
   handler: handleGetActivity,
 };
 
-export const searchEmojiTool: RegisteredTool<typeof SearchEmojiInputSchema> = {
+const searchEmojiTool: RegisteredTool<typeof SearchEmojiInputSchema> = {
   definition: searchEmojiToolDefinition,
   schema: SearchEmojiInputSchema,
   handler: handleSearchEmoji,
 };
 
-export const addReactionTool: RegisteredTool<typeof AddReactionInputSchema> = {
+const addReactionTool: RegisteredTool<typeof AddReactionInputSchema> = {
   definition: addReactionToolDefinition,
   schema: AddReactionInputSchema,
   handler: handleAddReaction,
 };
 
-export const removeReactionTool: RegisteredTool<typeof RemoveReactionInputSchema> = {
+const removeReactionTool: RegisteredTool<typeof RemoveReactionInputSchema> = {
   definition: removeReactionToolDefinition,
   schema: RemoveReactionInputSchema,
   handler: handleRemoveReaction,
 };
 
-export const getSavedMessagesTool: RegisteredTool<typeof GetSavedMessagesInputSchema> = {
+const getSavedMessagesTool: RegisteredTool<typeof GetSavedMessagesInputSchema> = {
   definition: getSavedMessagesToolDefinition,
   schema: GetSavedMessagesInputSchema,
   handler: handleGetSavedMessages,
 };
 
-export const getFollowedThreadsTool: RegisteredTool<typeof GetFollowedThreadsInputSchema> = {
+const getFollowedThreadsTool: RegisteredTool<typeof GetFollowedThreadsInputSchema> = {
   definition: getFollowedThreadsToolDefinition,
   schema: GetFollowedThreadsInputSchema,
   handler: handleGetFollowedThreads,
 };
 
-export const getMessageTool: RegisteredTool<typeof GetMessageInputSchema> = {
+const getMessageTool: RegisteredTool<typeof GetMessageInputSchema> = {
   definition: getMessageToolDefinition,
   schema: GetMessageInputSchema,
   handler: handleGetMessage,
 };
 
-export const listChatsTool: RegisteredTool<typeof ListChatsInputSchema> = {
+const listChatsTool: RegisteredTool<typeof ListChatsInputSchema> = {
   definition: listChatsToolDefinition,
   schema: ListChatsInputSchema,
   handler: handleListChats,
 };
 
-export const waitForReplyTool: RegisteredTool<typeof WaitForReplyInputSchema> = {
+const waitForReplyTool: RegisteredTool<typeof WaitForReplyInputSchema> = {
   definition: waitForReplyToolDefinition,
   schema: WaitForReplyInputSchema,
   handler: handleWaitForReply,

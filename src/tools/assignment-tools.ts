@@ -165,19 +165,19 @@ async function handleSubmissionAction(
 // Exports
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const listAssignmentsTool: RegisteredTool<typeof ListAssignmentsInputSchema> = {
+const listAssignmentsTool: RegisteredTool<typeof ListAssignmentsInputSchema> = {
   definition: listAssignmentsToolDefinition,
   schema: ListAssignmentsInputSchema,
   handler: handleListAssignments,
 };
 
-export const getAssignmentTool: RegisteredTool<typeof GetAssignmentInputSchema> = {
+const getAssignmentTool: RegisteredTool<typeof GetAssignmentInputSchema> = {
   definition: getAssignmentToolDefinition,
   schema: GetAssignmentInputSchema,
   handler: handleGetAssignment,
 };
 
-export const submissionActionTool: RegisteredTool<typeof SubmissionActionInputSchema> = {
+const submissionActionTool: RegisteredTool<typeof SubmissionActionInputSchema> = {
   definition: submissionActionToolDefinition,
   schema: SubmissionActionInputSchema,
   handler: handleSubmissionAction,

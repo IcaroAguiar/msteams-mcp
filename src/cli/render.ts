@@ -10,7 +10,7 @@ const COLOUR = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
 
 export const bold = (text: string): string => (COLOUR ? `\x1b[1m${text}\x1b[0m` : text);
 export const dim = (text: string): string => (COLOUR ? `\x1b[2m${text}\x1b[0m` : text);
-export const icon = (emoji: string): string => (COLOUR ? `${emoji} ` : '');
+const icon = (emoji: string): string => (COLOUR ? `${emoji} ` : '');
 
 /** Terminal width, with a sane default when output is piped. */
 export const termWidth = (): number => process.stdout.columns ?? 80;
@@ -23,7 +23,7 @@ const HEADLINE_KEYS = ['content', 'displayName', 'subject', 'name', 'topic', 'ti
 /** Response keys that are metadata rather than content. */
 const META_KEYS = new Set(['success', 'pagination', 'resultCount', 'count', 'total']);
 
-export function oneLine(text: string, max = termWidth() - 4): string {
+function oneLine(text: string, max = termWidth() - 4): string {
   const flat = text.replace(/\s+/g, ' ').trim();
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 }
@@ -36,7 +36,7 @@ function objectLabel(value: Record<string, unknown>): string | null {
 }
 
 /** Renders any field value as a single line, or '' when there is nothing to show. */
-export function summarise(value: unknown, max = termWidth() - 4, depth = 0): string {
+function summarise(value: unknown, max = termWidth() - 4, depth = 0): string {
   if (value === null || value === undefined || value === '') return '';
 
   if (Array.isArray(value)) {

@@ -16,7 +16,7 @@ import { requireSkypeSpacesAuthWithConfig } from '../utils/auth-guards.js';
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** A resolved user profile from fetchShortProfile. */
-export interface ShortProfile {
+interface ShortProfile {
   mri: string;
   displayName?: string;
   givenName?: string;

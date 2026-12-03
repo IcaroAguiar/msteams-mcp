@@ -17,7 +17,7 @@ const DOWNLOAD_ATTEMPTS = 3;
 const MAX_NAME_LENGTH = 120;
 const RETRY_BASE_DELAY_MS = 500;
 
-export interface SavedAttachment {
+interface SavedAttachment {
   id: string;
   kind: MessageAttachment['kind'];
   name?: string;

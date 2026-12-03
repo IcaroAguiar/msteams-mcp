@@ -43,12 +43,6 @@ export interface RawChatsvcMessage {
   parentMessageId?: string;
 }
 
-/** Raw response from chatsvc /messages endpoint. */
-export interface RawMessagesResponse {
-  messages?: RawChatsvcMessage[];
-  syncState?: string;
-}
-
 /** Raw response from chatsvc /conversations/{id} endpoint. */
 export interface RawConversationResponse {
   threadProperties?: {
@@ -99,29 +93,12 @@ export interface RawConsumptionHorizonsResponse {
 // Substrate Search API
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Raw response from Substrate v2/query endpoint. */
-export interface RawSubstrateSearchResponse {
-  EntitySets?: Array<{
-    ResultSets?: Array<{
-      Total?: number;
-      Results?: unknown[];
-    }>;
-  }>;
-  [key: string]: unknown;
-}
-
-/** Raw response from Substrate suggestions endpoint (people/channels). */
-export interface RawSubstrateSuggestionsResponse {
-  Groups?: unknown[];
-  [key: string]: unknown;
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Files API
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Raw file item from Substrate AllFiles API. */
-export interface RawFileItem {
+interface RawFileItem {
   ItemType?: string;
   FileData?: {
     FileUrl?: string;
@@ -163,24 +140,3 @@ export interface RawAllFilesResponse {
 // Transcript API
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Raw transcript item from Substrate WorkingSetFiles API. */
-export interface RawTranscriptItem {
-  ItemProperties?: {
-    Default?: {
-      TranscriptJson?: string;
-      [key: string]: unknown;
-    };
-    [key: string]: unknown;
-  };
-  Visualization?: {
-    Title?: string;
-    [key: string]: unknown;
-  };
-  [key: string]: unknown;
-}
-
-/** Raw response from Substrate WorkingSetFiles API. */
-export interface RawWorkingSetFilesResponse {
-  Items?: RawTranscriptItem[];
-  [key: string]: unknown;
-}

@@ -19,19 +19,19 @@ import {
 // Schemas
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const GetSharedFilesInputSchema = z.object({
+const GetSharedFilesInputSchema = z.object({
   conversationId: z.string().min(1),
   pageSize: z.number().min(1).max(MAX_FILES_PAGE_SIZE).optional().default(DEFAULT_FILES_PAGE_SIZE),
   skipToken: z.string().optional(),
 });
 
-export const DownloadAttachmentInputSchema = z.object({
+const DownloadAttachmentInputSchema = z.object({
   conversationId: z.string().min(1),
   messageId: z.string().min(1),
   attachmentId: z.string().min(1).optional(),
 });
 
-export const DownloadFileInputSchema = z.object({
+const DownloadFileInputSchema = z.object({
   url: z.string().url(),
   outputPath: z.string().min(1),
 });
@@ -87,7 +87,7 @@ async function handleGetSharedFiles(
 // Exports
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const getSharedFilesTool: RegisteredTool<typeof GetSharedFilesInputSchema> = {
+const getSharedFilesTool: RegisteredTool<typeof GetSharedFilesInputSchema> = {
   definition: getSharedFilesToolDefinition,
   schema: GetSharedFilesInputSchema,
   handler: handleGetSharedFiles,
@@ -114,7 +114,7 @@ async function handleDownloadFile(
   return handleApiResult(result, (value) => ({ ...value }));
 }
 
-export const downloadFileTool: RegisteredTool<typeof DownloadFileInputSchema> = {
+const downloadFileTool: RegisteredTool<typeof DownloadFileInputSchema> = {
   definition: downloadFileToolDefinition,
   schema: DownloadFileInputSchema,
   handler: handleDownloadFile,
@@ -142,7 +142,7 @@ async function handleDownloadAttachment(
   return handleApiResult(result, (value) => ({ ...value }));
 }
 
-export const downloadAttachmentTool: RegisteredTool<typeof DownloadAttachmentInputSchema> = {
+const downloadAttachmentTool: RegisteredTool<typeof DownloadAttachmentInputSchema> = {
   definition: downloadAttachmentToolDefinition,
   schema: DownloadAttachmentInputSchema,
   handler: handleDownloadAttachment,

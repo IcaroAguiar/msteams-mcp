@@ -25,7 +25,7 @@ export interface SaveMessageResult {
 }
 
 /** A saved message from the virtual 48:saved conversation. */
-export interface SavedMessage {
+interface SavedMessage {
   id: string;
   content: string;
   contentType: string;
@@ -48,7 +48,7 @@ export interface GetSavedMessagesResult {
 }
 
 /** A followed thread from the virtual 48:threads conversation. */
-export interface FollowedThread {
+interface FollowedThread {
   id: string;
   content: string;
   contentType: string;

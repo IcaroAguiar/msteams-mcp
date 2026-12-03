@@ -21,16 +21,16 @@ import {
 // Schemas
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const SearchPeopleInputSchema = z.object({
+const SearchPeopleInputSchema = z.object({
   query: z.string().min(1, 'Query cannot be empty'),
   limit: z.number().min(1).max(MAX_PEOPLE_LIMIT).optional().default(DEFAULT_PEOPLE_LIMIT),
 });
 
-export const FrequentContactsInputSchema = z.object({
+const FrequentContactsInputSchema = z.object({
   limit: z.number().min(1).max(MAX_CONTACTS_LIMIT).optional().default(DEFAULT_CONTACTS_LIMIT),
 });
 
-export const GetPersonInputSchema = z.object({
+const GetPersonInputSchema = z.object({
   mris: z.array(z.string().min(1)).min(1, 'At least one MRI is required'),
 });
 
@@ -164,25 +164,25 @@ async function handleGetPerson(
 // Exports
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const getMeTool: RegisteredTool<z.ZodObject<Record<string, never>>> = {
+const getMeTool: RegisteredTool<z.ZodObject<Record<string, never>>> = {
   definition: getMeToolDefinition,
   schema: z.object({}),
   handler: handleGetMe,
 };
 
-export const searchPeopleTool: RegisteredTool<typeof SearchPeopleInputSchema> = {
+const searchPeopleTool: RegisteredTool<typeof SearchPeopleInputSchema> = {
   definition: searchPeopleToolDefinition,
   schema: SearchPeopleInputSchema,
   handler: handleSearchPeople,
 };
 
-export const frequentContactsTool: RegisteredTool<typeof FrequentContactsInputSchema> = {
+const frequentContactsTool: RegisteredTool<typeof FrequentContactsInputSchema> = {
   definition: frequentContactsToolDefinition,
   schema: FrequentContactsInputSchema,
   handler: handleGetFrequentContacts,
 };
 
-export const getPersonTool: RegisteredTool<typeof GetPersonInputSchema> = {
+const getPersonTool: RegisteredTool<typeof GetPersonInputSchema> = {
   definition: getPersonToolDefinition,
   schema: GetPersonInputSchema,
   handler: handleGetPerson,

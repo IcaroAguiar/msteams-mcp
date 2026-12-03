@@ -6,7 +6,7 @@ export const root = fileURLToPath(new URL('../', import.meta.url));
 const sourceExtension = /\.[cm]?[jt]sx?$/;
 export const excludedSource = /(^|\/)(__fixtures__|fixtures|__snapshots__|generated|vendor|vendored|migrations|dist|node_modules)(\/|$)|\.generated\.|^src\/utils\/html-entities\.ts$/;
 
-export function git(args) {
+function git(args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 }
 

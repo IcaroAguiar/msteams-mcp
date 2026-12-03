@@ -15,7 +15,7 @@ import { requireSkypeSpacesAuth, getRegionConfig } from '../utils/auth-guards.js
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** A Teams channel tag. */
-export interface TeamTag {
+interface TeamTag {
   /** Tag ID (used in MRI as tag:{id}). */
   id: string;
   /** Display name (e.g., "engineering"). */

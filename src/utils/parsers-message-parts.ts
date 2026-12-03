@@ -106,7 +106,7 @@ export interface SystemEvent {
   summary: string;
 }
 
-export function isSystemMessageType(messageType: string): boolean {
+function isSystemMessageType(messageType: string): boolean {
   return messageType.startsWith('Event/')
     || messageType.startsWith('ThreadActivity/')
     || messageType.startsWith('RichText/Media_Call');

@@ -27,8 +27,8 @@ export const CONFIG_DIR = process.env.TEAMS_CONFIG_DIR ?? (process.platform === 
   ? path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'teams-mcp-server')
   : path.join(os.homedir(), '.teams-mcp-server'));
 if (!path.isAbsolute(CONFIG_DIR)) throw new Error('TEAMS_CONFIG_DIR must be an absolute path.');
-export const SESSION_STATE_PATH = path.join(CONFIG_DIR, 'session-state.json');
-export const TOKEN_CACHE_PATH = path.join(CONFIG_DIR, 'token-cache.json');
+const SESSION_STATE_PATH = path.join(CONFIG_DIR, 'session-state.json');
+const TOKEN_CACHE_PATH = path.join(CONFIG_DIR, 'token-cache.json');
 
 /** File permission mode: owner read/write only. */
 const SECURE_FILE_MODE = 0o600;
@@ -121,15 +121,6 @@ export function writeSessionState(state: SessionState): void {
 }
 
 /**
- * Deletes the session state file.
- */
-export function clearSessionState(): void {
-  if (fs.existsSync(SESSION_STATE_PATH)) {
-    fs.unlinkSync(SESSION_STATE_PATH);
-  }
-}
-
-/**
  * Deletes everything stored locally: browser profile (cookies, MSAL caches,
  * every account ever signed in), session state and token cache.
  */
@@ -140,7 +131,7 @@ export function clearAllLocalData(): void {
 /**
  * Gets the age of the session state in hours.
  */
-export function getSessionAge(): number | null {
+function getSessionAge(): number | null {
   if (!hasSessionState()) {
     return null;
   }

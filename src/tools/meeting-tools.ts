@@ -17,13 +17,13 @@ import {
 // Schemas
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const GetMeetingsInputSchema = z.object({
+const GetMeetingsInputSchema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   limit: z.number().min(1).max(MAX_MEETING_LIMIT).optional().default(DEFAULT_MEETING_LIMIT),
 });
 
-export const GetTranscriptInputSchema = z.object({
+const GetTranscriptInputSchema = z.object({
   threadId: z.string().min(1),
   meetingDate: z.string().optional(),
 });
@@ -114,13 +114,13 @@ async function handleGetTranscript(
 // Exports
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const getMeetingsTool: RegisteredTool<typeof GetMeetingsInputSchema> = {
+const getMeetingsTool: RegisteredTool<typeof GetMeetingsInputSchema> = {
   definition: getMeetingsToolDefinition,
   schema: GetMeetingsInputSchema,
   handler: handleGetMeetings,
 };
 
-export const getTranscriptTool: RegisteredTool<typeof GetTranscriptInputSchema> = {
+const getTranscriptTool: RegisteredTool<typeof GetTranscriptInputSchema> = {
   definition: getTranscriptToolDefinition,
   schema: GetTranscriptInputSchema,
   handler: handleGetTranscript,

@@ -12,7 +12,7 @@ import { handleApiResult } from './index.js';
 // Schemas
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const GetTagsInputSchema = z.object({
+const GetTagsInputSchema = z.object({
   teamId: z.string().min(1, 'Team ID cannot be empty'),
   query: z.string().optional(),
 });

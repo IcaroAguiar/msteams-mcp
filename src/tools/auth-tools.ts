@@ -230,7 +230,7 @@ export const loginTool: RegisteredTool<typeof LoginInputSchema> = {
   handler: handleLogin,
 };
 
-export const statusTool: RegisteredTool<z.ZodObject<Record<string, never>>> = {
+const statusTool: RegisteredTool<z.ZodObject<Record<string, never>>> = {
   definition: statusToolDefinition,
   schema: z.object({}),
   handler: handleStatus,

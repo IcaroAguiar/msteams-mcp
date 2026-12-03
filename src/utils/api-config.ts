@@ -27,7 +27,7 @@ export const DEFAULT_SUBSTRATE_BASE_URL = 'https://substrate.office.com';
  * config source has been found for it. May need to become configurable if
  * government-cloud (GCC/GCC-High/DoD) users report issues.
  */
-export const DEFAULT_ASSIGNMENTS_BASE_URL = 'https://assignments.edu.cloud.microsoft';
+const DEFAULT_ASSIGNMENTS_BASE_URL = 'https://assignments.edu.cloud.microsoft';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Substrate API

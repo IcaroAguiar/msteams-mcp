@@ -58,7 +58,7 @@ function decodeCodePoint(code: number): string {
  * Decodes HTML character references. A legacy name without its semicolon is decoded only
  * when it is not followed by `=`, so query strings such as `?a=1&copy=2` survive.
  */
-export function decodeEntities(text: string): string {
+function decodeEntities(text: string): string {
   return text.replace(/&(?:#[xX]([0-9a-fA-F]+);?|#(\d+);?|([a-zA-Z][a-zA-Z0-9]*)(;?))(=?)/g,
     (whole, hex: string | undefined, dec: string | undefined, name: string | undefined, semicolon: string, equals: string) => {
       if (hex !== undefined) return decodeCodePoint(parseInt(hex, 16)) + equals;

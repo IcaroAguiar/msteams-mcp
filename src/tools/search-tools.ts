@@ -23,14 +23,14 @@ import {
 // Schemas
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const SearchInputSchema = z.object({
+const SearchInputSchema = z.object({
   query: z.string().min(1, 'Query cannot be empty'),
   maxResults: z.number().optional().default(DEFAULT_PAGE_SIZE),
   from: z.number().min(0).optional().default(0),
   size: z.number().min(1).max(MAX_PAGE_SIZE).optional().default(DEFAULT_PAGE_SIZE),
 });
 
-export const GetThreadInputSchema = z.object({
+const GetThreadInputSchema = z.object({
   conversationId: z.string().min(1, 'Conversation ID cannot be empty').optional(),
   fromUrl: z.string().min(1).optional(),
   threadRootId: z.string().optional(),
@@ -43,12 +43,12 @@ export const GetThreadInputSchema = z.object({
   message: 'Provide either conversationId or fromUrl',
 });
 
-export const FindChannelInputSchema = z.object({
+const FindChannelInputSchema = z.object({
   query: z.string().min(1, 'Query cannot be empty'),
   limit: z.number().min(1).max(MAX_CHANNEL_LIMIT).optional().default(DEFAULT_CHANNEL_LIMIT),
 });
 
-export const SearchEmailInputSchema = z.object({
+const SearchEmailInputSchema = z.object({
   query: z.string().min(1, 'Query cannot be empty'),
   maxResults: z.number().optional().default(DEFAULT_PAGE_SIZE),
   from: z.number().min(0).optional().default(0),
@@ -378,25 +378,25 @@ async function handleFindChannel(
 // Exports
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const searchTool: RegisteredTool<typeof SearchInputSchema> = {
+const searchTool: RegisteredTool<typeof SearchInputSchema> = {
   definition: searchToolDefinition,
   schema: SearchInputSchema,
   handler: handleSearch,
 };
 
-export const getThreadTool: RegisteredTool<typeof GetThreadInputSchema> = {
+const getThreadTool: RegisteredTool<typeof GetThreadInputSchema> = {
   definition: getThreadToolDefinition,
   schema: GetThreadInputSchema,
   handler: handleGetThread,
 };
 
-export const findChannelTool: RegisteredTool<typeof FindChannelInputSchema> = {
+const findChannelTool: RegisteredTool<typeof FindChannelInputSchema> = {
   definition: findChannelToolDefinition,
   schema: FindChannelInputSchema,
   handler: handleFindChannel,
 };
 
-export const searchEmailTool: RegisteredTool<typeof SearchEmailInputSchema> = {
+const searchEmailTool: RegisteredTool<typeof SearchEmailInputSchema> = {
   definition: searchEmailToolDefinition,
   schema: SearchEmailInputSchema,
   handler: handleSearchEmail,

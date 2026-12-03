@@ -33,11 +33,11 @@ export interface OutgoingAttachments {
   sent: Array<{ name: string; kind: 'image' | 'file' }>;
 }
 
-export function attachmentKind(path: string): 'image' | 'file' {
+function attachmentKind(path: string): 'image' | 'file' {
   return IMAGE_EXTENSIONS.has(extname(path).toLowerCase()) ? 'image' : 'file';
 }
 
-export function isChannelConversation(conversationId: string): boolean {
+function isChannelConversation(conversationId: string): boolean {
   return /@thread\.(tacv2|skype)$/.test(conversationId);
 }
 

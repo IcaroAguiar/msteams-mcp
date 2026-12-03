@@ -225,7 +225,7 @@ export async function getUnreadStatus(
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** An unread conversation from the bulk check. */
-export interface UnreadConversation {
+interface UnreadConversation {
   conversationId: string;
   displayName?: string;
   isChannel: boolean;

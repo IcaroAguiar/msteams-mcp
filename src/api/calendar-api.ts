@@ -19,13 +19,13 @@ import {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Organiser information for a meeting. */
-export interface MeetingOrganizer {
+interface MeetingOrganizer {
   name: string;
   email: string;
 }
 
 /** A calendar meeting/event. */
-export interface Meeting {
+interface Meeting {
   /** Unique identifier for the meeting. */
   id: string;
   /** Meeting subject/title. */

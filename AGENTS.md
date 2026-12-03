@@ -134,7 +134,7 @@ All operations use direct API calls. A persistent browser profile (`~/.teams-mcp
 
 A saved session holds only the tokens the browser itself had acquired, and Teams JS mints some lazily — the CSA (chatsvcagg) token behind favorites is routinely absent right after SSO, including after a `forceNew` sign-in from scratch. `teams_login` therefore tops up: if any core credential (Substrate, Skype Spaces, CSA, messaging cookies) is missing it runs one HTTP refresh before returning, so `teams_status` is accurate immediately after login instead of recovering on some later call. The top-up is skipped when the session is already complete, and a failure is logged but never fails the login.
 
-Microsoft redirects Teams users to new hosts without warning (`teams.cloud.microsoft`, then `teams.chat.microsoft.com`), so every host check reads one list: `TEAMS_HOSTS` in `constants.ts`. A host missing from it makes `getAuthStatus()` report an unknown page on a session that is in fact signed in, and manual login then hangs with the window open until the 5-minute timeout. Login detection treats a live MSAL token as the proof of sign-in: new Teams renders none of the `data-tid` elements earlier versions exposed, so waiting on the DOM never completes.
+Microsoft redirects Teams users to new hosts without warning (`teams.cloud.microsoft`, then `teams.chat.microsoft.com`), so every host check reads one list: `TEAMS_HOSTS` in `constants.ts`. A host missing from it makes `getAuthStatus()` report an unknown page on a session that is in fact signed in, and manual login then hangs with the window open until the 5-minute timeout.
 
 The server uses the system browser via Playwright's `launchPersistentContext()` (Edge on Windows, Chrome on macOS/Linux; ~180MB saved vs bundled Chromium). Only one process can use the profile at a time (Chromium lock); the token-refresh module serializes refreshes to prevent concurrent access and session-state overwrites. If no system browser is found, the error suggests installing Chrome or running `npx playwright install chromium`.
 
@@ -190,6 +190,13 @@ Tool definitions in `src/tools/*.ts` are the source of truth. Their `description
 For manual testing of all tools, see `docs/MANUAL-TEST-SCRIPT.md`.
 
 ## Development
+
+| Regra | O que a aplica |
+|---|---|
+| Sem novos ciclos nem imports de código compartilhado para funcionalidades ou para camadas acima | `quality/check-imports.mjs` via `npm run lint` |
+| Arquivos de produção têm até 500 linhas. Arquivos acima do limite só podem diminuir | `quality/check-file-size.mjs` via `npm run lint` |
+| Confirme o login com um token válido e aguarde o login manual se o Teams abrir com tokens expirados | `quality/check-login.mjs` via `npm run lint` |
+| Comentários fora das exceções aprovadas só podem diminuir por arquivo | `quality/check-comments.mjs` via `npm run lint` |
 
 ```bash
 npm run dev           # Run MCP server in development mode

@@ -112,7 +112,6 @@ export async function getTranscriptContent(
     ));
   }
 
-  // Substrate returns timestamps with microsecond precision (extra 4 trailing zeros) — normalise to milliseconds
   const entries: TranscriptEntry[] = rawEntries.map(e => ({
     startTime: (e.startOffset as string || '').replace(/0{4}$/, ''),
     endTime: (e.endOffset as string || '').replace(/0{4}$/, ''),

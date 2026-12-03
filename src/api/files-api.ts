@@ -108,7 +108,6 @@ export async function getSharedFiles(
 
     if (itemType === 'File') {
       const fileData = item.FileData;
-      // FileUrl is the SharePoint URL for uploaded files; WebUrl is often null for chat uploads
       const fileUrl = fileData?.FileUrl ?? fileData?.WebUrl;
       const previewUrl = fileData?.PreviewUrl;
       files.push({

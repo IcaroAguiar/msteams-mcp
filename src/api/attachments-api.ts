@@ -62,7 +62,6 @@ async function ensurePrivateDirectory(dir: string): Promise<void> {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
   }
-  // Platforms without O_NOFOLLOW (Windows) rely on this check alone; elsewhere the flags close the race.
   const info = await lstat(dir);
   if (!info.isDirectory()) throw new Error(`${dir} is not a plain directory`);
   const handle = await open(dir, constants.O_RDONLY | constants.O_DIRECTORY | (constants.O_NOFOLLOW ?? 0));
@@ -73,7 +72,6 @@ async function ensurePrivateDirectory(dir: string): Promise<void> {
   }
 }
 
-// Hash conversation IDs so untrusted identifiers cannot become path segments.
 async function messageDirectory(conversationId: string, messageId: string): Promise<string> {
   ensureConfigDir();
   const conversationDir = path.join(ATTACHMENTS_DIR, shortHash(conversationId));

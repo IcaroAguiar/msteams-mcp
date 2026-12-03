@@ -1,0 +1,54 @@
+{
+  "src/api/calendar-api.ts": [
+    {
+      "text": "// Ignore parsing errors",
+      "reason": "Comportamento da ferramenta externa. A regra no-empty do ESLint exige um comentário neste bloco vazio."
+    }
+  ],
+  "src/api/graph-files-api.ts": [
+    {
+      "text": "/* handled below */",
+      "reason": "Comportamento da ferramenta externa. A regra no-empty do ESLint exige um comentário neste bloco vazio."
+    }
+  ],
+  "src/api/profile-api.ts": [
+    {
+      "text": "// Non-critical: return empty map if resolution fails",
+      "reason": "Comportamento da ferramenta externa. A regra no-empty do ESLint exige um comentário neste bloco vazio."
+    }
+  ],
+  "src/auth/session-store.ts": [
+    {
+      "text": "// ignore non-JSON localStorage values",
+      "reason": "Comportamento da ferramenta externa. A regra no-empty do ESLint exige um comentário neste bloco vazio."
+    }
+  ],
+  "src/auth/token-extractor.ts": [
+    {
+      "text": "// Use fallback",
+      "reason": "Comportamento da ferramenta externa. A regra no-empty do ESLint exige um comentário neste bloco vazio."
+    },
+    {
+      "text": "// Ignore parse errors",
+      "reason": "Comportamento da ferramenta externa. A regra no-empty do ESLint exige um comentário neste bloco vazio."
+    }
+  ],
+  "src/browser/auth.ts": [
+    {
+      "text": "// Overlay is cosmetic - don't fail login if it can't be shown",
+      "reason": "Comportamento da ferramenta externa. A regra no-empty do ESLint exige um comentário neste bloco vazio."
+    }
+  ],
+  "src/cli/resolve.ts": [
+    {
+      "text": "// Ambiguous - fall through to the next candidate.",
+      "reason": "Comportamento da ferramenta externa. A regra no-empty do ESLint exige um comentário neste bloco vazio."
+    }
+  ],
+  "src/utils/parsers-identifiers.ts": [
+    {
+      "text": "// Ignore parsing errors",
+      "reason": "Comportamento da ferramenta externa. A regra no-empty do ESLint exige um comentário neste bloco vazio."
+    }
+  ]
+}

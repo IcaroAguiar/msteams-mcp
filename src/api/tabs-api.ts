@@ -1,9 +1,3 @@
-/**
- * A chat's Notes tab is not a Graph tab: Teams stores it as a Loop file in a SharePoint
- * Embedded container and announces it with a chatsvc `ThreadActivity/FileAdd` event
- * (type `loop`, subtype `loopthread`). Loop files are read through Graph's
- * `content?format=html`. Graph is optional here: failures never surface as AUTH_*.
- */
 
 import { httpRequest } from '../utils/http.js';
 import { type Result, ok, err } from '../types/result.js';
@@ -156,11 +150,6 @@ function graphFailure(error: McpError, token: string): McpError {
   return error;
 }
 
-/**
- * Graph answers `content?format=html` with a redirect to a pre-authenticated storage URL.
- * The redirect is followed by hand so the storage request carries no Graph token, and a
- * refusal there is not blamed on (and does not discard) that token.
- */
 async function renderLoopHtml(contentUrl: string): Promise<Result<{ html: string; truncated: boolean }>> {
   const token = await requireGraphTokenAsync();
   if (!token.ok) return token;
@@ -208,8 +197,6 @@ async function renderLoopHtml(contentUrl: string): Promise<Result<{ html: string
 
 const MAX_STORAGE_REDIRECTS = 2;
 
-// files.1drv.com: the sample in learn.microsoft.com/graph/api/driveitem-get-content-format. *.svc.ms (where
-// Graph renders Loop HTML): "SharePoint Online and OneDrive for Business" in endpoints.office.com, ID 39.
 const ONEDRIVE_HOST = /\.(?:files\.1drv\.com|svc\.ms)$/;
 
 function isRedirect(status: number): boolean {

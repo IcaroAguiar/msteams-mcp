@@ -16,17 +16,6 @@ export interface ParsedReactions {
   reactionSummary?: ReactionSummary;
 }
 
-/**
- * Parses reactions from a raw chatsvc message.
- *
- * Handles two data sources:
- * - `properties.emotions`: detailed per-reactor array (present on single-message GET
- *   and list GET with `supportsMessageProperties` view flag)
- * - `annotationsSummary.emotions`: count-per-key summary (often present on both)
- *
- * Returns undefined fields when no reaction data is found, so callers can
- * spread the result without adding empty arrays/objects.
- */
 export function parseReactions(msg: RawChatsvcMessage): ParsedReactions {
   const result: ParsedReactions = {};
 

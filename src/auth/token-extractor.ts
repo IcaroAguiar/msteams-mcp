@@ -10,7 +10,6 @@ import { parseJwtProfile, type UserProfile } from '../utils/parsers.js';
 import { decodeMsalCache } from './msal-cache.js';
 import { MRI_TYPE_PREFIX, ORGID_PREFIX, MRI_ORGID_PREFIX, ASSIGNMENTS_APP_ID, GRAPH_AUDIENCES } from '../constants.js';
 
-// Decoding reads JWT claims without verifying the signature.
 export function decodeJwtPayload(token: string): Record<string, unknown> | null {
   try {
     const parts = token.split('.');
@@ -143,12 +142,6 @@ export function getValidGraphToken(): string | null {
   return extractGraphToken()?.token ?? null;
 }
 
-/**
- * Extracts the Skype Spaces API token from session state.
- *
- * This token is required for the calendar/meetings API (mt/part endpoints).
- * It has scope: https://api.spaces.skype.com/Authorization.ReadWrite
- */
 export function extractSkypeSpacesToken(state?: SessionState): string | null {
   return bestJwt(state, entry => entry.target?.includes('api.spaces.skype.com') ?? false)?.token ?? null;
 }
@@ -167,24 +160,6 @@ export interface RegionConfig {
   amsUrl?: string;
 }
 
-/**
- * Extracts the user's region and partition from the Teams discovery config.
- * 
- * Teams stores a DISCOVER-REGION-GTM config in localStorage that contains
- * region-specific URLs for all APIs. There are two formats:
- * 
- * **Partitioned (most Enterprise tenants):**
- * - middleTier: "https://teams.microsoft.com/api/mt/part/amer-02"
- * - chatServiceAfd: "https://teams.microsoft.com/api/chatsvc/amer"
- * 
- * **Non-partitioned (some tenants, e.g., UK):**
- * - middleTier: "https://teams.microsoft.com/api/mt/emea"
- * - chatServiceAfd: "https://teams.microsoft.com/api/chatsvc/uk"
- * 
- * We use the full URLs directly from config rather than reconstructing them,
- * which ensures compatibility with GCC/GCC-High tenants that may use different
- * base URLs (e.g., teams.microsoft.us).
- */
 export function extractRegionConfig(state?: SessionState): RegionConfig | null {
   for (const item of teamsLocalStorage(state)) {
     if (!item.name.includes('DISCOVER-REGION-GTM')) continue;
@@ -292,7 +267,6 @@ export function getMessageAuthStatus(): {
 
   const expiry = getJwtExpiry(skypeToken);
   if (!expiry) {
-    // For diagnostics, report a token with unknown expiry as present.
     return { hasToken: true };
   }
 
@@ -310,7 +284,6 @@ function extractMriFromSkypeToken(token: string): string | null {
   const payload = decodeJwtPayload(token);
   if (typeof payload?.skypeid !== 'string') return null;
   
-  // The skypeid claim may be 'orgid:guid' without the '8:' prefix
   const skypeid = payload.skypeid;
   if (skypeid.startsWith(MRI_TYPE_PREFIX)) {
     return skypeid;

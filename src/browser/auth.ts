@@ -157,12 +157,6 @@ export async function getAuthStatus(page: Page): Promise<AuthStatus> {
     };
   }
 
-  // On a Teams domain, a live MSAL token is the proof of sign-in: it is what
-  // every API call needs and what the saved session is for. Teams' own DOM
-  // markers are not a usable signal — new Teams renders none of the `data-tid`
-  // elements earlier versions exposed, so waiting for them left a completed
-  // login undetected and the browser window open until the manual-login
-  // timeout.
   if (isTeamsUrl(currentUrl)) {
     return {
       isAuthenticated: await checkBrowserTokenExpiry(page) > 0,
@@ -379,9 +373,6 @@ export async function ensureAuthenticated(
       throw new Error('Headless SSO failed: MSAL token refresh timed out');
     }
     
-    // No redirect to login does not mean signed in: Teams can render with the
-    // Microsoft SSO session gone and only a dead SPA refresh token in its cache.
-    // Keep the window open until a live token appears (silently or by sign-in).
     log('Tokens expired. Sign in in the browser window if prompted.');
     await waitForManualLogin(page, context, onProgress, showOverlay);
     return;

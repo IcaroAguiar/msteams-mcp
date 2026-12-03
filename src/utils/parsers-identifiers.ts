@@ -24,15 +24,6 @@ export interface LinkContext {
   teamsBaseUrl?: string;
 }
 
-/**
- * Builds a deep link to open a message in Teams.
- * 
- * Uses Microsoft's documented deep link formats:
- * - Channels: /l/message/{channelId}/{msgId}?tenantId=...&groupId=...&parentMessageId=...
- * - Chats/Meetings: /l/message/{chatId}/{msgId}?tenantId=...&context={"contextType":"chat"}
- * 
- * @see https://learn.microsoft.com/en-us/microsoftteams/platform/concepts/build-and-test/deep-link-teams
- */
 export function buildMessageLink(opts: MessageLinkOptions): string {
   const base = opts.teamsBaseUrl ?? DEFAULT_TEAMS_LINK_BASE;
   const msgId = typeof opts.messageId === 'string' ? opts.messageId : String(opts.messageId);
@@ -143,15 +134,6 @@ export function extractActivityTimestamp(msg: Record<string, unknown>): string |
   return null;
 }
 
-/**
- * Decodes a base64-encoded GUID to its standard string representation.
- * 
- * Microsoft encodes GUIDs as 16 bytes with little-endian ordering for the
- * first three groups (Data1, Data2, Data3).
- * 
- * @param base64 - Base64-encoded GUID (typically 24 chars with == padding)
- * @returns The GUID string in standard format, or null if invalid
- */
 export function decodeBase64Guid(base64: string): string | null {
   try {
     const bytes = Buffer.from(base64, 'base64');

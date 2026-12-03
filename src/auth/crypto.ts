@@ -3,7 +3,6 @@ import { Entry } from '@napi-rs/keyring';
 
 const ALGORITHM = 'aes-256-gcm';
 
-// Keep the random encryption key in the OS credential store so it stays separate from the session files.
 function credentialKey(create: boolean): Buffer {
   const entry = new Entry('msteams-mcp', 'session-encryption-v2', {
     linux: { store: 'secret-service' },

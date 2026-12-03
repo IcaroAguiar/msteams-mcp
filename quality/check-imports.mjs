@@ -3,7 +3,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { cruise } from 'dependency-cruiser';
 import ts from 'typescript';
-import { excludedSource, options, productionPath, read, root, sourcePaths } from './source-files.mjs';
+import { excludedSource, options, productionPath, read, readMainBaseline, root, sourcePaths } from './source-files.mjs';
+
+function canonicalJson(value) {
+  return JSON.stringify(value, (_key, item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+    return Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]]));
+  });
+}
 
 const { ref } = options();
 const files = sourcePaths(ref).filter(productionPath);
@@ -38,7 +45,17 @@ const forbidden = [
   },
 ];
 
-const knownViolations = JSON.parse(read('quality/import-violations.json'));
+const baselineFile = 'quality/import-violations.json';
+const knownViolations = JSON.parse(read(baselineFile));
+const mainBaseline = readMainBaseline(baselineFile, ref);
+if (mainBaseline) {
+  const mainEntries = new Set(mainBaseline.map(canonicalJson));
+  for (const violation of knownViolations) {
+    if (mainEntries.has(canonicalJson(violation))) continue;
+    console.error(`violação de import nova na linha de base: ${violation.rule.name} ${violation.from} -> ${violation.to}; corrija o import em vez de acrescentar em ${baselineFile}.`);
+    process.exitCode = 1;
+  }
+}
 const tsConfig = ts.parseConfigFileTextToJson('tsconfig.json', read('tsconfig.json', ref));
 if (tsConfig.error) throw new Error(ts.flattenDiagnosticMessageText(tsConfig.error.messageText, '\n'));
 
@@ -62,7 +79,7 @@ try {
     outputType: 'err-long',
   }, { extensionAlias: { '.js': ['.ts', '.tsx', '.js'], '.mjs': ['.mts', '.mjs'], '.cjs': ['.cts', '.cjs'] } }, { tsConfig: tsConfig.config });
   process.stdout.write(output);
-  process.exitCode = exitCode;
+  process.exitCode ||= exitCode;
 } finally {
   process.chdir(root);
   if (snapshot) rmSync(snapshot, { recursive: true, force: true });

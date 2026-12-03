@@ -36,9 +36,33 @@ export function read(file, ref) {
   return ref ? git(['show', `${ref}:${file}`]) : readFileSync(root + file, 'utf8');
 }
 
-export function ratchet({ file, measured, update, label, command }) {
+export function readMainBaseline(file, ref) {
+  if (ref) return;
+  try {
+    git(['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main']);
+  } catch (error) {
+    if (error.status !== 1) throw error;
+    console.warn('Aviso: origin/main ausente; comparação com a base ignorada.');
+    return;
+  }
+  const base = git(['merge-base', 'HEAD', 'origin/main']).trim();
+  if (git(['ls-tree', '--name-only', base, '--', file])) {
+    return JSON.parse(read(file, base));
+  }
+}
+
+export function ratchet({ file, measured, ref, update, label, command }) {
   const filename = root + file;
   const baseline = JSON.parse(readFileSync(filename, 'utf8'));
+  const mainBaseline = readMainBaseline(file, ref);
+  if (mainBaseline) {
+    for (const [path, current] of Object.entries(baseline)) {
+      const previous = mainBaseline[path];
+      if (Object.hasOwn(mainBaseline, path) && current <= previous) continue;
+      console.error(`${path}: linha de base de ${label} ${previous ?? 0} -> ${current} acima do main; reduza o código em vez de subir ${file}.`);
+      process.exitCode = 1;
+    }
+  }
   for (const path of new Set([...Object.keys(measured), ...Object.keys(baseline)])) {
     const previous = baseline[path] ?? 0;
     const actual = measured[path] ?? 0;

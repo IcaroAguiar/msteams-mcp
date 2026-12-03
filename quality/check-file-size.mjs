@@ -13,6 +13,7 @@ for (const file of sourcePaths(ref).filter(productionPath)) {
 ratchet({
   file: 'quality/file-size.json',
   measured: oversize,
+  ref,
   update,
   label: 'source lines (500-line file limit)',
   command: 'node quality/check-file-size.mjs',

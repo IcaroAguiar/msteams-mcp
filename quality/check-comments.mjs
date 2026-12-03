@@ -19,6 +19,7 @@ for (const file of sourcePaths(ref)) {
 ratchet({
   file: 'quality/comments.json',
   measured,
+  ref,
   update,
   label: 'non-exempt comment lines',
   command: 'node quality/check-comments.mjs',

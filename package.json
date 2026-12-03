@@ -32,7 +32,7 @@
     "test:coverage": "vitest run --coverage",
     "cli": "tsx src/cli.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src/ && node quality/check-imports.mjs",
+    "lint": "eslint src/ && node quality/check-imports.mjs && node quality/check-file-size.mjs",
     "lint:fix": "eslint src/ --fix"
   },
   "keywords": [

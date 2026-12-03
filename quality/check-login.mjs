@@ -19,14 +19,42 @@ function awaitsCall(node, name) {
     ts.isIdentifier(node.expression.expression) && node.expression.expression.text === name;
 }
 
-function checkStatus(node) {
-  if (ts.isPropertyAssignment(node) && node.name.getText(source) === 'isAuthenticated') {
-    const value = node.initializer;
-    const liveToken = ts.isBinaryExpression(value) && value.operatorToken.kind === ts.SyntaxKind.GreaterThanToken &&
-      awaitsCall(value.left, 'checkBrowserTokenExpiry') && ts.isNumericLiteral(value.right) && value.right.text === '0';
-    if (value.kind !== ts.SyntaxKind.FalseKeyword && !liveToken) {
-      report(value, 'Use await checkBrowserTokenExpiry(page) > 0 as proof of Teams sign-in.');
+function checksLiveToken(value) {
+  if (!ts.isBinaryExpression(value) || value.operatorToken.kind !== ts.SyntaxKind.GreaterThanToken ||
+      !awaitsCall(value.left, 'checkBrowserTokenExpiry') || !ts.isNumericLiteral(value.right) ||
+      value.right.text !== '0') {
+    return false;
+  }
+
+  const [page] = value.left.expression.arguments;
+  return value.left.expression.arguments.length === 1 && ts.isIdentifier(page) && page.text === 'page';
+}
+
+function returnsAuthStatus(value) {
+  if (!value || !ts.isObjectLiteralExpression(value)) return false;
+
+  let authenticatedFields = 0;
+  for (const property of value.properties) {
+    if ((!ts.isPropertyAssignment(property) && !ts.isShorthandPropertyAssignment(property)) ||
+        (!ts.isIdentifier(property.name) && !ts.isStringLiteral(property.name) &&
+         !ts.isNumericLiteral(property.name))) {
+      return false;
     }
+    if (property.name.text !== 'isAuthenticated') continue;
+
+    authenticatedFields++;
+    if (!ts.isPropertyAssignment(property) ||
+        (property.initializer.kind !== ts.SyntaxKind.FalseKeyword && !checksLiveToken(property.initializer))) {
+      return false;
+    }
+  }
+  return authenticatedFields === 1;
+}
+
+function checkStatus(node) {
+  if (ts.isFunctionLike(node) || ts.isClassLike(node)) return;
+  if (ts.isReturnStatement(node) && !returnsAuthStatus(node.expression)) {
+    report(node, 'Return an object literal with isAuthenticated set to false or await checkBrowserTokenExpiry(page) > 0 because only a live MSAL token proves Teams sign-in and the DOM cannot.');
   }
   ts.forEachChild(node, checkStatus);
 }

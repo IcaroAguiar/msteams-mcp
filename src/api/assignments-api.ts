@@ -230,11 +230,6 @@ function statusFilterFromUrl(url: string): AssignmentStatusFilter | undefined {
   return (['active', 'completed', 'all'] as const).find(s => buildStatusFilter(s) === filter);
 }
 
-/**
- * Offset links we synthesised, keyed to the IDs of the page that produced them.
- * If following one returns that same page, the service ignored $skip and
- * offering another offset link would loop forever.
- */
 const syntheticPages = new Map<string, string>();
 const MAX_SYNTHETIC_PAGES = 50;
 
@@ -290,8 +285,6 @@ export async function listMyAssignments(
     nextLink = validateNextLink(nextLink, url) ?? undefined;
     if (!nextLink) return err(createError(ErrorCode.API_ERROR, 'Invalid Assignments continuation URL', { retryable: false }));
   } else {
-    // Some responses omit nextLink when $top was used. Expose an offset page
-    // rather than silently cutting off all older work at the tool's size cap.
     const next = new URL(url);
     const pageSize = Number(next.searchParams.get('$top') ?? top);
     if (!next.searchParams.has('$skiptoken') && items.length > 0 && items.length >= pageSize) {
@@ -311,8 +304,6 @@ export async function getAssignment(
   const tokenResult = await requireAssignmentsTokenAsync();
   if (!tokenResult.ok) return tokenResult;
 
-  // Expanding submissions on the assignment itself returns empty outcomes, so
-  // grades need the submissions collection, as the Teams client requests it.
   const headers = getAssignmentsHeaders(tokenResult.value);
   const submissionsParams = new URLSearchParams({ '$expand': 'outcomes,resources,submittedResources' });
   const assignmentParams = new URLSearchParams({ '$expand': 'resources' });

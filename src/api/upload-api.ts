@@ -62,7 +62,6 @@ export function readImageSize(bytes: Uint8Array): { width: number; height: numbe
       if (b[offset] !== 0xff) return null;
       const marker = b[offset + 1];
       const length = b.readUInt16BE(offset + 2);
-      // SOF0..SOF15 carry the frame size, except DHT (C4), JPG (C8) and DAC (CC).
       if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
         return { height: b.readUInt16BE(offset + 5), width: b.readUInt16BE(offset + 7) };
       }
@@ -109,7 +108,6 @@ export function buildFileEntry(item: UploadedDriveItem, siteUrl: string): Record
   };
 }
 
-// Callers can supply any path, so uploads must exclude hidden paths and Teams, browser, and OS credential stores.
 async function isProtectedPath(resolved: string): Promise<boolean> {
   if (resolved.split(sep).some(segment => segment.startsWith('.'))) return true;
   const home = homedir();
@@ -145,7 +143,6 @@ export async function readCheckedFile(path: string): Promise<Result<Buffer<Array
   if (await isProtectedPath(path) || await isProtectedPath(resolved)) return refusedLocation(path);
   let handle;
   try {
-    // Refuse a final symlink inserted after resolving the path.
     handle = await open(resolved, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   } catch (error) {
     return cannotRead(path, error);
@@ -155,7 +152,6 @@ export async function readCheckedFile(path: string): Promise<Result<Buffer<Array
     if (!info.isFile()) {
       return err(createError(ErrorCode.INVALID_INPUT, `Attachment is not a regular file: ${path}`));
     }
-    // Recheck the opened file against the path in case a parent directory was swapped.
     const after = await realpath(path).catch(() => null);
     if (!after || await isProtectedPath(after)) return refusedLocation(path);
     const named = await stat(after).catch(() => null);
@@ -208,7 +204,6 @@ async function uploadImage(conversationId: string, file: LocalFile): Promise<Res
   const bytes = await readCheckedFile(file.path);
   if (!bytes.ok) return bytes;
   const ams = amsOrigin.origin;
-  // AMS rejects requests without a client version it can map to a platform.
   const headers = {
     Authorization: `skype_token ${authResult.value.auth.skypeToken}`,
     'X-Ms-Client-Version': '1415/1.0.0.2025010401',
@@ -268,7 +263,6 @@ async function chatMemberObjectIds(conversationId: string): Promise<Result<strin
 }
 
 export async function deleteDriveItems(auth: Record<string, string>, items: UploadedDriveItem[], budgetMs = CLEANUP_DEADLINE_MS): Promise<string[]> {
-  // Use a deadline while holding the session lock and bypass the shared client, which can block cleanup after a 429.
   const deadline = Date.now() + budgetMs;
   let pending = items;
   const failed: string[] = [];

@@ -23,7 +23,6 @@ export interface HttpResponse<T = unknown> {
   truncated?: boolean;
 }
 
-// Keep Retry-After deadlines per host so a throttled service cannot block other services.
 const rateLimitedUntil = new Map<string, number>();
 
 function hostOf(url: string): string {
@@ -77,7 +76,6 @@ export async function httpRequest<T = unknown>(
         if (retryAfterMs > retryMaxDelayMs) return result;
       }
 
-      // Retry a mutation only on HTTP 429, when the server rejected the request before applying it.
       if (!result.error.retryable || (!idempotent && result.error.code !== ErrorCode.RATE_LIMITED)) {
         return result;
       }
@@ -218,7 +216,6 @@ const NETWORK_CODES = [
   'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT', 'UND_ERR_CLOSED',
 ];
 
-// Node's fetch rejects with `TypeError: fetch failed` and keeps the socket error code in `cause`.
 function networkErrorCode(error: Error): string | undefined {
   for (let current: unknown = error, depth = 0; current instanceof Error && depth < 4; current = current.cause, depth++) {
     const code = 'code' in current && typeof current.code === 'string' ? current.code : undefined;

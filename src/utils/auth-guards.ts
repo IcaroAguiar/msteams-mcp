@@ -29,7 +29,6 @@ export async function requireSubstrateTokenAsync(): Promise<Result<string, McpEr
     await refreshTokensViaBrowser();
   }
 
-  // A failed refresh can still leave a cached token valid until its original expiry.
   const token = getValidSubstrateToken();
   if (!token) {
     return err(createError(
@@ -56,7 +55,6 @@ function onDemandTokenGuard(
       if (unavailable && Date.now() < unavailable.until) {
         return current ? ok(current.token) : err(unavailable.error);
       }
-      // Share one refresh so concurrent callers do not request the same credential repeatedly.
       if (!pending) {
         pending = refresh().then(result => {
           if (!result.ok && result.error.code === ErrorCode.ACCESS_DENIED) {

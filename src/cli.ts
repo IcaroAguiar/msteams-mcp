@@ -1,22 +1,4 @@
 #!/usr/bin/env node
-/**
- * Teams CLI
- *
- * A standalone command-line interface with full parity to the MCP server. It
- * runs the same in-process server over an in-memory transport and speaks to it
- * through the real MCP protocol, so every registered tool is callable.
- *
- *   msteams                          # command list
- *   msteams help search              # detail for one command
- *   msteams search "query"           # call a tool
- *   msteams get_thread --to "<id>"   # flags come from the tool's schema
- *   msteams search "query" --json    # machine-readable output
- *
- * Commands, flags, type coercion and help are all derived from the tool
- * definitions, so a new tool needs no changes here.
- *
- * Exit codes: 0 success, 1 the tool failed, 2 the command was malformed.
- */
 
 import { createRequire } from 'module';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';

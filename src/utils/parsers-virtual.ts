@@ -17,17 +17,6 @@ export interface VirtualConversationItem {
   links?: ExtractedLink[];
 }
 
-/**
- * Parses a raw message from a virtual conversation (48:saved, 48:threads, etc).
- * 
- * Virtual conversations contain references to messages in other conversations.
- * The clumpId field contains the source conversation ID, and secondaryReferenceId
- * contains a composite key with the source message/post ID.
- * 
- * @param msg - Raw message object from virtual conversation API
- * @param referencePattern - Regex to extract source ID from secondaryReferenceId
- * @returns Parsed virtual conversation item, or null if message should be skipped
- */
 export function parseVirtualConversationMessage(
   msg: Record<string, unknown>,
   referencePattern: RegExp,

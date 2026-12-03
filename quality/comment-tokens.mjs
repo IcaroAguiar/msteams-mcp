@@ -33,10 +33,7 @@ export function commentTokens(file, text) {
   return comments;
 }
 
-export function commentLines(comments) {
-  const lines = new Set();
-  for (const { line, lastLine } of comments) {
-    for (let number = line; number <= lastLine; number++) lines.add(number);
-  }
-  return lines.size;
+export function isToolDirective(text) {
+  return /^(?:\/\/\s*|\/\*+\s*)(?:biome-ignore(?:-all|-start|-end)?\b|eslint-(?:disable(?:-next-line|-line)?|enable)\b|@ts-(?:expect-error|ignore|check|nocheck)\b|[@#]__PURE__\b|(?:istanbul|c8)\s+ignore\b|prettier-ignore\b|gitleaks:allow\b)/.test(text) ||
+    /^\/\/\/\s*<reference\b/.test(text);
 }

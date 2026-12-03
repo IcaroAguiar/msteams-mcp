@@ -50,15 +50,6 @@ export function escapeHtmlChars(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
-/**
- * Extracts the lowercased URI scheme from a URL, or undefined if the URL is
- * relative (RFC 3986 §3.1).
- *
- * A scheme is the run of letters/digits/`+`/`-`/`.` that starts with a letter
- * and precedes the first `:` — but only when that `:` comes before any `/`, `?`
- * or `#`, so `path/to:thing`, `foo?a=b:c` and `#a:b` are correctly treated as
- * scheme-less relative URLs.
- */
 function urlScheme(url: string): string | undefined {
   const colon = url.indexOf(':');
   if (colon <= 0) return undefined;

@@ -92,15 +92,6 @@ export interface CreateGroupChatResult {
   note?: string;
 }
 
-/**
- * Generates a Teams client message ID.
- *
- * Teams requires this to be "a number in string format" — a UUID is rejected
- * with `StoreInvalidInput - ClientMessageId must be a number in string format`.
- * This mirrors the Teams web client's large random integer: current time in
- * milliseconds plus 6 random digits, keeping IDs numeric and unique even for
- * rapid successive sends.
- */
 export function generateClientMessageId(): string {
   const random = Math.floor(Math.random() * 1_000_000).toString().padStart(6, '0');
   return `${Date.now()}${random}`;
@@ -196,7 +187,6 @@ export async function sendMessage(
 
   let response = await httpRequest<{ OriginalArrivalTime?: number }>(url, requestInit);
 
-  // Teams creates the thread on the first message, so a 404 on a 1:1 chat triggers creation and one retry.
   if (!response.ok && response.error.code === ErrorCode.NOT_FOUND) {
     const memberIds = extractOneOnOneMemberIds(conversationId);
     if (memberIds) {
@@ -778,7 +768,6 @@ export async function createGroupChat(
     return response;
   }
 
-  // Note: Sometimes the API returns an empty body {} but includes the ID in the Location header
   const responseData = response.value.data;
   let conversationId = responseData.threadResource?.id
     || responseData.id
@@ -815,11 +804,6 @@ function timestampFromIdOrNow(id: string): string {
   return !isNaN(parsed) && parsed > 0 ? new Date(parsed).toISOString() : new Date().toISOString();
 }
 
-/**
- * Builds the HTML for a single mention.
- * 
- * Tag mentions use a span-only format; person mentions include a readonly wrapper.
- */
 export function buildMentionHtml(displayName: string, itemId: number, mri: string): string {
   const spanHtml = `<span itemtype="http://schema.skype.com/Mention" itemscope itemid="${itemId}">${escapeHtmlChars(displayName)}</span>`;
   if (isTagMention(mri)) {
@@ -978,10 +962,6 @@ export function parseScheduleTime(
   return ok({ iso: new Date(epochMs).toISOString(), epochMs });
 }
 
-/**
- * Builds the chatsvc `/drafts` request body for a scheduled message — the same
- * mechanism the Teams web client uses. `sendAt` must be epoch milliseconds.
- */
 export function buildScheduledDraftBody(opts: {
   conversationId: string;
   content: string;

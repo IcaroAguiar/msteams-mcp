@@ -6,7 +6,6 @@ import type { SessionState } from './session-store.js';
 const EncryptionCookie = z.object({ id: z.string(), key: z.string() });
 const EncryptedEntry = z.object({ id: z.string(), nonce: z.string(), data: z.string() });
 
-// Wire format: https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/msal-browser-v5.6.3/lib/msal-browser/src/crypto/BrowserCrypto.ts
 export function decodeMsalCache(state: SessionState): SessionState {
   return { ...state, origins: state.origins.map(origin => {
     if (!TEAMS_HOSTS.some(host => origin.origin === `https://${host}`)) return origin;

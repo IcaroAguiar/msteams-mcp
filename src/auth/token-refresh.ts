@@ -16,7 +16,6 @@ import * as log from '../utils/logger.js';
 const CHROME_REFRESH_COOLDOWN_MS = 10 * 60 * 1000;
 let chromeRetryAfter = 0;
 
-// Serialize refreshes because HTTP and browser renewal both replace the saved session.
 let refreshQueue: Promise<unknown> = Promise.resolve();
 let coreRefresh: Promise<Result<void>> | undefined;
 
@@ -68,7 +67,6 @@ async function refreshCoreTokens(): Promise<Result<void>> {
   if (!existingChromeRequested()) return refreshViaHeadlessBrowser();
   if (!httpResult.ok && httpResult.error.retryable) return httpResult;
 
-  // Chrome asks to approve every debugging connection; an unanswered one must not stall each call.
   if (Date.now() < chromeRetryAfter) {
     return err(createError(ErrorCode.AUTH_EXPIRED,
       'Automatic renewal through Chrome failed recently (not approved, or Chrome unavailable); it is paused for ten minutes. Call teams_login with refresh: true.'));

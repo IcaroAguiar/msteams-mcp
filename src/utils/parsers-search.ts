@@ -173,7 +173,6 @@ export function parseEmailResult(item: Record<string, unknown>): EmailSearchResu
     || item.ReferenceId as string
     || `email-${Date.now()}`;
 
-  // Sender info — Substrate returns From as a structured object or string
   let sender = '';
   let senderEmail: string | undefined;
   const from = source?.From as Record<string, unknown> | string | undefined;

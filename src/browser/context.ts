@@ -140,7 +140,6 @@ export async function closeBrowser(
   } finally {
     if (manager.kind === 'attached') {
       attachedPages.delete(manager.context);
-      // CDP close disconnects Playwright; closing the default context would close the user's Chrome.
       await manager.browser.close();
     } else {
       await manager.context.close();

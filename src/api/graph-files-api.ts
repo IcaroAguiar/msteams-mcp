@@ -1,22 +1,3 @@
-/**
- * File downloads via Microsoft Graph.
- *
- * Accepts either form Teams hands out:
- * - Graph drive-item URLs (`https://graph.microsoft.com/v1.0/drives/{driveId}/items/{itemId}`),
- *   used by assignment attachments;
- * - SharePoint/OneDrive web URLs (direct file paths, `Doc.aspx` viewer links,
- *   sharing links), used by shared chat and channel files. These are resolved
- *   through Graph's shares API (`/shares/u!{base64url}/driveItem`).
- *
- * As the Teams Assignments client does, we read the item's
- * `@microsoft.graph.downloadUrl` (a short-lived, pre-authenticated SharePoint
- * link) and stream it to disk.
- *
- * Auth: the Teams client's own Graph token (`Files.ReadWrite.All`), obtained on
- * demand via `requireGraphTokenAsync()`. Like Assignments, it is optional: a
- * failure never surfaces as AUTH_REQUIRED/AUTH_EXPIRED, so it can't trigger the
- * server's auto-login.
- */
 
 import { open, unlink } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
@@ -130,7 +111,6 @@ function tooLarge(size: number | undefined, maxBytes: number): Result<never> {
     `The attachment is too large to save (${seen}; limit ${maxBytes} bytes)`, { retryable: false }));
 }
 
-// An unauthenticated download link cannot signal that the Teams session has expired.
 function downloadErrorCode(status: number, sentCredentials: boolean): ErrorCode {
   if (sentCredentials && status === 401) return ErrorCode.AUTH_EXPIRED;
   if (sentCredentials && status === 403) return ErrorCode.ACCESS_DENIED;
@@ -147,7 +127,6 @@ export async function streamToFile(
 ): Promise<Result<{ size: number; sha256: string; contentType?: string }>> {
   let file;
   try {
-    // Exclusive creation also refuses symlinks at the destination.
     file = await open(outputPath, 'wx', 0o600);
   } catch (error) {
     return err(createError(ErrorCode.INVALID_INPUT,

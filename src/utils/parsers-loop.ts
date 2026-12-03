@@ -36,7 +36,6 @@ export function isChatNotesTarget(target: FileAddTarget): boolean {
   return target.type === 'loop' && target.subtype?.toLowerCase() === 'loopthread';
 }
 
-// HTML maps numeric references in 0x80–0x9F to their windows-1252 characters.
 const C1_REPLACEMENTS: Record<number, number> = {
   0x80: 0x20ac, 0x82: 0x201a, 0x83: 0x0192, 0x84: 0x201e, 0x85: 0x2026, 0x86: 0x2020, 0x87: 0x2021,
   0x88: 0x02c6, 0x89: 0x2030, 0x8a: 0x0160, 0x8b: 0x2039, 0x8c: 0x0152, 0x8e: 0x017d, 0x91: 0x2018,
@@ -49,10 +48,6 @@ function decodeCodePoint(code: number): string {
   return String.fromCodePoint(C1_REPLACEMENTS[code] ?? code);
 }
 
-/**
- * Decodes HTML character references. A legacy name without its semicolon is decoded only
- * when it is not followed by `=`, so query strings such as `?a=1&copy=2` survive.
- */
 function decodeEntities(text: string): string {
   return text.replace(/&(?:#[xX]([0-9a-fA-F]+);?|#(\d+);?|([a-zA-Z][a-zA-Z0-9]*)(;?))(=?)/g,
     (whole, hex: string | undefined, dec: string | undefined, name: string | undefined, semicolon: string, equals: string) => {

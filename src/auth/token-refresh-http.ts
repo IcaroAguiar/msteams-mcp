@@ -72,10 +72,6 @@ const GRAPH_RESOURCE = 'MicrosoftGraph';
 
 export type OnDemandResource = 'assignments' | 'graph';
 
-/**
- * Optional resources are cached by JWT audience rather than MSAL target, because
- * Graph and Assignments grant overlapping bare permission names.
- */
 const ON_DEMAND_AUDIENCES: Record<string, readonly string[]> = {
   [ASSIGNMENTS_RESOURCE]: [ASSIGNMENTS_APP_ID],
   [GRAPH_RESOURCE]: GRAPH_AUDIENCES,
@@ -164,10 +160,6 @@ async function refreshAccessToken(
   });
 
   try {
-    // The Origin header is required because the Teams client ID is registered as
-    // a Single-Page Application (SPA). Azure AD validates that refresh token grants
-    // from SPA clients include a cross-origin Origin header matching a registered
-    // redirect URI. Without this, Azure AD returns AADSTS9002327.
     const response = await fetch(url, {
       method: 'POST',
       headers: {
@@ -193,9 +185,6 @@ async function refreshAccessToken(
         errorDetail = `HTTP ${response.status}: ${errorText.substring(0, 200)}`;
       }
 
-      // Consent/resource refusals are not an expired Teams login. Do not classify
-      // all HTTP 400s this way: invalid_grant may require renewed SSO or MFA.
-      // 50105 unassigned user, 53003 Conditional Access block, 90094 admin
       const optional = REFRESH_SCOPES.find(scope => scope.onDemand && scope.scopes === scopes);
       if (optional && /AADSTS(?:50105|53003|65001|65004|90094|500011|650057|700016)\b/.test(errorDetail)) {
         return err(createError(ErrorCode.ACCESS_DENIED,
@@ -351,7 +340,6 @@ function updateAccessTokenInCache(
     extendedExpiresOn: String(now + (tokenResponse.ext_expires_in ?? tokenResponse.expires_in)),
     cachedAt: String(now),
   };
-  // MSAL key format: {homeAccountId}-{environment}-accesstoken-{clientId}-{realm}-{target}
   const key = existing?.key
     ?? `${cacheInfo.homeAccountId}-${cacheInfo.environment}-accesstoken-${cacheInfo.clientId}-${cacheInfo.tenantId}-${target.toLowerCase()}`;
   upsertLocalStorage(localStorage, key, JSON.stringify(entry));
@@ -407,7 +395,6 @@ export async function refreshTokensViaHttp(resource: 'core' | OnDemandResource =
   let skypeSpaces: TokenResponse | null = null;
   const scopeErrors: string[] = [];
 
-  // Azure AD may rotate the refresh token on each use
   let currentRefreshToken = cacheInfo.refreshToken;
 
   const scopes = REFRESH_SCOPES.filter(scope => resource === 'core' ? !scope.onDemand : scope.onDemand === resource);

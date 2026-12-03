@@ -46,11 +46,6 @@ export const DEFAULT_ACTIVITY_LIMIT = 50;
 
 export const DEFAULT_WAIT_SECONDS = 60;
 
-/**
- * Maximum seconds teams_wait_for_reply will block. Kept under common MCP client
- * request timeouts (~2 minutes) so the tool returns a resumable timeout rather
- * than having the whole call killed by the client.
- */
 export const MAX_WAIT_SECONDS = 110;
 
 export const DEFAULT_WAIT_INTERVAL_SECONDS = 5;

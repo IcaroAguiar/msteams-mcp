@@ -4,7 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
 const sourceExtension = /\.[cm]?[jt]sx?$/;
-export const excludedSource = /(^|\/)(__fixtures__|fixtures|__snapshots__|generated|vendor|vendored|migrations|dist|node_modules)(\/|$)|\.generated\.|^src\/utils\/html-entities\.ts$/;
+const generatedOrVendored = /(^|\/)(generated|vendor|vendored|migrations|dist|node_modules)(\/|$)|\.generated\.|^src\/utils\/html-entities\.ts$/;
+export const excludedSource = new RegExp(
+  `${generatedOrVendored.source}|(^|/)(__fixtures__|fixtures|__snapshots__)(/|$)`
+);
 
 function git(args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
@@ -20,11 +23,12 @@ export function options({ updates = false } = {}) {
   throw new Error(`Usage: node ${process.argv[1]} [--ref <sha>${updates ? ' | --update' : ''}]`);
 }
 
-export function sourcePaths(ref) {
+export function sourcePaths(ref, { includeFixtures = false } = {}) {
   const output = ref ? git(['ls-tree', '-rz', '--name-only', ref])
     : git(['ls-files', '-z', '--cached', '--others', '--exclude-standard']);
   return [...new Set(output.split('\0'))].filter(file =>
-    sourceExtension.test(file) && !excludedSource.test(file) && (ref || existsSync(root + file))
+    sourceExtension.test(file) && !(includeFixtures ? generatedOrVendored : excludedSource).test(file) &&
+    (ref || existsSync(root + file))
   ).sort();
 }
 

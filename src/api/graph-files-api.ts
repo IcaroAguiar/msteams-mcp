@@ -31,16 +31,10 @@ import { requireGraphTokenAsync } from '../utils/auth-guards.js';
 import { invalidateAccessToken } from '../auth/token-extractor.js';
 import { DOWNLOAD_INACTIVITY_TIMEOUT_MS } from '../constants.js';
 
-/** Graph drive items are requested as-is; the Graph token only ever goes to Graph. */
 const DRIVE_ITEM_URL = /^https:\/\/graph\.microsoft\.com\/v1\.0\/drives\/[A-Za-z0-9!_-]+\/items\/[A-Za-z0-9!_-]+$/;
 
-/** SharePoint/OneDrive hosts: web URLs to resolve, and the only download-link hosts. */
 export const SHAREPOINT_HOST = /\.sharepoint(?:-mil)?\.(?:com|us|de|cn)$/;
 
-/**
- * Map an accepted URL to the Graph drive-item URL to request, or null. A
- * SharePoint URL is only ever sent to Graph, base64url-encoded as a share ID.
- */
 export function toDriveItemUrl(url: string): string | null {
   if (DRIVE_ITEM_URL.test(url)) return url;
   let parsed: URL;
@@ -67,12 +61,6 @@ interface RawDriveItem {
   '@microsoft.graph.downloadUrl'?: string;
 }
 
-/**
- * Downloads a file to `outputPath` (absolute; parent must exist; never
- * overwrites). `url` is a Graph drive-item URL or a SharePoint/OneDrive web
- * URL. Streams to disk, verifies the byte count against Graph's reported size,
- * and removes the partial file on any failure.
- */
 export async function downloadFile(url: string, outputPath: string, maxBytes?: number): Promise<Result<DownloadedFile>> {
   const itemUrl = toDriveItemUrl(url);
   if (!itemUrl) {
@@ -142,7 +130,7 @@ function tooLarge(size: number | undefined, maxBytes: number): Result<never> {
     `The attachment is too large to save (${seen}; limit ${maxBytes} bytes)`, { retryable: false }));
 }
 
-// Only our own credentials may yield AUTH_EXPIRED, which triggers automatic re-authentication.
+// An unauthenticated download link cannot signal that the Teams session has expired.
 function downloadErrorCode(status: number, sentCredentials: boolean): ErrorCode {
   if (sentCredentials && status === 401) return ErrorCode.AUTH_EXPIRED;
   if (sentCredentials && status === 403) return ErrorCode.ACCESS_DENIED;
@@ -159,7 +147,7 @@ export async function streamToFile(
 ): Promise<Result<{ size: number; sha256: string; contentType?: string }>> {
   let file;
   try {
-    // Exclusive creation: never overwrite an existing file or follow a symlink.
+    // Exclusive creation also refuses symlinks at the destination.
     file = await open(outputPath, 'wx', 0o600);
   } catch (error) {
     return err(createError(ErrorCode.INVALID_INPUT,
@@ -176,7 +164,6 @@ export async function streamToFile(
   let complete = false;
   let body: WebReadableStream<Uint8Array> | null = null;
   try {
-    // Refuse redirects so a sign-in page can never be saved as file contents.
     const response = await fetch(url, { headers, redirect: 'error', signal: controller.signal });
     if (!response.ok || !response.body) {
       return err(createError(downloadErrorCode(response.status, headers !== undefined),

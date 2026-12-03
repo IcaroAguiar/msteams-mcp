@@ -95,7 +95,6 @@ describe('refreshTokensViaBrowser', () => {
     });
 
 
-    /** Stored session holds `before`; the browser tries to save a session holding `after`. */
     const candidate: SessionState = { cookies: [], origins: [] };
 
     function browserSaves(before: Set<string>, after: Set<string>) {

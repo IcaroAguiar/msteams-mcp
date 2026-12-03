@@ -1,25 +1,13 @@
-/**
- * Tag-related tool handlers.
- */
-
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolResult } from './index.js';
 import { listTeamTags } from '../api/tags-api.js';
 import { handleApiResult } from './index.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
-export const GetTagsInputSchema = z.object({
+const GetTagsInputSchema = z.object({
   teamId: z.string().min(1, 'Team ID cannot be empty'),
   query: z.string().optional(),
 });
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Tool Definitions
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getTagsDefinition: Tool = {
   name: 'teams_get_tags',
@@ -42,10 +30,6 @@ To @mention a tag in a message, use the tag MRI format: @[TagName](tag:{tagId}).
   },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Handlers
-// ─────────────────────────────────────────────────────────────────────────────
-
 async function handleGetTags(
   input: z.infer<typeof GetTagsInputSchema>
 ): Promise<ToolResult> {
@@ -54,7 +38,6 @@ async function handleGetTags(
   return handleApiResult(result, (value) => {
     let tags = value.tags;
 
-    // Filter by query if provided
     if (input.query) {
       const q = input.query.toLowerCase();
       tags = tags.filter(t => t.displayName.toLowerCase().includes(q));
@@ -76,10 +59,6 @@ async function handleGetTags(
     };
   });
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Registration
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getTagsTool: RegisteredTool<typeof GetTagsInputSchema> = {
   definition: getTagsDefinition,

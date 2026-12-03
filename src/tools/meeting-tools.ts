@@ -1,7 +1,3 @@
-/**
- * Meeting/calendar-related tool handlers.
- */
-
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolResult } from './index.js';
@@ -13,24 +9,16 @@ import {
   MAX_MEETING_LIMIT,
 } from '../constants.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
-export const GetMeetingsInputSchema = z.object({
+const GetMeetingsInputSchema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   limit: z.number().min(1).max(MAX_MEETING_LIMIT).optional().default(DEFAULT_MEETING_LIMIT),
 });
 
-export const GetTranscriptInputSchema = z.object({
+const GetTranscriptInputSchema = z.object({
   threadId: z.string().min(1),
   meetingDate: z.string().optional(),
 });
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Tool Definitions
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getMeetingsToolDefinition: Tool = {
   name: 'teams_get_meetings',
@@ -55,10 +43,6 @@ const getMeetingsToolDefinition: Tool = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Handlers
-// ─────────────────────────────────────────────────────────────────────────────
-
 async function handleGetMeetings(
   input: z.infer<typeof GetMeetingsInputSchema>
 ): Promise<ToolResult> {
@@ -73,10 +57,6 @@ async function handleGetMeetings(
     meetings: value.meetings,
   }));
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Transcript Tool
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getTranscriptToolDefinition: Tool = {
   name: 'teams_get_transcript',
@@ -110,21 +90,16 @@ async function handleGetTranscript(
   }));
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Exports
-// ─────────────────────────────────────────────────────────────────────────────
-
-export const getMeetingsTool: RegisteredTool<typeof GetMeetingsInputSchema> = {
+const getMeetingsTool: RegisteredTool<typeof GetMeetingsInputSchema> = {
   definition: getMeetingsToolDefinition,
   schema: GetMeetingsInputSchema,
   handler: handleGetMeetings,
 };
 
-export const getTranscriptTool: RegisteredTool<typeof GetTranscriptInputSchema> = {
+const getTranscriptTool: RegisteredTool<typeof GetTranscriptInputSchema> = {
   definition: getTranscriptToolDefinition,
   schema: GetTranscriptInputSchema,
   handler: handleGetTranscript,
 };
 
-/** All meeting-related tools. */
 export const meetingTools = [getMeetingsTool, getTranscriptTool];

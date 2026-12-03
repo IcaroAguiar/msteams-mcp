@@ -1,0 +1,128 @@
+{
+  "src/api/assignments-api.ts": {
+    "de70bd625cd3b66a5e8c2d2a649ddc6b51881ac477e3ad4d0db68ba6c2aa5169": "Fornecedor: a API pode ignorar $skip e repetir a página",
+    "b0e0dc56cdb07f99cbcf8fb753f1f951b5f0ee728be630d986e4530d294fd562": "Fornecedor: respostas com $top podem omitir nextLink",
+    "d4a963ccc88913231406073fce8737d51464c1d817bbfb15b5f46d2faba37fdf": "Fornecedor: respostas com $top podem omitir nextLink",
+    "217733336ef659777555aad271a5e0a520d746d0bab3416fcb7ae05ac064f98c": "Fornecedor: expandir submissions no registro devolve resultados vazios",
+    "9506b4ff45ed9fc70938321c9513026409dfa19c2ccbf07b36ab6e5e0a90037a": "Fornecedor: expandir submissions no registro devolve resultados vazios"
+  },
+  "src/api/attachments-api.ts": {
+    "d0d1eb5d2ccf8d869969e60aac0ffdd6654927c081cdb476fdee2db45d97fa9d": "Plataforma: Windows não oferece O_NOFOLLOW",
+    "57559cf6c2987bc31175e1ee8a25f8caf67a4e3fb381448d8024b86720fc188d": "Segurança: isolamento do diretório de anexos"
+  },
+  "src/api/chatsvc-messaging.ts": {
+    "f854601f44c9790d526b6d21a483ac03ebdaa09837c3f0c928a93a24265d709c": "Fornecedor: clientMessageId aceita apenas um número representado como string",
+    "24336bd70cecf2e42efba49e2980d00cd2f7d853f2951f9095d9d4569015ab7d": "Fornecedor: a criação pode retornar o ID só no cabeçalho Location",
+    "e5c362b7bd4c37fec056a5876db39a254bfd8bd7b61ce500aae047b26d22135d": "Fornecedor: marcação HTML para menções a tags e pessoas",
+    "a48c5db969482f00c643ee3badadce9453f22dedb0d6708268658e4e04d8bcfa": "Fornecedor: drafts do Teams exige sendAt em milissegundos",
+    "310db6699c919f83d0fc8ae92df57a3973549eb3dbbc90c96decd0296a17b5a4": "Fornecedor: a primeira mensagem de um chat 1:1 precisa criar a conversa após o 404"
+  },
+  "src/api/files-api.ts": {
+    "9ee526e397590b56ebdcaa47fdc654ab67e0991b09b8ebcb3eba80d4ba576cb5": "Fornecedor: uploads podem trazer FileUrl com WebUrl nulo"
+  },
+  "src/api/graph-files-api.ts": {
+    "2b410deff8545d4131d4eb08b6fba3031f30c88cc6bd4ae46ce1cdfecdb95149": "Fornecedor: formatos de URL emitidos por Teams e SharePoint e resolução via Graph",
+    "1e548a005ecc483511bae0b022c0c815db6cca39a6251791cfffc6045af5102c": "Segurança: uma recusa em URL pré-autenticada não pode disparar renovação da sessão",
+    "8f91ef89419832d5b9234e5f5e891168c354b2c61fd50720aa6ffe153afb090d": "Segurança: um link simbólico não pode redirecionar a gravação do download"
+  },
+  "src/api/tabs-api.ts": {
+    "e630d7d8ea588be76240c9acf60d5f94c3f51d494fd7eb8c2d67b04be6a6762d": "Fornecedor: Notes chega via FileAdd e leitura de Loop via Graph",
+    "093603e8559fa109742c35d48ae05ce7a099eeace878574bb87114eb08f59299": "Fornecedor: Graph redireciona a leitura de Loop para URL pré-autenticada",
+    "1f724f74abd1b386e0b6b61284a8acd0fdc82f5f99d86ceb5b06ba2ad2b26f3d": "Especificação: referências da Microsoft sobre domínios de conteúdo",
+    "3274274380c084cea691ebd5f0e59092ba5dcfc946f59fb11e8e51e68919e854": "Especificação: referências da Microsoft sobre domínios de conteúdo"
+  },
+  "src/api/transcript-api.ts": {
+    "36b7419ad4da6a3f81fb0ff203fb390f81533e3c0f762bf1750c4c171952a997": "Fornecedor: Substrate usa mais precisão que os milissegundos do formato interno"
+  },
+  "src/api/upload-api.ts": {
+    "1dc61ea70a7f3be85705c6e46801bdb5d90850fde105e633cc2571553f0cca38": "Protocolo: marcadores JPEG que codificam o tamanho da imagem",
+    "1742a00d755ced204710f5c2d4252da20db1f3e442f507d52fcb23b1159bd62f": "Fornecedor: AMS exige a indicação de versão do cliente",
+    "bf990cb99b9b916526072997c3a577c373413ca0c237280a16c8e867403ed9f8": "Segurança: o teste de dotfiles não cobre todos os diretórios com credenciais",
+    "b8c23fef86fb993aced260506243e825fcca49a7c209f18449cc2c19b9d39743": "Segurança: impede troca do arquivo por link simbólico entre a resolução e a abertura",
+    "50d12c9bf161a3c7af65057ed3116cef6ed1f75177cc4db281a7080110f8b9e5": "Segurança: detecta troca de um diretório ancestral durante a abertura",
+    "a59bcff416fe6c7897e6da9f177f5048cead813daba2d18f02b6899613bdc6ed": "Segurança: a limpeza de arquivos publicados não pode depender da janela de bloqueio do cliente compartilhado"
+  },
+  "src/auth/crypto.ts": {
+    "73f2e81b12f2ae79f60535c3cd2ae0abc6d2c529c8ae3a28a04a9dcc10b8503f": "Segurança: separação entre a chave de criptografia e os dados da sessão"
+  },
+  "src/auth/msal-cache.ts": {
+    "acb42a02b5b2c1cd2d78dfc75366ba51e583b17acabdfaadd9074c6b79b65893": "Especificação: link para o formato criptográfico do MSAL"
+  },
+  "src/auth/session-store.ts": {
+    "ad4de28c10bf65671fa7d4a28749367bbd16a6412d9d03b0d5d69fef40c58672": "Segurança: o diretório da sessão deve ser acessível apenas ao proprietário",
+    "4e015bf76896ecdcb710468076037fe474d97e557f727aea399ea2a7e3ea0129": "Segurança: dados da sessão precisam de criptografia e acesso limitado ao proprietário",
+    "dc93035030da9373eacc0b396270d08cd05b1e8a1da7219b9968efd49304950a": "Segurança: o teste do login forçado confirma a chamada, mas não quais dados são removidos"
+  },
+  "src/auth/token-extractor.ts": {
+    "99c305c3b82e903b744dd99f610b36dd33b2ae7b0e158a5340a0c224fc4dfeb9": "Fornecedor: a API de calendário usa o escopo Skype Spaces",
+    "6247a011ae9efcbfab35217c1645803d522d16b045b5d41eb8796ae2db5e6349": "Fornecedor: dois formatos de descoberta de região do Teams",
+    "6e5297812194b5f897973061dcd67adfeacca5a1bdfc2411e50d3ddc2f3e43dc": "Fornecedor: skypeid pode omitir o prefixo 8:",
+    "aca6939b03f0149e190843a2075d03093a7e9005a614429bd051771fc92067d6": "Segurança: a leitura de claims não autentica o token",
+    "7811c194e3d9633cac1241a2f8d7da6c37c43a99c3b9029a41058c403dc45cf8": "Segurança: a presença do token nesse diagnóstico não comprova sua validade"
+  },
+  "src/auth/token-refresh-http.ts": {
+    "7d223bd7ad65bb9451a4b522acbc90e3e0522479951efd8748bbba6201aff5a5": "Fornecedor: escopos de Graph e Assignments podem se sobrepor",
+    "63ab7645e63791a2b5ecb4d4e6ac0267c1ef2a301969e4ab81b14eb1e65f137a": "Fornecedor: Azure AD exige Origin para o cliente SPA",
+    "3ab8ef10a5e4f2d409c49d5d418669e12b2efb8b55021ff5ba74de4fe13cdac1": "Fornecedor: Azure AD exige Origin para o cliente SPA",
+    "2450a3a1688e52a7c0152bc79262d8389ca96b6df69a24fb5c2968792de43c35": "Fornecedor: Azure AD exige Origin para o cliente SPA",
+    "3446f6198d5d97f7c656d42887e62955fd9abc6684d060732830e09e56b19bc3": "Fornecedor: Azure AD exige Origin para o cliente SPA",
+    "05fbe0a48bd073d3a08cdebbc831491797b343583f9db5c63a1653f871aadc77": "Fornecedor: erros de autorização do Azure AD exigem ações diferentes",
+    "07a0eed0f188d3fbeb82bd4e913474bb3741a659b3f60724e2858bac972e7f34": "Fornecedor: erros de autorização do Azure AD exigem ações diferentes",
+    "9b2071fdbc9f17c744f49a1d6c9d14f78f601e2b102a75d083c69747c584e627": "Fornecedor: erros de autorização do Azure AD exigem ações diferentes",
+    "862e837c5ce4bef195b0349eb1ee779b554b1ddeef4ec44061c6af9fccb0874e": "Fornecedor: formato da chave de cache MSAL",
+    "4e8956db0f5def98e175a85c2323e52cc52f0e7c859171939b48d209c4583a13": "Fornecedor: Azure AD pode rotacionar o token de refresh na troca"
+  },
+  "src/auth/token-refresh.ts": {
+    "6aae9689e11940facc3259a4fa3e729cde02a0d68600efaa48a7ee025e2777b6": "Plataforma: Chrome pede confirmação da conexão de depuração",
+    "aed5be6779a51f898c76b1a0750a85fe2542e58c6cad449a53a4fa7b60dc087a": "Segurança: evitar que renovações concorrentes sobrescrevam a sessão"
+  },
+  "src/browser/auth.ts": {
+    "63faf16a0b1f7fc1282ca670809e76889a274e917e9e3fd2cd76e8f000354374": "Fornecedor: Teams deixou de emitir os marcadores DOM de login",
+    "7863681156ab182410faa162921c2bd13b8b3765691fdc97cb6c2a37d494e7ea": "Fornecedor: Teams deixou de emitir os marcadores DOM de login",
+    "60d41f7bc9eca737d252650a4e8564e561acbec5f78884d63027127f6815d165": "Fornecedor: Teams deixou de emitir os marcadores DOM de login",
+    "db6d27f4c5d267f9251d5f58e83a0478514fc7b08570078c351325b124defc63": "Fornecedor: Teams deixou de emitir os marcadores DOM de login",
+    "d55b022f3026a1a981b08b3915e6911a65c9caaa1796a4d48b35a7c2774c2c44": "Fornecedor: Teams deixou de emitir os marcadores DOM de login",
+    "08084b1c6e8750341cdc408338e36b4710a9b02fad70ff87ef52c8ec7876630e": "Fornecedor: Teams deixou de emitir os marcadores DOM de login",
+    "e622fbc1d927396047bb2c29dabecdf98f182142da28e07fb45c29e8659dacba": "Fornecedor: Teams pode renderizar com a sessão SSO expirada",
+    "68e70b29c1a33256603a38a3dd62be9d2cf199b22f73c8b4f963f9f218870e30": "Fornecedor: Teams pode renderizar com a sessão SSO expirada",
+    "51efd0987629b2751118e94a555416fbf5c7e5cb008dba40c94af78dc9ce0633": "Fornecedor: Teams pode renderizar com a sessão SSO expirada"
+  },
+  "src/browser/context.ts": {
+    "038a9785515578bcb6457e963c7106118fd51dd09caad51904b1cda477334a1e": "Plataforma: fechar o contexto CDP padrão fecha o Chrome do usuário"
+  },
+  "src/cli.ts": {
+    "5b83b45fb85684b9c6d7f2da978f7df75740c2fdaf462121efa8e4678c692efb": "API pública: contrato da CLI distribuída em npm"
+  },
+  "src/constants.ts": {
+    "b0dbe74d963c39bbb835e6b1b3c9d9b2d73359111cafce06e9063b471b015016": "Protocolo: clientes MCP podem encerrar esperas longas"
+  },
+  "src/utils/auth-guards.ts": {
+    "357cb874a464b11fec34d86cbb81f1ce1c41f6547d318884b37daca8a19e28ac": "Sessão: uma falha na renovação permite usar o token atual somente até ele expirar",
+    "a3a2b9d033b2b2b4fdd5737aaa45e5e769fb5f26b4763f5ada4eb2410bd64b26": "Sessão: chamadas simultâneas compartilham a renovação da mesma credencial"
+  },
+  "src/utils/http.ts": {
+    "3b4daae3d4eb8d09ad50c722d78e8295396a70380282095f47428fa7f1fadc0c": "Plataforma: Node entrega código de falha de socket em cause",
+    "4e73f6f0973312c529c655c5b340a9f2be82b0e6a73e438e4f6be25567d7bbfc": "Protocolo: isolamento da espera entre hosts",
+    "6da47095aab8bc85784804c54cf7cc26491e790ae7f4d8532af95f17a47d4d36": "Protocolo: motivo para repetir uma mutação após 429"
+  },
+  "src/utils/parsers-html.ts": {
+    "3a99631c8ea10206bb72edc0d2136f4b1e0d710854e385e1e1d4ebe85e3c130c": "Especificação: RFC 3986 para reconhecer esquemas de URI"
+  },
+  "src/utils/parsers-identifiers.ts": {
+    "605495dc229419def77abd97f37d05a6c41fc662ed45940fed15d792796c1019": "Especificação: documentação Microsoft de links para Teams",
+    "d4bf23edcc0483d9e399c4a0c2e0e2f413c72d60573907eb36f1e8f12b21d293": "Fornecedor: ordem dos bytes de GUIDs em base64"
+  },
+  "src/utils/parsers-loop.ts": {
+    "b5063fef4a159fc485ef3392251f6ece86247f5fd29cd98103a109a4975aed5d": "Protocolo: HTML mapeia referências numéricas para Windows-1252",
+    "00e8cba7fc22f524b69d3120a080d5b2231d6853690cc96dc6e5659a91c23a93": "Protocolo: regra de decodificação de entidades HTML sem ponto e vírgula"
+  },
+  "src/utils/parsers-reactions.ts": {
+    "4fe90a81d8ebedd111ecc74260bd2e34b24b3d0fd783ae3d19e2b6da53c157e5": "Fornecedor: dois campos de reações e efeito da flag de chatsvc"
+  },
+  "src/utils/parsers-search.ts": {
+    "a79fc2358d62c89a7266a6b9595a728bcd66e05a643997832fe9119b425f2f5d": "Fornecedor: From do Substrate pode ser objeto ou string"
+  },
+  "src/utils/parsers-virtual.ts": {
+    "750759fe1d8ff5e94485d86e3bf0474c45efa738887e89b76eb52b32858bcc16": "Fornecedor: clumpId e secondaryReferenceId são referências a outras conversas"
+  }
+}

@@ -32,7 +32,7 @@
     "test:coverage": "vitest run --coverage",
     "cli": "tsx src/cli.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src/",
+    "lint": "eslint src/ && node quality/check-imports.mjs && node quality/check-file-size.mjs && node quality/check-login.mjs && node quality/check-comments.mjs",
     "lint:fix": "eslint src/ --fix"
   },
   "keywords": [
@@ -55,6 +55,7 @@
     "@eslint/js": "9.39.5",
     "@types/node": "^20.10.0",
     "@types/proper-lockfile": "4.1.4",
+    "dependency-cruiser": "16.10.4",
     "eslint": "9.39.5",
     "tsx": "^4.7.0",
     "typescript": "^5.3.0",

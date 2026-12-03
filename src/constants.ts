@@ -1,115 +1,49 @@
-/**
- * Shared constants used across the codebase.
- * 
- * Centralising these values makes the code more maintainable and
- * allows for easier configuration changes.
- */
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Content Thresholds
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Minimum content length to be considered valid (characters). */
 export const MIN_CONTENT_LENGTH = 5;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Pagination Defaults
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Default page size for search results. */
 export const DEFAULT_PAGE_SIZE = 25;
 
-/** Maximum page size for search results. */
 export const MAX_PAGE_SIZE = 100;
 
-/** Default limit for thread messages. */
 export const DEFAULT_THREAD_LIMIT = 50;
 
-/** Maximum limit for thread messages. */
 export const MAX_THREAD_LIMIT = 200;
 
-/** Default limit for people search. */
 export const DEFAULT_PEOPLE_LIMIT = 10;
 
-/** Maximum limit for people search. */
 export const MAX_PEOPLE_LIMIT = 50;
 
-/** Default limit for frequent contacts. */
 export const DEFAULT_CONTACTS_LIMIT = 50;
 
-/** Maximum limit for frequent contacts. */
 export const MAX_CONTACTS_LIMIT = 500;
 
-/** Default limit for channel search. */
 export const DEFAULT_CHANNEL_LIMIT = 10;
 
-/** Maximum limit for channel search. */
 export const MAX_CHANNEL_LIMIT = 50;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Timeouts (milliseconds)
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Cancel a file download after this long without receiving any data. */
 export const DOWNLOAD_INACTIVITY_TIMEOUT_MS = 30000;
 
-/** Largest message attachment teams_download_attachment saves; senders choose what a message links. */
 export const MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024;
 
 export const MAX_OUTGOING_ATTACHMENTS = 10;
 
-/** Pause after showing progress overlay step (ms). */
 export const OVERLAY_STEP_PAUSE_MS = 1500;
 
-/** Pause after showing final "All done" overlay (ms). */
 export const OVERLAY_COMPLETE_PAUSE_MS = 2000;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Session Management
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Session expiry threshold in hours. */
 export const SESSION_EXPIRY_HOURS = 12;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Conversation IDs
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Virtual Conversation IDs.
- * 
- * These special IDs are used with the standard chatsvc messages endpoint
- * (/users/ME/conversations/{id}/messages) to retrieve aggregated views
- * across all conversations. See docs/API-REFERENCE.md for details.
- */
-
-/** Prefix for virtual conversation IDs (48:saved, 48:notifications, etc). */
 export const VIRTUAL_CONVERSATION_PREFIX = '48:';
 
-/** Self-chat (notes) conversation ID. */
 export const SELF_CHAT_ID = '48:notes';
 
-/** Activity feed (notifications) conversation ID. */
 export const NOTIFICATIONS_ID = '48:notifications';
 
-/** Saved messages virtual conversation ID. */
 export const SAVED_MESSAGES_ID = '48:saved';
 
-/** Followed threads virtual conversation ID. */
 export const FOLLOWED_THREADS_ID = '48:threads';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Activity Feed
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Default limit for activity feed items. */
 export const DEFAULT_ACTIVITY_LIMIT = 50;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Wait for reply
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Default seconds to block in teams_wait_for_reply before timing out. */
 export const DEFAULT_WAIT_SECONDS = 60;
 
 /**
@@ -119,94 +53,49 @@ export const DEFAULT_WAIT_SECONDS = 60;
  */
 export const MAX_WAIT_SECONDS = 110;
 
-/** Default seconds between polls while waiting for a reply. */
 export const DEFAULT_WAIT_INTERVAL_SECONDS = 5;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Calendar/Meetings
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Default number of days ahead to fetch meetings. */
 export const DEFAULT_MEETING_DAYS_AHEAD = 7;
 
-/** Default limit for meeting results. */
 export const DEFAULT_MEETING_LIMIT = 50;
 
-/** Maximum limit for meeting results. */
 export const MAX_MEETING_LIMIT = 200;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Files
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Default page size for shared files. */
 export const DEFAULT_FILES_PAGE_SIZE = 25;
 
-/** Maximum page size for shared files. */
 export const MAX_FILES_PAGE_SIZE = 100;
 
-/** Messages per chatsvc page when looking for the event that created a chat's Notes page. */
 export const NOTES_SCAN_PAGE_SIZE = 200;
 
-/** Pages of chat history searched for that event (newest first) before giving up. */
 export const NOTES_SCAN_MAX_PAGES = 10;
 
-/** Longest Notes/Loop page text returned; longer text is cut and flagged as truncated. */
 export const MAX_NOTES_TEXT_CHARS = 100_000;
 
-/** Most bytes of a Loop page's HTML rendering read; the rest is not downloaded. */
 export const MAX_LOOP_HTML_BYTES = 5 * 1024 * 1024;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Token Refresh
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Threshold for proactive token refresh (10 minutes before expiry). */
 export const TOKEN_REFRESH_THRESHOLD_MS = 10 * 60 * 1000;
 
-/**
- * How long to remember that an account can't get an optional token (EDU
- * Assignments, Microsoft Graph) before trying to mint one again.
- */
 export const ASSIGNMENTS_UNAVAILABLE_TTL_MS = 30 * 60 * 1000;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// User Identity
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** MRI type prefix for Teams/AAD users (type 8). */
 export const MRI_TYPE_PREFIX = '8:';
 
-/** Identity type prefix for organisation users. */
 export const ORGID_PREFIX = 'orgid:';
 
-/** Full MRI prefix for organisation users (8:orgid:). */
 export const MRI_ORGID_PREFIX = `${MRI_TYPE_PREFIX}${ORGID_PREFIX}`;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Emoji Data
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Standard Teams emoji entry. */
 export interface StandardEmoji {
   key: string;
   description: string;
   category: 'reaction' | 'expression' | 'affection' | 'action' | 'animal' | 'object' | 'other';
 }
 
-/**
- * Standard Teams emoji shortcuts (built-in, no API call needed).
- * These are the common emojis available in Teams for reactions and messages.
- */
 export const STANDARD_EMOJIS: readonly StandardEmoji[] = [
-  // Quick reactions (shown in reaction picker)
   { key: 'like', description: 'Thumbs up 👍', category: 'reaction' },
   { key: 'heart', description: 'Heart ❤️', category: 'reaction' },
   { key: 'laugh', description: 'Laughing 😂', category: 'reaction' },
   { key: 'surprised', description: 'Surprised 😮', category: 'reaction' },
   { key: 'sad', description: 'Sad 😢', category: 'reaction' },
   { key: 'angry', description: 'Angry 😠', category: 'reaction' },
-  // Expressions
   { key: 'smile', description: 'Smiley 😊', category: 'expression' },
   { key: 'wink', description: 'Winking 😉', category: 'expression' },
   { key: 'cry', description: 'Crying 😭', category: 'expression' },
@@ -222,12 +111,10 @@ export const STANDARD_EMOJIS: readonly StandardEmoji[] = [
   { key: 'puke', description: 'Puking 🤮', category: 'expression' },
   { key: 'giggle', description: 'Giggling 🤭', category: 'expression' },
   { key: 'tongueout', description: 'Tongue out 😛', category: 'expression' },
-  // Affection
   { key: 'kiss', description: 'Kiss 😘', category: 'affection' },
   { key: 'inlove', description: 'In love 😍', category: 'affection' },
   { key: 'hug', description: 'Hug 🤗', category: 'affection' },
   { key: 'lips', description: 'Kissing lips 💋', category: 'affection' },
-  // Actions
   { key: 'facepalm', description: 'Facepalm 🤦', category: 'action' },
   { key: 'sweat', description: 'Sweating 😓', category: 'action' },
   { key: 'dance', description: 'Dancing 💃', category: 'action' },
@@ -236,13 +123,11 @@ export const STANDARD_EMOJIS: readonly StandardEmoji[] = [
   { key: 'wasntme', description: "It wasn't me 🤷", category: 'action' },
   { key: 'hungover', description: 'Hungover', category: 'action' },
   { key: 'shivering', description: 'Shivering 🥶', category: 'action' },
-  // Animals
   { key: 'penguin', description: 'Penguin 🐧', category: 'animal' },
   { key: 'cat', description: 'Cat 🐱', category: 'animal' },
   { key: 'monkey', description: 'Monkey 🐵', category: 'animal' },
   { key: 'polarbear', description: 'Polar bear 🐻‍❄️', category: 'animal' },
   { key: 'elephant', description: 'Elephant 🐘', category: 'animal' },
-  // Objects
   { key: 'flower', description: 'Flower 🌸', category: 'object' },
   { key: 'sun', description: 'Sun ☀️', category: 'object' },
   { key: 'star', description: 'Star ⭐', category: 'object' },
@@ -251,7 +136,6 @@ export const STANDARD_EMOJIS: readonly StandardEmoji[] = [
   { key: 'gift', description: 'Gift 🎁', category: 'object' },
   { key: 'cash', description: 'Cash 💵', category: 'object' },
   { key: 'champagne', description: 'Champagne 🍾', category: 'object' },
-  // Other
   { key: 'yes', description: 'Yes/Thumbs up ✅', category: 'other' },
   { key: 'cool', description: 'Cool 😎', category: 'other' },
   { key: 'party', description: 'Party 🎉', category: 'other' },
@@ -264,24 +148,14 @@ export const STANDARD_EMOJIS: readonly StandardEmoji[] = [
   { key: 'snowangel', description: 'Snow angel', category: 'other' },
 ];
 
-/** OAuth audience of the Teams EDU Assignments service. */
 export const ASSIGNMENTS_APP_ID = '8f348934-64be-4bb2-bc16-c54c96789f43';
 
-/** Microsoft Graph token audiences: MSAL caches either the URL or the app ID. */
 export const GRAPH_AUDIENCES: readonly string[] = ['https://graph.microsoft.com', '00000003-0000-0000-c000-000000000000'];
 
-/**
- * Teams web hosts, in the order a session's origins should be preferred.
- *
- * Microsoft keeps adding hosts (`teams.cloud.microsoft`, then
- * `teams.chat.microsoft.com`) and redirects users to them without warning, so
- * every host check reads this one list: a missing host makes login detection
- * fail on a page that is in fact signed in.
- */
 export const TEAMS_HOSTS: readonly string[] = [
-  'teams.cloud.microsoft',    // New Teams (often holds the SubstrateSearch token)
-  'teams.chat.microsoft.com', // New Teams chat host
-  'teams.microsoft.com',      // Commercial legacy
-  'teams.microsoft.us',       // GCC-High
-  'dod.teams.microsoft.us',   // DoD
+  'teams.cloud.microsoft',
+  'teams.chat.microsoft.com',
+  'teams.microsoft.com',
+  'teams.microsoft.us',
+  'dod.teams.microsoft.us',
 ];

@@ -1,8 +1,3 @@
-/**
- * Tests for getTeamsOrigin — especially New Teams (teams.cloud.microsoft)
- * SubstrateSearch token selection when multiple origins are present.
- */
-
 import { describe, it, expect } from 'vitest';
 import { getTeamsOrigin, type SessionState } from './session-store.js';
 
@@ -19,7 +14,6 @@ function makeSubstrateEntry(target = 'https://substrate.office.com/SubstrateSear
     value: JSON.stringify({
       credentialType: 'AccessToken',
       target,
-      // JWT-shaped secret (header.payload.sig) — extractor only checks prefix
       secret: 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJ0ZXN0In0.sig',
     }),
   };

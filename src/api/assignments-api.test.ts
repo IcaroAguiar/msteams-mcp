@@ -1,10 +1,3 @@
-/**
- * Unit tests for the EDU Assignments API client.
- *
- * Mocks the HTTP layer and the auth guard so we exercise the real URL/filter
- * building and response parsing without a live session.
- */
-
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { httpRequest } from '../utils/http.js';
 import { requireAssignmentsTokenAsync } from '../utils/auth-guards.js';
@@ -223,7 +216,6 @@ describe('actOnSubmission', () => {
     expect((opts as { method: string }).method).toBe('PATCH');
   });
 });
-
 
 describe('Assignments regression cases', () => {
   it('exposes and follows server pagination without rebuilding its cursor', async () => {

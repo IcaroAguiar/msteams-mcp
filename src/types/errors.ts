@@ -1,55 +1,26 @@
-/**
- * Error taxonomy for MCP operations.
- * 
- * Provides machine-readable error codes that help LLMs
- * understand failures and take appropriate action.
- */
-
-/** Enumeration of all error types in the system. */
 export enum ErrorCode {
-  /** No valid authentication token or session. */
   AUTH_REQUIRED = 'AUTH_REQUIRED',
-  /** Token has expired and needs refresh. */
   AUTH_EXPIRED = 'AUTH_EXPIRED',
-  /** A resource requires interaction beyond refreshing the core Teams session. */
   AUTH_INTERACTION_REQUIRED = 'AUTH_INTERACTION_REQUIRED',
-  /** Authenticated account lacks permission or consent for this resource. */
   ACCESS_DENIED = 'ACCESS_DENIED',
-  /** Rate limited by the API. */
   RATE_LIMITED = 'RATE_LIMITED',
-  /** Requested resource was not found. */
   NOT_FOUND = 'NOT_FOUND',
-  /** Invalid input parameters. */
   INVALID_INPUT = 'INVALID_INPUT',
-  /** API returned an error response. */
   API_ERROR = 'API_ERROR',
-  /** Browser automation failed. */
   BROWSER_ERROR = 'BROWSER_ERROR',
-  /** Network or connection error. */
   NETWORK_ERROR = 'NETWORK_ERROR',
-  /** Operation timed out. */
   TIMEOUT = 'TIMEOUT',
-  /** Unknown or unexpected error. */
   UNKNOWN = 'UNKNOWN',
 }
 
-/** Structured error with machine-readable information. */
 export interface McpError {
-  /** Machine-readable error code. */
   code: ErrorCode;
-  /** Human-readable error message. */
   message: string;
-  /** Whether this error is potentially transient and retryable. */
   retryable: boolean;
-  /** Suggested wait time before retry (milliseconds). */
   retryAfterMs?: number;
-  /** Suggestions for resolving the error (for LLMs). */
   suggestions: string[];
 }
 
-/**
- * Creates a standardised MCP error.
- */
 export function createError(
   code: ErrorCode,
   message: string,
@@ -70,9 +41,6 @@ export function createError(
   };
 }
 
-/**
- * Returns default suggestions for each error code.
- */
 function getDefaultSuggestions(code: ErrorCode): string[] {
   switch (code) {
     case ErrorCode.AUTH_REQUIRED:
@@ -111,9 +79,6 @@ function getDefaultSuggestions(code: ErrorCode): string[] {
   }
 }
 
-/**
- * Determines if an error code is retryable by default.
- */
 function isRetryableByDefault(code: ErrorCode): boolean {
   switch (code) {
     case ErrorCode.RATE_LIMITED:
@@ -126,9 +91,6 @@ function isRetryableByDefault(code: ErrorCode): boolean {
   }
 }
 
-/**
- * Classifies an HTTP status code into an error code.
- */
 export function classifyHttpError(status: number, message?: string): ErrorCode {
   switch (status) {
     case 401:
@@ -152,20 +114,15 @@ export function classifyHttpError(status: number, message?: string): ErrorCode {
   }
 }
 
-/**
- * Extracts retry-after value from response headers.
- */
 export function extractRetryAfter(headers: Headers): number | undefined {
   const retryAfter = headers.get('Retry-After');
   if (!retryAfter) return undefined;
   
-  // Could be seconds (number) or HTTP date
   const seconds = parseInt(retryAfter, 10);
   if (!isNaN(seconds)) {
     return seconds * 1000;
   }
   
-  // Try parsing as HTTP date
   const date = new Date(retryAfter);
   if (isNaN(date.getTime())) return undefined;
   return Math.max(0, date.getTime() - Date.now());

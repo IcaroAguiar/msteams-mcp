@@ -1,10 +1,3 @@
-/**
- * Files API client for shared file operations.
- * 
- * Uses the Substrate AllFiles API to retrieve files and links
- * shared in a Teams conversation.
- */
-
 import { httpRequest } from '../utils/http.js';
 import { type Result, ok, err } from '../types/result.js';
 import { ErrorCode, createError } from '../types/errors.js';
@@ -14,63 +7,30 @@ import { DEFAULT_FILES_PAGE_SIZE } from '../constants.js';
 import { DEFAULT_SUBSTRATE_BASE_URL } from '../utils/api-config.js';
 import type { RawAllFilesResponse } from '../types/api-responses.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** A file shared in a conversation. */
-export interface SharedFile {
-  /** Item type: "File" or "Link". */
+interface SharedFile {
   itemType: 'File' | 'Link';
-  /** File name (for files). */
   fileName?: string;
-  /** File extension (for files). */
   fileExtension?: string;
-  /** URL to access the file or link. For files, this is the SharePoint/OneDrive URL. */
   webUrl?: string;
-  /** File size in bytes (for files). */
   fileSize?: number;
-  /** Display name of the person who shared the item. */
   sharedBy?: string;
-  /** Email of the person who shared the item. */
   sharedByEmail?: string;
-  /** When the item was shared (ISO timestamp). */
   sharedTime?: string;
-  /** Title (for links). */
   title?: string;
-  /** Preview image URL (for images/files with previews). */
   previewUrl?: string;
 }
 
-/** Result of getting shared files. */
 export interface GetSharedFilesResult {
   conversationId: string;
   files: SharedFile[];
   returned: number;
-  /** Continuation token for pagination (if more results available). */
   skipToken?: string;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// API Functions
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Gets files and links shared in a Teams conversation.
- * 
- * Uses the Substrate AllFiles API which indexes files shared across
- * Teams conversations. Supports both files (SharePoint/OneDrive) and
- * links shared in chat.
- * 
- * @param conversationId - The conversation ID to get files for
- * @param options.pageSize - Number of items per page (default: 25, max: 100)
- * @param options.skipToken - Continuation token for pagination
- */
 export async function getSharedFiles(
   conversationId: string,
   options: { pageSize?: number; skipToken?: string } = {}
 ): Promise<Result<GetSharedFilesResult>> {
-  // Need both Substrate token (for the API) and message auth (for user MRI)
   const authResult = requireMessageAuth();
   if (!authResult.ok) return authResult;
   const auth = authResult.value;
@@ -79,7 +39,6 @@ export async function getSharedFiles(
   if (!tokenResult.ok) return tokenResult;
   const token = tokenResult.value;
 
-  // Extract user's object ID from their MRI
   const userId = extractObjectId(auth.userMri);
   if (!userId) {
     return err(createError(
@@ -89,7 +48,6 @@ export async function getSharedFiles(
     ));
   }
 
-  // Get tenant ID
   const tenantId = getTenantId();
   if (!tenantId) {
     return err(createError(
@@ -101,7 +59,6 @@ export async function getSharedFiles(
 
   const pageSize = options.pageSize ?? DEFAULT_FILES_PAGE_SIZE;
 
-  // Build the AllFiles API URL
   const userPrincipal = `OID:${userId}@${tenantId}`;
   const params = new URLSearchParams();
   params.set('ThreadId', conversationId);

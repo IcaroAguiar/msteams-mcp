@@ -1,10 +1,3 @@
-/**
- * Unit tests for mention and content parsing in chatsvc-messaging.
- *
- * Tests the tag vs person mention differentiation, HTML generation,
- * and mentions property serialisation.
- */
-
 import { describe, it, expect } from 'vitest';
 import {
   buildMentionHtml,
@@ -24,10 +17,6 @@ import {
   toThreadMessage,
 } from './chatsvc-messaging.js';
 import { MAX_WAIT_SECONDS } from '../constants.js';
-
-// ─────────────────────────────────────────────────────────────────────────────
-// buildMentionHtml
-// ─────────────────────────────────────────────────────────────────────────────
 
 describe('buildMentionHtml', () => {
   it('wraps person mentions in readonly + span', () => {
@@ -63,10 +52,6 @@ describe('buildMentionHtml', () => {
     expect(second).toContain('itemid="1"');
   });
 });
-
-// ─────────────────────────────────────────────────────────────────────────────
-// buildMentionsProperty
-// ─────────────────────────────────────────────────────────────────────────────
 
 describe('buildMentionsProperty', () => {
   it('sets mentionType "person" for regular MRIs', () => {
@@ -112,10 +97,6 @@ describe('buildMentionsProperty', () => {
   });
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// parseContentWithMentionsAndLinks - tag mentions
-// ─────────────────────────────────────────────────────────────────────────────
-
 describe('parseContentWithMentionsAndLinks', () => {
   it('parses a person mention', () => {
     const { html, mentions } = parseContentWithMentionsAndLinks(
@@ -146,9 +127,7 @@ describe('parseContentWithMentionsAndLinks', () => {
     expect(mentions).toHaveLength(2);
     expect(mentions[0].mri).toBe('8:orgid:abc');
     expect(mentions[1].mri).toBe('tag:xyz123');
-    // Person mention should have readonly wrapper
     expect(html).toContain('<readonly');
-    // Both names present
     expect(html).toContain('Alice');
     expect(html).toContain('my-tag');
   });
@@ -347,7 +326,7 @@ describe('selectNewMessages', () => {
     { id: '100', isFromMe: false },
     { id: '105', isFromMe: true },
     { id: '110', isFromMe: false },
-    { id: 'abc', isFromMe: false }, // non-numeric id must be ignored
+    { id: 'abc', isFromMe: false },
   ];
 
   it('returns only messages strictly newer than afterId, excluding own by default', () => {
@@ -367,8 +346,6 @@ describe('selectNewMessages', () => {
 
 describe('generateClientMessageId', () => {
   it('returns a numeric string (Teams rejects non-numeric client message IDs)', () => {
-    // Regression: a UUID (crypto.randomUUID) is rejected by Teams with
-    // "StoreInvalidInput - ClientMessageId must be a number in string format".
     const id = generateClientMessageId();
     expect(id).toMatch(/^\d+$/);
     expect(id.length).toBeGreaterThan(0);

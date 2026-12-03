@@ -1,0 +1,12 @@
+{
+  "src/api/attachments-api.ts": 1,
+  "src/api/calendar-api.ts": 1,
+  "src/api/chatsvc-messaging.ts": 1,
+  "src/api/graph-files-api.ts": 1,
+  "src/api/profile-api.ts": 1,
+  "src/auth/session-store.ts": 1,
+  "src/auth/token-extractor.ts": 2,
+  "src/browser/auth.ts": 1,
+  "src/cli/resolve.ts": 1,
+  "src/utils/parsers-identifiers.ts": 1
+}

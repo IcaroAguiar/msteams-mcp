@@ -1,7 +1,3 @@
-/**
- * Streamable HTTP transport: one long-lived process shared by every local MCP client,
- * instead of one stdio process per agent session.
- */
 import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -57,7 +53,6 @@ export async function runHttpServer(options: HttpOptions) {
   });
 
   async function handle(req: IncomingMessage, res: ServerResponse) {
-    // Host/Origin checks stop DNS rebinding from a browser page reaching the loopback port.
     if (!allowedHost(req, options.host) || !allowedOrigin(req)) return sendError(res, 403, 'Forbidden');
     const url = new URL(req.url ?? '/', 'http://localhost');
     if (!authorized(req, options.token)) return sendError(res, 401, 'Unauthorized');

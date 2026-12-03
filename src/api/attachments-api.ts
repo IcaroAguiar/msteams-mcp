@@ -17,7 +17,7 @@ const DOWNLOAD_ATTEMPTS = 3;
 const MAX_NAME_LENGTH = 120;
 const RETRY_BASE_DELAY_MS = 500;
 
-export interface SavedAttachment {
+interface SavedAttachment {
   id: string;
   kind: MessageAttachment['kind'];
   name?: string;
@@ -73,7 +73,7 @@ async function ensurePrivateDirectory(dir: string): Promise<void> {
   }
 }
 
-// Conversation IDs are hashed, never used as path segments.
+// Hash conversation IDs so untrusted identifiers cannot become path segments.
 async function messageDirectory(conversationId: string, messageId: string): Promise<string> {
   ensureConfigDir();
   const conversationDir = path.join(ATTACHMENTS_DIR, shortHash(conversationId));
@@ -87,7 +87,6 @@ function fileStem(attachment: MessageAttachment): string {
   return `${shortHash(attachment.id)}-${label}`;
 }
 
-// A cached entry counts only if it is a private regular file within the size limit; anything else is replaced.
 async function existingFile(directory: string, stem: string): Promise<string | undefined> {
   for (const name of await readdir(directory)) {
     if (name !== stem && !name.startsWith(`${stem}.`)) continue;
@@ -187,7 +186,6 @@ export async function saveMessageAttachments(
         error: { code: saved.error.code, message: saved.error.message } });
     }
   }
-  // An expired token must reach the server's renewal; files already saved are reused on the retry.
   const expired = errors.find(e => e.code === ErrorCode.AUTH_EXPIRED);
   if (expired) return err(expired);
   if (errors.length > 0 && attachments.every(a => a.error)) return err(errors[0]);

@@ -12,7 +12,6 @@ export interface MessageAttachment {
   url: string;
 }
 
-// Only these hosts ever receive the Skype token.
 const TEAMS_MEDIA_URL = /^https:\/\/[a-z0-9-]+\.asm\.skype\.com\/v1\/objects\/([A-Za-z0-9_-]+)(?:\/views\/[A-Za-z0-9_]+)?$/;
 
 export function isTeamsMediaUrl(url: string): boolean {
@@ -106,7 +105,7 @@ export interface SystemEvent {
   summary: string;
 }
 
-export function isSystemMessageType(messageType: string): boolean {
+function isSystemMessageType(messageType: string): boolean {
   return messageType.startsWith('Event/')
     || messageType.startsWith('ThreadActivity/')
     || messageType.startsWith('RichText/Media_Call');
@@ -176,26 +175,19 @@ export function parseSystemEvent(messageType: string, content: string): SystemEv
   return { type: name.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase(), summary: `Teams event: ${messageType}` };
 }
 
-/** The message a Teams reply quotes, kept apart from what the sender wrote. */
 export interface ReplyQuote {
   messageId?: string;
   authorMri?: string;
   authorName?: string;
-  /** The quoted text as Teams stored it: a preview that may end in "…". */
   preview: string;
 }
 
 const REPLY_QUOTE = /<blockquote\b[^>]*itemtype="http:\/\/schema\.skype\.com\/Reply"[^>]*>([\s\S]*?)<\/blockquote>/i;
 
-/**
- * Splits a Teams reply into the quoted message and the sender's own HTML.
- * Without this, stripping the HTML glues the quoted author and text to the reply.
- */
 export function splitReplyQuote(content: string): { quote?: ReplyQuote; content: string } {
   const match = content.match(REPLY_QUOTE);
   if (!match) return { content };
   const [whole, inner] = match;
-  // A nested blockquote would end the match early and split the quote wrongly: leave it whole.
   if (/<blockquote\b/i.test(inner)) return { content };
   const open = whole.slice(0, whole.indexOf('>') + 1);
   const author = inner.match(/<strong\b([^>]*)>([\s\S]*?)<\/strong>/i);

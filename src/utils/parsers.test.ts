@@ -1,10 +1,3 @@
-/**
- * Unit tests for parsing functions.
- * 
- * Tests outcomes, not implementations - verify that given inputs
- * produce expected outputs regardless of internal logic.
- */
-
 import { describe, it, expect } from 'vitest';
 import {
   stripHtml,
@@ -155,14 +148,12 @@ describe('getConversationType', () => {
   });
 
   it('identifies group chat conversations', () => {
-    // Group chats use @thread.v2 but don't have meeting_ prefix
     expect(getConversationType('19:abc123@thread.v2')).toBe('chat');
   });
 });
 
 describe('buildMessageLink', () => {
   it('builds channel link with parentMessageId and createdTime', () => {
-    // Channel links always include parentMessageId (defaults to messageId for top-level posts)
     const link = buildMessageLink({ conversationId: '19:abc@thread.tacv2', messageId: '1705760000000' });
     expect(link).toContain('parentMessageId=1705760000000');
     expect(link).toContain('createdTime=1705760000000');
@@ -185,14 +176,12 @@ describe('buildMessageLink', () => {
   });
 
   it('builds channel thread reply link with parentMessageId', () => {
-    // Thread reply: message timestamp differs from parent
     const link = buildMessageLink({ conversationId: '19:abc@thread.tacv2', messageId: '1705770000000', parentMessageId: '1705760000000' });
     expect(link).toContain('parentMessageId=1705760000000');
     expect(link).toContain('createdTime=1705770000000');
   });
 
   it('includes parentMessageId for top-level channel posts (defaults to messageId)', () => {
-    // Per MS docs, parentMessageId is always required for channel links
     const link = buildMessageLink({ conversationId: '19:abc@thread.tacv2', messageId: '1705760000000' });
     expect(link).toContain('parentMessageId=1705760000000');
   });
@@ -261,7 +250,6 @@ describe('extractMessageTimestamp', () => {
 
 describe('decodeBase64Guid', () => {
   it('decodes base64-encoded GUID correctly', () => {
-    // '93qkaTtFGWpUHjyRafgdhg==' is a real base64-encoded GUID
     const result = decodeBase64Guid('93qkaTtFGWpUHjyRafgdhg==');
     expect(result).toBe('69a47af7-453b-6a19-541e-3c9169f81d86');
   });
@@ -271,9 +259,7 @@ describe('decodeBase64Guid', () => {
   });
 
   it('returns null for wrong length', () => {
-    // Too short (only 8 bytes when decoded)
     expect(decodeBase64Guid('AAAAAAAAAAA=')).toBeNull();
-    // Too long (24 bytes when decoded)
     expect(decodeBase64Guid('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==')).toBeNull();
   });
 
@@ -388,9 +374,7 @@ describe('parseV2Result', () => {
     const result = parseV2Result(searchResultThreadReply);
     
     expect(result).not.toBeNull();
-    // Parent message ID from ClientConversationId;messageid=xxx
     expect(result!.messageLink).toContain('parentMessageId=1768919400000');
-    // The message's own timestamp (from DateTimeReceived 2026-01-20T15:00:00.000Z)
     expect(result!.messageLink).toContain('/1768921200000');
   });
 
@@ -398,8 +382,6 @@ describe('parseV2Result', () => {
     const result = parseV2Result(searchResultItem);
     
     expect(result).not.toBeNull();
-    // Top-level post: parentMessageId equals the message's own timestamp
-    // Per MS docs, parentMessageId is always required for channel links
     expect(result!.messageLink).toContain('parentMessageId=1768919400000');
     expect(result!.messageLink).toContain('createdTime=1768919400000');
   });
@@ -408,7 +390,6 @@ describe('parseV2Result', () => {
     const result = parseV2Result(searchResultWithHtml);
     
     expect(result).not.toBeNull();
-    // Meeting chats need context parameter
     expect(result!.messageLink).toContain('context=');
   });
 });
@@ -434,7 +415,6 @@ describe('parseJwtProfile', () => {
     expect(profile!.id).toBe('another-user-guid');
     expect(profile!.displayName).toBe('Alice Smith');
     expect(profile!.email).toBe('');
-    // Should parse from "Alice Smith" format
     expect(profile!.givenName).toBe('Alice');
     expect(profile!.surname).toBe('Smith');
   });
@@ -466,10 +446,10 @@ describe('parseJwtProfile', () => {
 });
 
 describe('calculateTokenStatus', () => {
-  const now = 1705846400000; // Fixed "now" for testing
+  const now = 1705846400000;
 
   it('returns valid for unexpired token', () => {
-    const expiry = now + 3600000; // 1 hour from now
+    const expiry = now + 3600000;
     const status = calculateTokenStatus(expiry, now);
     
     expect(status.isValid).toBe(true);
@@ -477,7 +457,7 @@ describe('calculateTokenStatus', () => {
   });
 
   it('returns invalid for expired token', () => {
-    const expiry = now - 60000; // 1 minute ago
+    const expiry = now - 60000;
     const status = calculateTokenStatus(expiry, now);
     
     expect(status.isValid).toBe(false);
@@ -492,8 +472,8 @@ describe('calculateTokenStatus', () => {
   });
 
   it('rounds minutes correctly', () => {
-    const status = calculateTokenStatus(now + 90000, now); // 1.5 minutes
-    expect(status.minutesRemaining).toBe(2); // Rounds up
+    const status = calculateTokenStatus(now + 90000, now);
+    expect(status.minutesRemaining).toBe(2);
   });
 });
 
@@ -527,7 +507,7 @@ describe('parseSearchResults', () => {
       ResultSets: [{
         Results: [
           { Id: '1', HitHighlightedSummary: 'Valid content here' },
-          { Id: '2', HitHighlightedSummary: 'Hi' }, // Too short
+          { Id: '2', HitHighlightedSummary: 'Hi' },
         ],
       }],
     }];
@@ -615,7 +595,6 @@ describe('buildOneOnOneConversationId', () => {
   const userId2 = '5817f485-f870-46eb-bbc4-de216babac62';
 
   it('builds conversation ID with sorted user IDs', () => {
-    // userId2 ('5817...') comes before userId1 ('ab76...') alphabetically
     const result = buildOneOnOneConversationId(userId1, userId2);
     expect(result).toBe('19:5817f485-f870-46eb-bbc4-de216babac62_ab76f827-27e2-4c67-a765-f1a53145fa24@unq.gbl.spaces');
   });
@@ -640,10 +619,8 @@ describe('buildOneOnOneConversationId', () => {
   });
 
   it('handles base64-encoded GUID input', () => {
-    // '93qkaTtFGWpUHjyRafgdhg==' decodes to '69a47af7-453b-6a19-541e-3c9169f81d86'
     const base64Id = '93qkaTtFGWpUHjyRafgdhg==';
     const result = buildOneOnOneConversationId(base64Id, userId2);
-    // '5817...' < '69a4...' so 5817 comes first
     expect(result).toBe('19:5817f485-f870-46eb-bbc4-de216babac62_69a47af7-453b-6a19-541e-3c9169f81d86@unq.gbl.spaces');
   });
 
@@ -674,7 +651,7 @@ describe('extractActivityTimestamp', () => {
 
   it('parses numeric id as timestamp when no time fields present', () => {
     const msg = {
-      id: '1705315800000', // 2024-01-15T10:30:00.000Z
+      id: '1705315800000',
     };
     const result = extractActivityTimestamp(msg);
     expect(result).toBe(new Date(1705315800000).toISOString());
@@ -703,7 +680,6 @@ describe('extractActivityTimestamp', () => {
     const msg = {
       id: '0',
     };
-    // Zero is not a valid timestamp
     expect(extractActivityTimestamp(msg)).toBeNull();
   });
 
@@ -711,7 +687,6 @@ describe('extractActivityTimestamp', () => {
     const msg = {
       id: '-1705315800000',
     };
-    // Negative timestamps are invalid
     expect(extractActivityTimestamp(msg)).toBeNull();
   });
 });
@@ -829,7 +804,6 @@ describe('markdownToTeamsHtml', () => {
   });
 
   it('emits table markup identical to what the Teams client produces', () => {
-    // Shape verified against the raw chatsvc content of a manually composed table message
     const input = '| A | B |\n|---|---|\n| 1 | 2 |';
     const html = markdownToTeamsHtml(input);
     expect(html).not.toContain('|');
@@ -872,7 +846,6 @@ describe('markdownToTeamsHtml', () => {
   });
 
   it('rejects a row with fewer cells than the separator', () => {
-    // GFM would pad, but a malformed block is safer as plain text than a broken table
     const input = '| A | B | C |\n|---|---|\n| 1 | 2 | 3 |';
     expect(markdownToTeamsHtml(input)).toContain('<p>');
   });
@@ -884,8 +857,6 @@ describe('hasMarkdownFormatting', () => {
   });
 
   it('does not flag lone pipe rows as tables', () => {
-    // Still true (single newline triggers conversion), so assert via the full 'auto' path assumption:
-    // a single "| a | b |" line has no table pair; newline detection covers it.
     expect(hasMarkdownFormatting('| a | b |\n| c | d |')).toBe(true);
   });
 });
@@ -926,10 +897,6 @@ describe('formatTranscriptText', () => {
     expect(formatTranscriptText([])).toBe('');
   });
 });
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Channel Parsing
-// ─────────────────────────────────────────────────────────────────────────────
 
 describe('parseChannelSuggestion', () => {
   it('parses a complete channel suggestion', () => {
@@ -1067,8 +1034,8 @@ describe('parseTeamsList', () => {
   it('skips teams without required fields', () => {
     const data = {
       teams: [
-        { id: '19:team@thread.tacv2' }, // missing displayName
-        { displayName: 'No ID' },       // missing id
+        { id: '19:team@thread.tacv2' },
+        { displayName: 'No ID' },
       ],
     };
     expect(parseTeamsList(data)).toEqual([]);
@@ -1111,10 +1078,6 @@ describe('filterChannelsByName', () => {
     expect(filterChannelsByName(teams, 'nonexistent')).toEqual([]);
   });
 });
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Virtual Conversation Parsing
-// ─────────────────────────────────────────────────────────────────────────────
 
 describe('parseVirtualConversationMessage', () => {
   const savedPattern = /_M_(\d+)$/;
@@ -1230,10 +1193,6 @@ describe('parseVirtualConversationMessage', () => {
   });
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// hasMarkdownFormatting
-// ─────────────────────────────────────────────────────────────────────────────
-
 describe('hasMarkdownFormatting', () => {
   it('detects bold formatting', () => {
     expect(hasMarkdownFormatting('**bold**')).toBe(true);
@@ -1276,10 +1235,6 @@ describe('hasMarkdownFormatting', () => {
     expect(hasMarkdownFormatting('')).toBe(false);
   });
 });
-
-// ─────────────────────────────────────────────────────────────────────────────
-// parseEmailResult
-// ─────────────────────────────────────────────────────────────────────────────
 
 describe('parseEmailResult', () => {
   it('parses a full email result with structured From', () => {
@@ -1358,10 +1313,6 @@ describe('parseEmailResult', () => {
   });
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// classifyEmailType
-// ─────────────────────────────────────────────────────────────────────────────
-
 describe('classifyEmailType', () => {
   it('classifies normal emails', () => {
     expect(classifyEmailType('Q3 Budget Review')).toBe('email');
@@ -1389,10 +1340,6 @@ describe('classifyEmailType', () => {
     expect(classifyEmailType('AUTOMATIC REPLY: OOO')).toBe('notification');
   });
 });
-
-// ─────────────────────────────────────────────────────────────────────────────
-// parseEmailSearchResults
-// ─────────────────────────────────────────────────────────────────────────────
 
 describe('parseEmailSearchResults', () => {
   it('parses full EntitySets response and filters calendar responses by default', () => {
@@ -1433,10 +1380,6 @@ describe('parseEmailSearchResults', () => {
     expect(results).toHaveLength(0);
   });
 });
-
-// ─────────────────────────────────────────────────────────────────────────────
-// parseReactions
-// ─────────────────────────────────────────────────────────────────────────────
 
 describe('parseReactions', () => {
   type RawMsg = Parameters<typeof parseReactions>[0];
@@ -1576,7 +1519,6 @@ describe('sanitizeLinkUrl', () => {
     expect(sanitizeLinkUrl('/relative/path')).toBe('/relative/path');
     expect(sanitizeLinkUrl('page.html')).toBe('page.html');
     expect(sanitizeLinkUrl('#section')).toBe('#section');
-    // A colon after a path/query delimiter is not a scheme (RFC 3986).
     expect(sanitizeLinkUrl('path/to:thing')).toBe('path/to:thing');
   });
 });

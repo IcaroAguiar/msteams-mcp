@@ -19,8 +19,7 @@ import { MAX_LOOP_HTML_BYTES, MAX_NOTES_TEXT_CHARS, NOTES_SCAN_MAX_PAGES, NOTES_
 
 const GRAPH = 'https://graph.microsoft.com/v1.0';
 
-/** What a tab holds, and so whether `teams_get_notes` can read it. */
-export type TabKind = 'notes' | 'loop' | 'onenote' | 'files' | 'website' | 'wiki' | 'other';
+type TabKind = 'notes' | 'loop' | 'onenote' | 'files' | 'website' | 'wiki' | 'other';
 
 export interface ConversationTab {
   id: string;
@@ -42,11 +41,10 @@ export interface ConversationTabs {
   conversationType: 'channel' | 'chat';
   tabs: ConversationTab[];
   notesSearch?: { messagesScanned: number; reachedStart: boolean; found: boolean };
-  /** Set when Graph could not list the app tabs; the Notes tab may still be present. */
   tabsError?: TabsError;
 }
 
-export interface TabsError {
+interface TabsError {
   code: ErrorCode;
   message: string;
   retryable: boolean;
@@ -76,8 +74,7 @@ const REASONS: Record<Exclude<TabKind, 'notes' | 'loop'>, string> = {
   other: 'App tab: its content lives in the app. Open webUrl in Teams.',
 };
 
-/** True for a SharePoint URL of a Loop/Fluid file, which Graph can render as HTML. */
-export function isLoopUrl(url: string | undefined): boolean {
+function isLoopUrl(url: string | undefined): boolean {
   if (!url || !toDriveItemUrl(url)) return false;
   try {
     const { pathname } = new URL(url);
@@ -105,7 +102,6 @@ export function classifyTab(raw: RawGraphTab): ConversationTab {
   else if (appId === WEBSITE_APP) kind = 'website';
   else if (appId === WIKI_APP) kind = 'wiki';
   else kind = 'other';
-  // A Channel Pages tab whose content URL is missing cannot be resolved to a file.
   const readable = kind === 'loop';
   return {
     id: raw.id ?? '',
@@ -123,7 +119,7 @@ export function classifyTab(raw: RawGraphTab): ConversationTab {
   };
 }
 
-export function notesTab(target: FileAddTarget): ConversationTab {
+function notesTab(target: FileAddTarget): ConversationTab {
   return {
     id: `notes:${target.id}`,
     name: 'Notes',
@@ -137,7 +133,6 @@ export function notesTab(target: FileAddTarget): ConversationTab {
   };
 }
 
-/** Graph GET with the Teams token; auth failures never map to AUTH_* (no auto-login). */
 async function graphGet<T>(url: string): Promise<Result<T>> {
   const token = await requireGraphTokenAsync();
   if (!token.ok) return token;
@@ -232,12 +227,10 @@ function storageLocation(location: string | null, base: string): string | undefi
   }
 }
 
-/** Strips a channel reply suffix (`;messageid=…`) so the ID names the conversation itself. */
 function baseConversationId(conversationId: string): string {
   return conversationId.split(';')[0];
 }
 
-/** The chat's Notes page is the newest `loopthread` FileAdd event in its history. */
 async function findChatNotes(conversationId: string): Promise<Result<{
   target?: FileAddTarget; messagesScanned: number; reachedStart: boolean;
 }>> {
@@ -267,7 +260,6 @@ async function findChatNotes(conversationId: string): Promise<Result<{
   return ok({ messagesScanned, reachedStart: false });
 }
 
-/** Graph app tabs plus a chat's Notes page; a Graph failure goes to `tabsError`. */
 export async function listConversationTabs(conversationId: string): Promise<Result<ConversationTabs>> {
   const id = baseConversationId(conversationId);
   const props = await getConversationProperties(id);
@@ -317,7 +309,6 @@ interface RawLoopItem {
   parentReference?: { driveId?: string };
 }
 
-/** Reads a Loop file (SharePoint URL or Graph drive-item URL) as plain text. */
 export async function readLoopPage(url: string): Promise<Result<LoopPage>> {
   const itemUrl = toDriveItemUrl(url);
   if (!itemUrl) {

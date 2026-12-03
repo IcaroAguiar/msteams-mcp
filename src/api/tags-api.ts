@@ -1,52 +1,21 @@
-/**
- * Tags API client for Teams channel tag operations.
- *
- * Handles calls to teams.microsoft.com/api/mt/part/{region}/beta/teams/{groupId}/tags endpoints.
- */
-
 import { httpRequest } from '../utils/http.js';
 import { TAGS_API, getSkypeAuthHeaders } from '../utils/api-config.js';
 import { type Result, ok, err } from '../types/result.js';
 import { ErrorCode, createError } from '../types/errors.js';
 import { requireSkypeSpacesAuth, getRegionConfig } from '../utils/auth-guards.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** A Teams channel tag. */
-export interface TeamTag {
-  /** Tag ID (used in MRI as tag:{id}). */
+interface TeamTag {
   id: string;
-  /** Display name (e.g., "engineering"). */
   displayName: string;
-  /** Number of members assigned to this tag. */
   memberCount: number;
-  /** Tag type (e.g., "standard"). */
   tagType: string;
 }
 
-/** Result from listing tags. */
 export interface ListTagsResult {
-  /** Number of tags returned. */
   count: number;
-  /** The tags. */
   tags: TeamTag[];
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// API Functions
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Lists all tags for a team.
- *
- * Uses the middleTier API endpoint to fetch tags associated with a team.
- * The teamId (groupId) can be obtained from teams_find_channel results.
- *
- * @param teamId - The team's group ID (GUID)
- * @returns List of tags
- */
 export async function listTeamTags(
   teamId: string
 ): Promise<Result<ListTagsResult>> {

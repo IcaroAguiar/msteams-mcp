@@ -1,14 +1,5 @@
-/**
- * Tests for browserless HTTP token refresh.
- * 
- * Tests the MSAL cache extraction and session state update logic.
- * Network calls are mocked to avoid hitting real Azure AD endpoints.
- */
-
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-// We need to mock the session-store module
-// before importing the module under test.
 vi.mock('./session-store.js', () => ({
   readSessionState: vi.fn(),
   writeSessionState: vi.fn(),
@@ -20,16 +11,11 @@ import { refreshTokensViaHttp } from './token-refresh-http.js';
 import { readSessionState, writeSessionState, clearTokenCache, getTeamsOrigin } from './session-store.js';
 import type { SessionState } from './session-store.js';
 
-// ============================================================================
-// Test Fixtures
-// ============================================================================
-
 const MOCK_HOME_ACCOUNT_ID = 'user-guid.tenant-guid';
 const MOCK_CLIENT_ID = '5e3ce6c0-2b1f-4285-8d4b-75ee78787346';
 const MOCK_TENANT_ID = 'tenant-guid';
 const MOCK_ENVIRONMENT = 'login.windows.net';
 
-/** Creates a minimal MSAL refresh token localStorage entry. */
 function makeRefreshTokenEntry() {
   return {
     name: `${MOCK_HOME_ACCOUNT_ID}-${MOCK_ENVIRONMENT}-refreshtoken-${MOCK_CLIENT_ID}----`,
@@ -45,7 +31,6 @@ function makeRefreshTokenEntry() {
   };
 }
 
-/** Creates a minimal MSAL access token localStorage entry. */
 function makeAccessTokenEntry(resource: string, target: string, expiresInSeconds = 3600) {
   const now = Math.floor(Date.now() / 1000);
   return {
@@ -66,7 +51,6 @@ function makeAccessTokenEntry(resource: string, target: string, expiresInSeconds
   };
 }
 
-/** Creates a mock session state with MSAL cache entries. */
 function makeMockSessionState(): SessionState {
   return {
     cookies: [
@@ -115,15 +99,12 @@ function makeMockSessionState(): SessionState {
   };
 }
 
-/** Creates a mock Azure AD token response. */
-/** Access token entries in the last written session state. */
 function savedAccessTokens() {
   const saved = vi.mocked(writeSessionState).mock.calls.at(-1)![0];
   return saved.origins[0].localStorage.map(item => JSON.parse(item.value))
     .filter(entry => entry.credentialType === 'AccessToken');
 }
 
-/** Whether the last written session state carries the new skype token. */
 function savedNewSkypeToken(): boolean {
   const saved = vi.mocked(writeSessionState).mock.calls.at(-1)![0];
   return saved.cookies.some(cookie => cookie.name === 'skypetoken_asm' && cookie.value === 'new-skype-token');
@@ -139,10 +120,6 @@ function makeTokenResponse(scope: string, expiresIn = 3600) {
     ext_expires_in: expiresIn + 3600,
   };
 }
-
-// ============================================================================
-// Tests
-// ============================================================================
 
 describe('refreshTokensViaHttp', () => {
   beforeEach(() => {
@@ -169,7 +146,6 @@ describe('refreshTokensViaHttp', () => {
 
   it('returns AUTH_REQUIRED when no refresh token in session', async () => {
     const state = makeMockSessionState();
-    // Remove the refresh token entry
     const origin = state.origins[0];
     origin.localStorage = origin.localStorage.filter(item => {
       try {
@@ -195,7 +171,6 @@ describe('refreshTokensViaHttp', () => {
     vi.mocked(readSessionState).mockReturnValue(state);
     vi.mocked(getTeamsOrigin).mockReturnValue(state.origins[0]);
 
-    // Mock Azure AD token endpoint responses
     vi.mocked(fetch).mockImplementation(async (url: RequestInfo | URL) => {
       const urlStr = String(url);
       if (urlStr.includes('login.microsoftonline.com')) {
@@ -221,13 +196,10 @@ describe('refreshTokensViaHttp', () => {
     expect(savedAccessTokens().filter(entry => entry.secret.startsWith('new-access-token'))).toHaveLength(3);
     expect(savedNewSkypeToken()).toBe(true);
 
-    // Verify session state was written back
     expect(writeSessionState).toHaveBeenCalledOnce();
 
-    // Verify token cache was cleared
     expect(clearTokenCache).toHaveBeenCalledOnce();
 
-    // Verify fetch was called 4 times (3 token refreshes + 1 skype exchange)
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(4);
   });
 
@@ -255,7 +227,6 @@ describe('refreshTokensViaHttp', () => {
 
     await refreshTokensViaHttp();
 
-    // Check the session state that was written
     const writtenState = vi.mocked(writeSessionState).mock.calls[0][0];
     const skypeCookies = writtenState.cookies.filter(
       (c: { name: string }) => c.name === 'skypetoken_asm'
@@ -340,7 +311,6 @@ describe('refreshTokensViaHttp', () => {
       if (urlStr.includes('login.microsoftonline.com')) {
         callCount++;
         if (callCount === 1) {
-          // First scope fails with network error
           throw new Error('ECONNRESET');
         }
         return new Response(JSON.stringify(makeTokenResponse('scope')), {
@@ -360,7 +330,6 @@ describe('refreshTokensViaHttp', () => {
     const result = await refreshTokensViaHttp();
 
     expect(result.ok).toBe(true);
-    // 2 of 3 scopes succeeded (first one failed with network error)
     expect(savedAccessTokens().filter(entry => entry.secret.startsWith('new-access-token'))).toHaveLength(2);
   });
 
@@ -384,7 +353,6 @@ describe('refreshTokensViaHttp', () => {
 
     const result = await refreshTokensViaHttp();
 
-    // Should still succeed — skype token failure is non-fatal
     expect(result.ok).toBe(true);
     expect(savedAccessTokens().filter(entry => entry.secret.startsWith('new-access-token'))).toHaveLength(3);
     expect(savedNewSkypeToken()).toBe(false);
@@ -421,7 +389,6 @@ describe('refreshTokensViaHttp', () => {
 
     await refreshTokensViaHttp();
 
-    // Check that the Substrate access token was updated in localStorage
     const writtenState = vi.mocked(writeSessionState).mock.calls[0][0];
     const origin = writtenState.origins[0];
     const substrateEntry = origin.localStorage.find((item: { name: string; value: string }) => {

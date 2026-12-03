@@ -1,8 +1,3 @@
-/**
- * Authentication handling for Microsoft Teams.
- * Manages login detection and manual authentication flows.
- */
-
 import type { Page, BrowserContext } from 'playwright';
 import { saveSessionState } from './context.js';
 import {
@@ -13,26 +8,12 @@ import {
 import { extractSubstrateToken } from '../auth/token-extractor.js';
 import * as logger from '../utils/logger.js';
 
-/**
- * Default Teams URL for initial login.
- * 
- * For commercial tenants, this is teams.microsoft.com.
- * For GCC/GCC-High/DoD tenants, Microsoft's login flow will redirect users
- * to the appropriate URL (teams.microsoft.us, etc.) after authentication.
- * We then extract the correct base URL from DISCOVER-REGION-GTM for all API calls.
- */
 const TEAMS_URL = 'https://teams.microsoft.com';
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Progress Overlay UI
-// ─────────────────────────────────────────────────────────────────────────────
 
 const PROGRESS_OVERLAY_ID = 'mcp-login-progress-overlay';
 
-/** Phases for the login progress overlay. */
 type OverlayPhase = 'signed-in' | 'saving' | 'complete' | 'error';
 
-/** Content for each overlay phase. */
 const OVERLAY_CONTENT: Record<OverlayPhase, { message: string; detail: string }> = {
   'signed-in': {
     message: "You're signed in!",
@@ -52,11 +33,6 @@ const OVERLAY_CONTENT: Record<OverlayPhase, { message: string; detail: string }>
   },
 };
 
-/**
- * Shows a progress overlay for a specific phase.
- * Handles injection, content, and optional pause.
- * Failures are silently ignored - the overlay is purely cosmetic.
- */
 async function showLoginProgress(
   page: Page,
   phase: OverlayPhase,
@@ -68,11 +44,9 @@ async function showLoginProgress(
 
   try {
     await page.evaluate(({ id, message, detail, complete, error }) => {
-      // Remove existing overlay if present
       const existing = document.getElementById(id);
       if (existing) existing.remove();
 
-      // Create overlay container
       const overlay = document.createElement('div');
       overlay.id = id;
       Object.assign(overlay.style, {
@@ -89,7 +63,6 @@ async function showLoginProgress(
         fontFamily: "'Segoe UI', system-ui, sans-serif",
       });
 
-      // Create modal card
       const modal = document.createElement('div');
       Object.assign(modal.style, {
         background: 'white',
@@ -100,7 +73,6 @@ async function showLoginProgress(
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
       });
 
-      // Create icon
       const icon = document.createElement('div');
       const iconBg = error ? '#c42b1c' : complete ? '#107c10' : '#5b5fc7';
       Object.assign(icon.style, {
@@ -117,7 +89,6 @@ async function showLoginProgress(
       });
       icon.textContent = error ? '✕' : complete ? '✓' : '⋯';
 
-      // Create title
       const title = document.createElement('h2');
       Object.assign(title.style, {
         margin: '0 0 12px',
@@ -127,7 +98,6 @@ async function showLoginProgress(
       });
       title.textContent = message;
 
-      // Create detail text
       const detailEl = document.createElement('p');
       Object.assign(detailEl.style, {
         margin: '0',
@@ -137,7 +107,6 @@ async function showLoginProgress(
       });
       detailEl.textContent = detail;
 
-      // Assemble and append
       modal.appendChild(icon);
       modal.appendChild(title);
       modal.appendChild(detailEl);
@@ -151,7 +120,6 @@ async function showLoginProgress(
       error: isError,
     });
 
-    // Pause if requested (for steps that need user to see the message)
     if (options.pause) {
       const pauseMs = isComplete ? OVERLAY_COMPLETE_PAUSE_MS : OVERLAY_STEP_PAUSE_MS;
       await page.waitForTimeout(pauseMs);
@@ -161,11 +129,6 @@ async function showLoginProgress(
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Authentication Detection
-// ─────────────────────────────────────────────────────────────────────────────
-
-// URLs that indicate we're in a login flow
 const LOGIN_URL_PATTERNS = [
   'login.microsoftonline.com',
   'login.live.com',
@@ -178,21 +141,14 @@ interface AuthStatus {
   currentUrl: string;
 }
 
-/**
- * Checks if the current page URL indicates a login flow.
- */
 function isLoginUrl(url: string): boolean {
   return LOGIN_URL_PATTERNS.some(pattern => url.includes(pattern));
 }
 
-/**
- * Gets the current authentication status.
- */
 export async function getAuthStatus(page: Page): Promise<AuthStatus> {
   const currentUrl = page.url();
   const onLoginPage = isLoginUrl(currentUrl);
 
-  // If on login page, definitely not authenticated
   if (onLoginPage) {
     return {
       isAuthenticated: false,
@@ -215,7 +171,6 @@ export async function getAuthStatus(page: Page): Promise<AuthStatus> {
     };
   }
 
-  // Unknown state
   return {
     isAuthenticated: false,
     isOnLoginPage: false,
@@ -223,41 +178,22 @@ export async function getAuthStatus(page: Page): Promise<AuthStatus> {
   };
 }
 
-/** Timeout for detecting login redirect (ms). */
 const LOGIN_REDIRECT_TIMEOUT_MS = 5000;
 
-/**
- * Checks if a URL is a Teams domain.
- */
 export function isTeamsUrl(url: string): boolean {
   return TEAMS_HOSTS.some(host => url.includes(host));
 }
 
-/**
- * Navigates to Teams and checks authentication status.
- * 
- * Uses a fast redirect-based detection: if we're not redirected to a login
- * page within a few seconds, the session is valid. This is much faster than
- * waiting for the full Teams SPA to render (which can take 30+ seconds).
- * 
- * Returns isAuthenticated: false if we can't confirm we're on Teams, to avoid
- * silently failing with an invisible browser stuck on an unexpected page.
- */
 async function navigateToTeams(page: Page): Promise<AuthStatus> {
   await page.goto(TEAMS_URL, { waitUntil: 'domcontentloaded' });
 
-  // Login redirect happens ~3-4 seconds after navigation when the session is
-  // invalid (MSAL tries silent auth first, then redirects). No redirect within
-  // the timeout = session valid.
   const redirectDetected = await page.waitForURL(url => isLoginUrl(url.href), {
     timeout: LOGIN_REDIRECT_TIMEOUT_MS,
     waitUntil: 'commit',
   }).then(() => true, () => false);
 
-  // Check final state
   const currentUrl = page.url();
   
-  // Definitely on login page
   if (redirectDetected || isLoginUrl(currentUrl)) {
     return {
       isAuthenticated: false,
@@ -266,18 +202,14 @@ async function navigateToTeams(page: Page): Promise<AuthStatus> {
     };
   }
 
-  // Verify we're actually on a Teams page (not some unexpected redirect)
-  // If we ended up somewhere unexpected, treat as unauthenticated to avoid
-  // silently failing with a headless browser stuck on the wrong page
   if (!isTeamsUrl(currentUrl)) {
     return {
       isAuthenticated: false,
-      isOnLoginPage: false,  // Not on login, but also not on Teams
+      isOnLoginPage: false,
       currentUrl,
     };
   }
 
-  // On a Teams URL and no redirect to login = session is valid
   return {
     isAuthenticated: true,
     isOnLoginPage: false,
@@ -285,18 +217,8 @@ async function navigateToTeams(page: Page): Promise<AuthStatus> {
   };
 }
 
-/** Maximum time to wait for the user to complete manual login (ms). */
 const MANUAL_LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
 
-/**
- * Waits for the user to complete manual authentication.
- * Returns when authenticated or throws after timeout.
- *
- * @param page - The page to monitor
- * @param context - Browser context for saving session
- * @param onProgress - Callback for progress updates
- * @param showOverlay - Whether to show progress overlay (default: true for visible browsers)
- */
 async function waitForManualLogin(
   page: Page,
   context: BrowserContext,
@@ -319,12 +241,8 @@ async function waitForManualLogin(
         await showLoginProgress(page, 'saving');
       }
 
-      // Wait for MSAL to store tokens in localStorage before saving session.
-      // After a fresh interactive login, Teams UI can appear before token
-      // acquisition completes — polling ensures tokens are captured.
       const tokensReady = await waitForTokenRefresh(page, context, onProgress);
       if (!tokensReady) {
-        // Tokens didn't appear within timeout — save whatever state we have
         await saveSessionState(context);
       }
       log('Session state saved.');
@@ -336,11 +254,9 @@ async function waitForManualLogin(
       return;
     }
 
-    // Check every 2 seconds
     await page.waitForTimeout(2000);
   }
 
-  // Show error overlay before throwing (only if overlay enabled)
   if (showOverlay) {
     await showLoginProgress(page, 'error', { pause: true });
   }
@@ -348,23 +264,10 @@ async function waitForManualLogin(
   throw new Error('Authentication timeout: user did not complete login within the allowed time');
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Token Refresh Polling (for headless browser fallback)
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Timeout for waiting for MSAL to refresh tokens (ms). */
 const TOKEN_REFRESH_WAIT_TIMEOUT_MS = 20000;
 
-/** Interval for checking if tokens have been refreshed (ms). */
 const TOKEN_REFRESH_POLL_INTERVAL_MS = 1000;
 
-/**
- * Checks in-browser localStorage for a valid Substrate token.
- * 
- * Evaluates directly in the page context to avoid serialising the full
- * session state (~600KB) to disk on every poll. Returns the token expiry
- * in minutes, or -1 if no valid token found.
- */
 async function checkBrowserTokenExpiry(page: Page): Promise<number> {
   try {
     const plaintextExpiry = await page.evaluate(() => {
@@ -383,7 +286,6 @@ async function checkBrowserTokenExpiry(page: Page): Promise<number> {
           const secret = entry.secret as string | undefined;
           if (!secret?.startsWith('ey')) continue;
 
-          // Decode JWT exp claim
           const b64 = secret.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
           const payload = JSON.parse(atob(b64));
           if (typeof payload.exp !== 'number') continue;
@@ -418,16 +320,6 @@ async function checkBrowserTokenExpiry(page: Page): Promise<number> {
   }
 }
 
-/**
- * Waits for MSAL to refresh tokens in the browser.
- * 
- * When the browser is "authenticated" (session cookies valid) but MSAL tokens
- * are expired, we need to wait for Teams JS to load and trigger silent token
- * acquisition. Polls in-browser localStorage directly to avoid unnecessary
- * disk I/O, then saves session state once when tokens appear.
- * 
- * @returns true if tokens were refreshed, false if timeout
- */
 async function waitForTokenRefresh(
   page: Page,
   context: BrowserContext,
@@ -439,17 +331,14 @@ async function waitForTokenRefresh(
   const startTime = Date.now();
   
   while (Date.now() - startTime < TOKEN_REFRESH_WAIT_TIMEOUT_MS) {
-    // Check localStorage directly in the browser (no disk I/O)
     const minsRemaining = await checkBrowserTokenExpiry(page);
     
     if (minsRemaining > 0) {
-      // Token found - save session state once
       await saveSessionState(context);
       log(`Token refresh detected (${minsRemaining} mins valid).`);
       return true;
     }
     
-    // Wait and retry
     await page.waitForTimeout(TOKEN_REFRESH_POLL_INTERVAL_MS);
   }
   
@@ -457,18 +346,6 @@ async function waitForTokenRefresh(
   return false;
 }
 
-/**
- * Performs a full authentication flow:
- * 1. Navigate to Teams
- * 2. Check if already authenticated
- * 3. If not, wait for manual login (or throw if headless)
- *
- * @param page - The page to use
- * @param context - Browser context for session management
- * @param onProgress - Callback for progress updates
- * @param showOverlay - Whether to show progress overlay (default: true for visible browsers)
- * @param headless - If true, throw immediately if user interaction is required (default: false)
- */
 export async function ensureAuthenticated(
   page: Page,
   context: BrowserContext,
@@ -491,8 +368,6 @@ export async function ensureAuthenticated(
       return;
     }
     
-    // Tokens are expired - in headless mode, wait for MSAL to refresh them
-    // Teams JS will silently acquire new tokens using the session cookies
     if (headless) {
       log('Tokens expired, waiting for MSAL to refresh...');
       const refreshed = await waitForTokenRefresh(page, context, onProgress);
@@ -501,7 +376,6 @@ export async function ensureAuthenticated(
         return;
       }
       
-      // Still no valid tokens after waiting
       throw new Error('Headless SSO failed: MSAL token refresh timed out');
     }
     
@@ -513,7 +387,6 @@ export async function ensureAuthenticated(
     return;
   }
 
-  // User interaction required - fail fast if headless
   if (headless) {
     const reason = status.isOnLoginPage 
       ? 'Login page detected - user credentials required'

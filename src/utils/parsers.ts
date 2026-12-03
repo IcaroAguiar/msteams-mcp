@@ -1,18 +1,3 @@
-/**
- * Pure parsing functions for Teams API responses.
- * 
- * This barrel module re-exports all parser submodules for backward compatibility.
- * Implementations are split into focused submodules:
- * - parsers-html: HTML stripping, link extraction, escaping
- * - parsers-markdown: Markdown to Teams HTML conversion
- * - parsers-identifiers: Message links, conversation types, ID extraction, timestamps
- * - parsers-search: Teams message and email search result parsing
- * - parsers-people: People search, JWT profiles, token status
- * - parsers-channels: Channel and team list parsing
- * - parsers-virtual: Virtual conversation messages and transcript formatting
- * - parsers-reactions: Emoji reaction parsing from raw messages
- */
-
 export { extractLinks, stripHtml, escapeHtmlChars, sanitizeLinkUrl, type ExtractedLink } from './parsers-html.js';
 export { markdownToTeamsHtml, hasMarkdownFormatting } from './parsers-markdown.js';
 export {
@@ -24,9 +9,7 @@ export {
   decodeBase64Guid,
   extractObjectId,
   buildOneOnOneConversationId,
-  type MessageLinkOptions,
   type LinkContext,
-  type ParsedMessageUrl,
 } from './parsers-identifiers.js';
 export {
   parseV2Result,
@@ -54,12 +37,10 @@ export {
 export {
   parseVirtualConversationMessage,
   formatTranscriptText,
-  type VirtualConversationItem,
   type TranscriptEntry,
 } from './parsers-virtual.js';
 export {
   parseReactions,
   type Reaction,
   type ReactionSummary,
-  type ParsedReactions,
 } from './parsers-reactions.js';

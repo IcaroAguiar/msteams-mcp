@@ -1,50 +1,25 @@
-/**
- * Chat Service API - Read status operations.
- * 
- * Consumption horizons (read receipts), mark as read, and unread counts.
- */
-
 import { httpRequest } from '../utils/http.js';
 import { CHATSVC_API, getSkypeAuthHeaders } from '../utils/api-config.js';
 import { type Result, ok } from '../types/result.js';
 import { requireMessageAuthWithConfig } from '../utils/auth-guards.js';
 import type { RawConsumptionHorizonsResponse } from '../types/api-responses.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Consumption horizon information for a conversation. */
 export interface ConsumptionHorizonInfo {
-  /** The conversation/thread ID. */
   conversationId: string;
-  /** The version timestamp of the consumption horizon. */
   version?: string;
-  /** The last read message ID (timestamp). */
   lastReadMessageId?: string;
-  /** The last read timestamp. */
   lastReadTimestamp?: number;
-  /** Raw consumption horizons array from API. */
   consumptionHorizons: Array<{
     id: string;
     consumptionHorizon: string;
   }>;
 }
 
-/** Result of marking a conversation as read. */
 export interface MarkAsReadResult {
   conversationId: string;
   markedUpTo: string;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// API Functions
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Gets the consumption horizon (read receipts) for a conversation.
- * The consumption horizon indicates where each user has read up to.
- */
 export async function getConsumptionHorizon(
   conversationId: string
 ): Promise<Result<ConsumptionHorizonInfo>> {
@@ -70,13 +45,11 @@ export async function getConsumptionHorizon(
   const data = response.value.data;
   const horizons = data.consumptionhorizons || [];
 
-  // Find the current user's consumption horizon
   let lastReadMessageId: string | undefined;
   let lastReadTimestamp: number | undefined;
 
   for (const h of horizons) {
     if (h.id === auth.userMri || h.id.includes(auth.userMri)) {
-      // Consumption horizon format: "{timestamp};{timestamp};{messageId}"
       const parts = h.consumptionhorizon.split(';');
       if (parts.length >= 3) {
         lastReadMessageId = parts[2];
@@ -98,9 +71,6 @@ export async function getConsumptionHorizon(
   });
 }
 
-/**
- * Marks a conversation as read up to a specific message.
- */
 export async function markAsRead(
   conversationId: string,
   messageId: string
@@ -112,7 +82,6 @@ export async function markAsRead(
   const { auth, region, baseUrl } = authResult.value;
   const url = CHATSVC_API.updateConsumptionHorizon(region, conversationId, baseUrl);
 
-  // Format: "{messageId};{messageId};{messageId}" - all three values are the same
   const consumptionHorizon = `${messageId};${messageId};${messageId}`;
 
   const response = await httpRequest<unknown>(
@@ -136,17 +105,6 @@ export async function markAsRead(
   });
 }
 
-/**
- * Gets unread count for a conversation by comparing consumption horizon
- * with recent messages.
- *
- * Uses a lightweight raw message fetch (just IDs and senders) to avoid the
- * full getThreadMessages pipeline (HTML parsing, link extraction, reaction
- * enrichment via batch profile API, deep link building, etc.).
- *
- * If the consumption horizon endpoint fails, falls back to message-only
- * checking (reports recent messages from others without precise read position).
- */
 export async function getUnreadStatus(
   conversationId: string
 ): Promise<Result<{
@@ -161,7 +119,6 @@ export async function getUnreadStatus(
   }
   const { auth, region, baseUrl } = authResult.value;
 
-  // Fetch consumption horizon and raw messages in parallel
   const [horizonResult, messagesResponse] = await Promise.all([
     getConsumptionHorizon(conversationId),
     httpRequest<{ messages?: Array<{ id?: string; from?: string; messagetype?: string; properties?: Record<string, unknown> }> }>(
@@ -182,8 +139,6 @@ export async function getUnreadStatus(
 
   const rawMessages = messagesResponse.value.data.messages || [];
 
-  // Count messages after the last read position.
-  // Raw messages are newest-first — iterate from newest to oldest.
   let unreadCount = 0;
   let latestMessageId: string | undefined;
 
@@ -220,12 +175,7 @@ export async function getUnreadStatus(
   });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Bulk unread check via conversations list
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** An unread conversation from the bulk check. */
-export interface UnreadConversation {
+interface UnreadConversation {
   conversationId: string;
   displayName?: string;
   isChannel: boolean;
@@ -234,20 +184,12 @@ export interface UnreadConversation {
   readUpTo: number;
 }
 
-/** Result of the bulk unread conversations check. */
 export interface UnreadConversationsResult {
   unreadChats: UnreadConversation[];
   unreadChannels: UnreadConversation[];
   totalChecked: number;
 }
 
-/**
- * Gets all unread conversations in a single API call.
- *
- * Uses the conversations list endpoint which returns each conversation's
- * consumptionhorizon inline, avoiding N+1 API calls. Compares the last
- * message timestamp against the read horizon to determine unread state.
- */
 export async function getUnreadConversations(): Promise<Result<UnreadConversationsResult>> {
   const authResult = requireMessageAuthWithConfig();
   if (!authResult.ok) {
@@ -291,7 +233,6 @@ export async function getUnreadConversations(): Promise<Result<UnreadConversatio
     const horizon = props.consumptionhorizon;
 
     if (!horizon) {
-      // Never-opened conversation — only flag DMs where last message isn't from us
       if (fromMe || isChannel) continue;
       unreadChats.push({
         conversationId: c.id as string,
@@ -305,14 +246,9 @@ export async function getUnreadConversations(): Promise<Result<UnreadConversatio
     }
 
     const readUpTo = parseInt(horizon.split(';')[0], 10);
-    if (isNaN(readUpTo)) continue; // malformed horizon — skip rather than misclassify
-    if (lastMsgTime <= readUpTo) continue; // Already read
+    if (isNaN(readUpTo)) continue;
+    if (lastMsgTime <= readUpTo) continue;
 
-    // For channels, preserve original behavior (skip if last msg is ours).
-    // For chats, only skip if read horizon is within 2s of our reply —
-    // a larger gap means unread messages exist before our reply.
-    // 2-second (2000 ms) window: if the read horizon is this close to our last message,
-    // assume we've read everything and there's no unread gap before our reply.
     const SELF_REPLY_READ_WINDOW_MS = 2000;
     if (fromMe && (isChannel || (lastMsgTime - readUpTo) < SELF_REPLY_READ_WINDOW_MS)) continue;
 

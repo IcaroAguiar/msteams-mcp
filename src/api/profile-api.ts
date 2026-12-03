@@ -1,22 +1,9 @@
-/**
- * Profile API - Resolve MRIs to user profiles via fetchShortProfile.
- *
- * Uses the Teams middleTier batch endpoint to resolve MRIs (e.g. "8:orgid:uuid")
- * to display names, job titles, departments, and emails. This is the same API
- * the Teams web client uses to render user cards and reaction tooltips.
- */
-
 import { httpRequest } from '../utils/http.js';
 import { MT_API, getSkypeAuthHeaders } from '../utils/api-config.js';
 import { type Result, ok } from '../types/result.js';
 import { requireSkypeSpacesAuthWithConfig } from '../utils/auth-guards.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** A resolved user profile from fetchShortProfile. */
-export interface ShortProfile {
+interface ShortProfile {
   mri: string;
   displayName?: string;
   givenName?: string;
@@ -28,27 +15,11 @@ export interface ShortProfile {
   userType?: string;
 }
 
-/** Result from batch profile resolution. */
 export interface ResolveProfilesResult {
-  /** Resolved profiles keyed by MRI. */
   profiles: Map<string, ShortProfile>;
-  /** Number of MRIs that could not be resolved. */
   unresolved: number;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// API Functions
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Resolves MRIs to user profiles via the Teams middleTier fetchShortProfile API.
- *
- * This is a batch endpoint — pass multiple MRIs to resolve them in a single
- * request. Efficient for resolving reactor identities, activity feed senders, etc.
- *
- * @param mris - Array of MRIs to resolve (e.g. ["8:orgid:uuid1", "8:orgid:uuid2"])
- * @returns Map of MRI → profile for each resolved user
- */
 export async function resolveProfiles(
   mris: string[]
 ): Promise<Result<ResolveProfilesResult>> {
@@ -108,15 +79,6 @@ export async function resolveProfiles(
   });
 }
 
-/**
- * Resolves MRIs to a simple name map.
- *
- * Convenience wrapper around resolveProfiles() for cases where only
- * display names are needed (e.g. enriching reaction data).
- *
- * @param mris - Array of MRIs to resolve
- * @returns Map of MRI → displayName
- */
 export async function resolveNames(
   mris: string[]
 ): Promise<Map<string, string>> {

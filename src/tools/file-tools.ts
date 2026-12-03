@@ -1,8 +1,3 @@
-/**
- * File-related tool handlers: list files shared in a conversation, and
- * download a file (shared file or assignment attachment) via Microsoft Graph.
- */
-
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolResult } from './index.js';
@@ -15,30 +10,22 @@ import {
   MAX_FILES_PAGE_SIZE,
 } from '../constants.js';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Schemas
-// ─────────────────────────────────────────────────────────────────────────────
-
-export const GetSharedFilesInputSchema = z.object({
+const GetSharedFilesInputSchema = z.object({
   conversationId: z.string().min(1),
   pageSize: z.number().min(1).max(MAX_FILES_PAGE_SIZE).optional().default(DEFAULT_FILES_PAGE_SIZE),
   skipToken: z.string().optional(),
 });
 
-export const DownloadAttachmentInputSchema = z.object({
+const DownloadAttachmentInputSchema = z.object({
   conversationId: z.string().min(1),
   messageId: z.string().min(1),
   attachmentId: z.string().min(1).optional(),
 });
 
-export const DownloadFileInputSchema = z.object({
+const DownloadFileInputSchema = z.object({
   url: z.string().url(),
   outputPath: z.string().min(1),
 });
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Tool Definitions
-// ─────────────────────────────────────────────────────────────────────────────
 
 const getSharedFilesToolDefinition: Tool = {
   name: 'teams_get_shared_files',
@@ -63,10 +50,6 @@ const getSharedFilesToolDefinition: Tool = {
   },
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Handlers
-// ─────────────────────────────────────────────────────────────────────────────
-
 async function handleGetSharedFiles(
   input: z.infer<typeof GetSharedFilesInputSchema>
 ): Promise<ToolResult> {
@@ -83,11 +66,7 @@ async function handleGetSharedFiles(
   }));
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Exports
-// ─────────────────────────────────────────────────────────────────────────────
-
-export const getSharedFilesTool: RegisteredTool<typeof GetSharedFilesInputSchema> = {
+const getSharedFilesTool: RegisteredTool<typeof GetSharedFilesInputSchema> = {
   definition: getSharedFilesToolDefinition,
   schema: GetSharedFilesInputSchema,
   handler: handleGetSharedFiles,
@@ -114,7 +93,7 @@ async function handleDownloadFile(
   return handleApiResult(result, (value) => ({ ...value }));
 }
 
-export const downloadFileTool: RegisteredTool<typeof DownloadFileInputSchema> = {
+const downloadFileTool: RegisteredTool<typeof DownloadFileInputSchema> = {
   definition: downloadFileToolDefinition,
   schema: DownloadFileInputSchema,
   handler: handleDownloadFile,
@@ -142,11 +121,10 @@ async function handleDownloadAttachment(
   return handleApiResult(result, (value) => ({ ...value }));
 }
 
-export const downloadAttachmentTool: RegisteredTool<typeof DownloadAttachmentInputSchema> = {
+const downloadAttachmentTool: RegisteredTool<typeof DownloadAttachmentInputSchema> = {
   definition: downloadAttachmentToolDefinition,
   schema: DownloadAttachmentInputSchema,
   handler: handleDownloadAttachment,
 };
 
-/** All file-related tools. */
 export const fileTools = [getSharedFilesTool, downloadFileTool, downloadAttachmentTool];

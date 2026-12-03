@@ -1,15 +1,8 @@
-/**
- * Search result and email result parsing from Substrate API responses.
- */
-
 import type { TeamsSearchResult, EmailSearchResult, EmailType } from '../types/teams.js';
 import { MIN_CONTENT_LENGTH } from '../constants.js';
 import { extractLinks, stripHtml } from './parsers-html.js';
 import { extractMessageTimestamp, buildMessageLink, type LinkContext } from './parsers-identifiers.js';
 
-/**
- * Parses a v2 query result item into a search result.
- */
 export function parseV2Result(item: Record<string, unknown>, linkContext?: LinkContext): TeamsSearchResult | null {
   const content = item.HitHighlightedSummary as string || 
                   item.Summary as string || 
@@ -21,24 +14,18 @@ export function parseV2Result(item: Record<string, unknown>, linkContext?: LinkC
              item.ReferenceId as string || 
              `v2-${crypto.randomUUID()}`;
 
-  // Extract links before stripping HTML
   const links = extractLinks(content);
   const cleanContent = stripHtml(content);
 
   const source = item.Source as Record<string, unknown> | undefined;
 
-  // Extract conversationId from extension fields or source properties
-  // For channel threaded replies, we want the thread ID (ClientThreadId) not the channel ID
   let conversationId: string | undefined;
   if (source) {
-    // Check ClientThreadId first - this is the specific thread for channel replies
-    // Using this ensures the deep link goes to the correct thread context
     const clientThreadId = source.ClientThreadId;
     if (typeof clientThreadId === 'string' && clientThreadId.length > 0) {
       conversationId = clientThreadId;
     }
     
-    // Fallback to Extensions.SkypeGroupId (the channel ID)
     if (!conversationId) {
       const extensions = source.Extensions as Record<string, unknown> | undefined;
       if (extensions) {
@@ -49,7 +36,6 @@ export function parseV2Result(item: Record<string, unknown>, linkContext?: LinkC
       }
     }
     
-    // Fallback to ClientConversationId (strip ;messageid= suffix if present)
     if (!conversationId) {
       const clientConvId = source.ClientConversationId;
       if (typeof clientConvId === 'string' && clientConvId.length > 0) {
@@ -58,19 +44,14 @@ export function parseV2Result(item: Record<string, unknown>, linkContext?: LinkC
     }
   }
 
-  // Note: The API returns DateTimeReceived, DateTimeSent, DateTimeCreated (not ReceivedTime/CreatedDateTime)
   const timestamp = source?.DateTimeReceived as string || 
                     source?.DateTimeSent as string || 
                     source?.DateTimeCreated as string ||
-                    source?.ReceivedTime as string ||  // Legacy fallback
-                    source?.CreatedDateTime as string; // Legacy fallback
+                    source?.ReceivedTime as string ||
+                    source?.CreatedDateTime as string;
   
-  // Extract message timestamp - used for both deep links and thread replies
   const messageTimestamp = extractMessageTimestamp(source, timestamp);
   
-  // Extract parent message ID from ClientConversationId for thread replies
-  // Format: "19:xxx@thread.tacv2;messageid=1769237777958"
-  // If the messageid differs from the message's own timestamp, it's a thread reply
   let parentMessageId: string | undefined;
   if (source) {
     const clientConvId = source.ClientConversationId as string | undefined;
@@ -82,7 +63,6 @@ export function parseV2Result(item: Record<string, unknown>, linkContext?: LinkC
     }
   }
   
-  // Build message link if we have the required data
   let messageLink: string | undefined;
   if (conversationId && messageTimestamp) {
     messageLink = buildMessageLink({
@@ -103,20 +83,12 @@ export function parseV2Result(item: Record<string, unknown>, linkContext?: LinkC
     channelName: source?.ChannelName as string || source?.Topic as string,
     teamName: source?.TeamName as string || source?.GroupName as string,
     conversationId,
-    // Use the timestamp as messageId (required for thread replies)
-    // Fallback to ReferenceId if timestamp extraction fails
     messageId: messageTimestamp || item.ReferenceId as string,
     messageLink,
     links: links.length > 0 ? links : undefined,
   };
 }
 
-/**
- * Parses the pagination result from a search API response.
- * 
- * @param entitySets - Raw EntitySets array from API response
- * @returns Parsed results and total count if available
- */
 export function parseSearchResults(
   entitySets: unknown[] | undefined,
   linkContext?: LinkContext
@@ -136,7 +108,6 @@ export function parseSearchResults(
       for (const resultSet of resultSets) {
         const rs = resultSet as Record<string, unknown>;
         
-        // Try to get total
         const rsTotal = rs.Total ?? rs.TotalCount ?? rs.TotalEstimate;
         if (typeof rsTotal === 'number') {
           total = rsTotal;
@@ -156,11 +127,6 @@ export function parseSearchResults(
   return { results, total };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Email Parsing
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Subject prefixes that indicate calendar responses (case-insensitive). */
 const CALENDAR_RESPONSE_PREFIXES = [
   'accepted:',
   'declined:',
@@ -169,16 +135,12 @@ const CALENDAR_RESPONSE_PREFIXES = [
   'cancelled:',
 ];
 
-/** Subject prefixes that indicate automated notifications (case-insensitive). */
 const NOTIFICATION_PREFIXES = [
   'automatic reply:',
   'auto-reply:',
   'out of office:',
 ];
 
-/**
- * Classifies an email result based on its subject line.
- */
 export function classifyEmailType(subject: string): EmailType {
   const lower = subject.toLowerCase().trimStart();
   for (const prefix of CALENDAR_RESPONSE_PREFIXES) {
@@ -190,23 +152,13 @@ export function classifyEmailType(subject: string): EmailType {
   return 'email';
 }
 
-/**
- * Parses a single email result from the Substrate v2 query API response.
- * 
- * Email results have a different structure to Teams message results:
- * - Subject is a top-level field
- * - From/To/Cc are structured address objects
- * - Body preview is in HitHighlightedSummary or Preview
- */
 export function parseEmailResult(item: Record<string, unknown>): EmailSearchResult | null {
   const source = item.Source as Record<string, unknown> | undefined;
 
-  // Subject from top-level or source
   const subject = item.Subject as string
     || source?.Subject as string
     || '';
 
-  // Preview/body snippet
   const rawPreview = item.HitHighlightedSummary as string
     || item.Summary as string
     || source?.Preview as string
@@ -215,7 +167,6 @@ export function parseEmailResult(item: Record<string, unknown>): EmailSearchResu
   const links = extractLinks(rawPreview);
   const preview = stripHtml(rawPreview);
 
-  // Skip results with no meaningful content
   if (!subject && preview.length < MIN_CONTENT_LENGTH) return null;
 
   const id = item.Id as string
@@ -238,7 +189,6 @@ export function parseEmailResult(item: Record<string, unknown>): EmailSearchResu
       senderEmail = from.Address as string || from.EmailAddress as string | undefined;
     }
   }
-  // Fallback to flat fields
   if (!sender) {
     sender = source?.FromName as string || source?.Sender as string || '';
   }
@@ -246,13 +196,11 @@ export function parseEmailResult(item: Record<string, unknown>): EmailSearchResu
     senderEmail = source?.FromAddress as string || source?.SenderSmtpAddress as string || undefined;
   }
 
-  // Timestamp
   const receivedAt = source?.DateTimeReceived as string
     || source?.DateTimeSent as string
     || source?.ReceivedTime as string
     || undefined;
 
-  // Attachments
   let hasAttachments: boolean | undefined;
   if (typeof source?.HasAttachments === 'boolean') {
     hasAttachments = source.HasAttachments;
@@ -260,22 +208,17 @@ export function parseEmailResult(item: Record<string, unknown>): EmailSearchResu
     hasAttachments = source.HasAttachment;
   }
 
-  // Importance
   const importance = source?.Importance as string || undefined;
 
-  // Read status
   const isRead = typeof source?.IsRead === 'boolean' ? source.IsRead as boolean : undefined;
 
-  // Recipients
   const toRecipients = parseRecipients(source?.ToRecipients ?? source?.DisplayTo);
   const ccRecipients = parseRecipients(source?.CcRecipients ?? source?.DisplayCc);
 
-  // Web link
   const webLink = source?.WebLink as string
     || source?.OwaLink as string
     || undefined;
 
-  // Conversation ID (email thread) — can be a string or {Id: string} object
   let conversationId: string | undefined;
   const rawConvId = source?.ConversationId;
   if (typeof rawConvId === 'string') {
@@ -306,19 +249,10 @@ export function parseEmailResult(item: Record<string, unknown>): EmailSearchResu
   };
 }
 
-/**
- * Parses recipient fields from Substrate email results.
- * 
- * Recipients can be:
- * - A string (e.g., "John Smith; Jane Doe")
- * - An array of objects with Name/Address fields
- * - undefined
- */
 function parseRecipients(recipients: unknown): string[] | undefined {
   if (!recipients) return undefined;
 
   if (typeof recipients === 'string') {
-    // Semicolon-separated display names
     const parsed = recipients.split(';').map(r => r.trim()).filter(Boolean);
     return parsed.length > 0 ? parsed : undefined;
   }
@@ -346,15 +280,6 @@ function parseRecipients(recipients: unknown): string[] | undefined {
   return undefined;
 }
 
-/**
- * Parses email search results from the Substrate v2 query API response.
- * 
- * Same EntitySets/ResultSets structure as Teams message search, but
- * items are email messages with different fields.
- * 
- * By default, calendar responses (Accepted/Declined/Tentative/Canceled)
- * are filtered out. Set `excludeCalendarResponses: false` to include them.
- */
 export function parseEmailSearchResults(
   entitySets: unknown[] | undefined,
   options: { excludeCalendarResponses?: boolean } = {},

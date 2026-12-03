@@ -1,16 +1,3 @@
-/**
- * Typed interfaces for raw Teams API responses.
- * 
- * These represent the shape of data returned by Teams/Substrate APIs
- * before parsing. Using these instead of `Record<string, unknown>` 
- * provides better type safety and IDE autocompletion.
- */
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Chatsvc Message API
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Raw message from chatsvc /messages endpoint. */
 export interface RawChatsvcMessage {
   [key: string]: unknown;
   id?: string;
@@ -25,31 +12,18 @@ export interface RawChatsvcMessage {
   clientmessageid?: string;
   conversationid?: string;
   conversationId?: string;
-  /** Thread root message ID (for channel thread replies). */
   rootMessageId?: string;
-  /** Message properties (deletetime, emotions, etc.). */
   properties?: {
     deletetime?: string;
     [key: string]: unknown;
   };
-  /** Source conversation ID for activity items. */
   clumpId?: string;
-  /** Reference ID for virtual conversations (saved/followed). */
   secondaryReferenceId?: string;
-  /** Thread topic name. */
   threadtopic?: string;
   topic?: string;
-  /** Parent message ID (for activity items). */
   parentMessageId?: string;
 }
 
-/** Raw response from chatsvc /messages endpoint. */
-export interface RawMessagesResponse {
-  messages?: RawChatsvcMessage[];
-  syncState?: string;
-}
-
-/** Raw response from chatsvc /conversations/{id} endpoint. */
 export interface RawConversationResponse {
   threadProperties?: {
     topicThreadTopic?: string;
@@ -71,7 +45,6 @@ export interface RawConversationResponse {
   [key: string]: unknown;
 }
 
-/** Raw response from chatsvc /threads endpoint (create group chat). */
 export interface RawCreateThreadResponse {
   threadResource?: {
     id?: string;
@@ -81,11 +54,6 @@ export interface RawCreateThreadResponse {
   threadId?: string;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Chatsvc Consumption Horizon API
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Raw response from chatsvc /consumptionhorizons endpoint. */
 export interface RawConsumptionHorizonsResponse {
   id?: string;
   version?: string;
@@ -95,33 +63,7 @@ export interface RawConsumptionHorizonsResponse {
   }>;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Substrate Search API
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Raw response from Substrate v2/query endpoint. */
-export interface RawSubstrateSearchResponse {
-  EntitySets?: Array<{
-    ResultSets?: Array<{
-      Total?: number;
-      Results?: unknown[];
-    }>;
-  }>;
-  [key: string]: unknown;
-}
-
-/** Raw response from Substrate suggestions endpoint (people/channels). */
-export interface RawSubstrateSuggestionsResponse {
-  Groups?: unknown[];
-  [key: string]: unknown;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Files API
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Raw file item from Substrate AllFiles API. */
-export interface RawFileItem {
+interface RawFileItem {
   ItemType?: string;
   FileData?: {
     FileUrl?: string;
@@ -152,35 +94,8 @@ export interface RawFileItem {
   [key: string]: unknown;
 }
 
-/** Raw response from Substrate AllFiles API. */
 export interface RawAllFilesResponse {
   Items?: RawFileItem[];
   SkipToken?: string;
-  [key: string]: unknown;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Transcript API
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** Raw transcript item from Substrate WorkingSetFiles API. */
-export interface RawTranscriptItem {
-  ItemProperties?: {
-    Default?: {
-      TranscriptJson?: string;
-      [key: string]: unknown;
-    };
-    [key: string]: unknown;
-  };
-  Visualization?: {
-    Title?: string;
-    [key: string]: unknown;
-  };
-  [key: string]: unknown;
-}
-
-/** Raw response from Substrate WorkingSetFiles API. */
-export interface RawWorkingSetFilesResponse {
-  Items?: RawTranscriptItem[];
   [key: string]: unknown;
 }

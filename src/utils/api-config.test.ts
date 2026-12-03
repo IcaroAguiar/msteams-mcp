@@ -1,7 +1,3 @@
-/**
- * Unit tests for api-config utilities.
- */
-
 import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_TEAMS_BASE_URL,
@@ -63,7 +59,6 @@ describe('CHATSVC_API', () => {
 
   it('builds messages URL with replyToMessageId', () => {
     const url = CHATSVC_API.messages('amer-02', '19:abc@thread.tacv2', '1705760000000');
-    // URL is encoded: %3B is semicolon, %3D is equals
     expect(url).toContain('%3Bmessageid%3D1705760000000');
   });
 

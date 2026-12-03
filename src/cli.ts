@@ -31,7 +31,6 @@ import { renderIndex, renderToolHelp } from './cli/help.js';
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json') as { version: string };
 
-/** Login can wait on SSO/MFA in a browser; everything else uses the default. */
 const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
 
 async function connect(): Promise<{ client: Client; cleanup: () => Promise<void> }> {
@@ -51,7 +50,6 @@ async function connect(): Promise<{ client: Client; cleanup: () => Promise<void>
   };
 }
 
-/** Extracts the tool payload from an MCP response, or null if it is not JSON. */
 function toolPayload(result: unknown): Record<string, unknown> | null {
   const content = (result as { content?: Array<{ type: string; text?: string }> }).content ?? [];
   const text = content.find(part => part.type === 'text')?.text;
@@ -79,7 +77,6 @@ async function run(argv: string[]): Promise<number> {
     const { tools } = await client.listTools();
     const names = tools.map(tool => tool.name);
 
-    // Help: bare invocation, `help`, `help <command>` or `<command> --help`.
     const wantsHelp = command === null || command === 'help';
     if (wantsHelp) {
       const target = rest.find(arg => !arg.startsWith('-'));

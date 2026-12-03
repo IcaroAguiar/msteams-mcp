@@ -1,5 +1,3 @@
-/** Conversation tab tools (read-only): list tabs and read Notes/Loop pages as text. */
-
 import { z } from 'zod';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { RegisteredTool, ToolResult } from './index.js';
@@ -8,7 +6,7 @@ import { listConversationTabs, readLoopPage, type ConversationTab } from '../api
 import { ErrorCode, createError } from '../types/errors.js';
 import { MAX_LOOP_HTML_BYTES, NOTES_SCAN_MAX_PAGES, NOTES_SCAN_PAGE_SIZE } from '../constants.js';
 
-export const GetTabsInputSchema = z.object({
+const GetTabsInputSchema = z.object({
   conversationId: z.string().min(1),
 });
 
@@ -75,7 +73,6 @@ async function handleGetNotes(input: z.infer<typeof GetNotesInputSchema>): Promi
   const { tabs, notesSearch, tabsError } = listed.value;
 
   const selected = input.tabId ? tabs.filter(tab => tab.id === input.tabId) : tabs;
-  // Only the history scan yields notes: IDs; any other ID depends on the Graph listing.
   const graphDependent = !input.tabId || !input.tabId.startsWith('notes:');
   if (tabsError && graphDependent && selected.length === 0) {
     return {
@@ -123,7 +120,7 @@ async function handleGetNotes(input: z.infer<typeof GetNotesInputSchema>): Promi
   };
 }
 
-export const getTabsTool: RegisteredTool<typeof GetTabsInputSchema> = {
+const getTabsTool: RegisteredTool<typeof GetTabsInputSchema> = {
   definition: getTabsToolDefinition,
   schema: GetTabsInputSchema,
   handler: handleGetTabs,

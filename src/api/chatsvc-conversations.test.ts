@@ -21,6 +21,23 @@ describe('parseConversation', () => {
     });
   });
 
+  it('shows only the reply text in the last-message preview', () => {
+    const result = parseConversation({
+      id: '19:aaa_bbb@unq.gbl.spaces',
+      lastMessage: {
+        imdisplayname: 'Bob',
+        content: '<blockquote itemscope itemtype="http://schema.skype.com/Reply" itemid="123">'
+          + '<strong itemprop="mri" itemid="8:orgid:aaa">Alice</strong>'
+          + '<p itemprop="preview">Can we meet tomorrow?</p></blockquote>'
+          + '<p>Yes, <strong>at noon.</strong></p>',
+      },
+    });
+    expect(result).toMatchObject({
+      lastMessageFrom: 'Bob',
+      lastMessagePreview: 'Yes, at noon.',
+    });
+  });
+
   it('classifies channel, group and meeting conversation IDs', () => {
     expect(parseConversation({ id: '19:x@thread.tacv2', threadProperties: { topic: 'General' } })?.chatType).toBe('channel');
     expect(parseConversation({ id: '19:x@thread.v2' })?.chatType).toBe('group');

@@ -37,7 +37,7 @@ A execução usa `TEAMS_READ_ONLY=1`. Para leituras autenticadas, use os recurso
 
 Abra o `resultado.txt` no caminho exibido na última linha. O arquivo fica em `debug-output/verify-msteams-mcp-*/` e registra as chamadas, as condições verificadas, os caminhos indisponíveis e o resultado. Para favoritos, a evidência inclui a contagem da lista completa retornada pelo Teams. Para a tentativa de envio, exige `isError` e `ACCESS_DENIED` do servidor. As respostas brutas ficam em memória. O helper omite os logs do processo, os dados pessoais e as credenciais.
 
-O código de saída é `0` quando os fluxos executáveis passam, `1` quando uma prova falha e `2` para argumentos ou pré-requisitos locais inválidos. Leia também os marcadores `unverified` e `verified-unreachable` para saber quais fluxos ficaram sem prova. O envio com persistência tem uma entrada própria no mapa.
+O código de saída é `0` quando os fluxos executáveis passam, `1` quando uma prova falha e `2` para argumentos ou pré-requisitos locais inválidos. Leia também os marcadores `unverified` e `verified-unreachable` para saber quais fluxos ficaram sem prova. O envio com persistência fica sem prova automática, como explica o fluxo [`envio`](features/envio.md).
 
 ## Cleanup
 

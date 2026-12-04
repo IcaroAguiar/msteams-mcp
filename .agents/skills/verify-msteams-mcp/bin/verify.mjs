@@ -56,7 +56,7 @@ function record(line) {
 function check(condition, message) {
   if (!condition) {
     record('Falhou — ' + message);
-    throw new Error();
+    throw new Error('check');
   }
 }
 
@@ -168,7 +168,10 @@ try {
     await drive[feature](report);
   }
   record('Resultado — passou');
-} catch {
+} catch (error) {
+  if (error?.message !== 'check') {
+    record('Erro — ' + (error?.name ?? 'desconhecido') + (error?.code === undefined ? '' : ', código ' + error.code));
+  }
   record('Resultado — falhou em ' + phase);
   if (phase !== 'initialize' && phase !== 'doctor') {
     try {

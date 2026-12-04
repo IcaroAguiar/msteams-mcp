@@ -8,7 +8,6 @@
 | A confirmação do login exige um token válido. O fluxo visível aguarda o login manual quando o Teams abre com tokens expirados | `quality/check-login.mjs` via `npm run lint` |
 | Os comentários no código analisado são diretivas reconhecidas ou constam, por texto e arquivo, da lista de permitidos. A lista contém só exceções em uso | `quality/check-comments.mjs` e `quality/comment-allowlist.json` via `npm run lint` |
 | O projeto passa na checagem de tipos | `tsconfig.json` via `npm run typecheck` |
-| A suíte local passa antes do envio de commits | Hook instalado no caminho de `git rev-parse --git-path hooks/pre-push`, acionado por `git push` com `npm run typecheck`, `npm run lint` e `npm test` |
 | O gate de PR roda lint, checagem de tipos e testes afetados em até 300 segundos de execução | `.github/workflows/ci.yml` |
 | A CI completa valida lint, tipos, testes e build na matriz de Node.js | `.github/workflows/full-ci.yml`, sob demanda |
 | Os fluxos selecionados e executáveis passam por um cliente MCP conectado por stdio ao servidor compilado | `npm run build && .agents/skills/verify-msteams-mcp/bin/verify.mjs` |

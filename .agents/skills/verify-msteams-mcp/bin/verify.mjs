@@ -110,10 +110,14 @@ async function busca(report) {
     record('busca — unverified: login ausente (teams_status sem sessão de busca válida)');
     return;
   }
+  if (!(report.directApi.minutesRemaining > 15)) {
+    record('busca — unverified: token de busca perto de expirar; a chamada renovaria a sessão');
+    return;
+  }
   const { data, isError } = await payload('teams_search', { query: 'is:Messages', size: 1, maxResults: 1 });
   check(!isError && data?.success === true && Array.isArray(data.results) &&
     data.resultCount === data.results.length && data.results.length <= 1 &&
-    typeof data.pagination?.returned === 'number', 'teams_search deve devolver resultados paginados');
+    data.pagination?.returned === data.results.length, 'teams_search deve devolver resultados paginados');
   record('busca — teams_search retornou ' + data.resultCount + ' resultado(s) na página de um');
 }
 

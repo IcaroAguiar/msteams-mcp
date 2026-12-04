@@ -191,6 +191,8 @@ For manual testing of all tools, see `docs/MANUAL-TEST-SCRIPT.md`.
 
 ## Development
 
+Use a [skill `verify-msteams-mcp`](.agents/skills/verify-msteams-mcp/SKILL.md) para verificar o servidor compilado com um cliente MCP por stdio.
+
 | Regra | O que a aplica |
 |---|---|
 | Sem novos ciclos nem imports de código compartilhado para funcionalidades ou para camadas acima | `quality/check-imports.mjs` via `npm run lint` |

@@ -41,7 +41,7 @@ O código de saída é `0` quando os fluxos executáveis passam, `1` quando uma 
 
 ## Cleanup
 
-O transporte do SDK fecha o processo MCP ao fim da execução, inclusive em falhas. O helper remove o diretório temporário de sessão, se criado, e mantém o `resultado.txt` para inspeção. A execução normal preserva o snapshot e o perfil do navegador da sessão existente.
+O transporte do SDK fecha o processo MCP ao fim da execução, inclusive em falhas. O helper remove o diretório temporário de sessão, se criado, e mantém o `resultado.txt` para inspeção. A execução normal preserva o snapshot e o perfil do navegador da sessão existente. A exceção é a [`busca`](features/busca.md): se o Teams recusar um token ainda válido, o servidor renova a sessão em segundo plano, regrava o snapshot e pode usar o perfil do navegador sem abrir janela.
 
 ## Helpers
 

@@ -31,7 +31,7 @@ Veja os [triggers do mapa](features/README.md) e passe ao helper apenas os IDs q
 npm run build && .agents/skills/verify-msteams-mcp/bin/verify.mjs catalogo envio
 ```
 
-A execução usa `TEAMS_READ_ONLY=1`. Para leituras autenticadas, use os recursos indicados no mapa. O servidor pode renovar a sessão automaticamente quando uma chamada de ferramenta recebe erro de autenticação. Por isso o helper usa `resources/read` para perfil e favoritos e chama apenas `teams_status` e a sondagem de bloqueio em `tools/call`. A sondagem de envio passa um objeto vazio, sem conteúdo nem destinatário.
+A execução usa `TEAMS_READ_ONLY=1`. Para leituras autenticadas, use os recursos indicados no mapa. O servidor pode renovar a sessão automaticamente quando uma chamada de ferramenta recebe erro de autenticação. Por isso o helper usa `resources/read` para perfil e favoritos e, em `tools/call`, chama `teams_status`, a sondagem de bloqueio e uma busca, esta só quando o Doctor informa sessão válida. A sondagem de envio passa um objeto vazio, sem conteúdo nem destinatário.
 
 ## Evidence
 
@@ -45,4 +45,4 @@ O transporte do SDK fecha o processo MCP ao fim da execução, inclusive em falh
 
 ## Helpers
 
-- [`bin/verify.mjs`](bin/verify.mjs) é o cliente executável. Depois de compilar, rode `.agents/skills/verify-msteams-mcp/bin/verify.mjs [catalogo] [sessao] [favoritos] [envio]`. Sem IDs, percorre o mapa inteiro.
+- [`bin/verify.mjs`](bin/verify.mjs) é o cliente executável. Depois de compilar, rode `.agents/skills/verify-msteams-mcp/bin/verify.mjs [catalogo] [busca] [sessao] [favoritos] [envio]`. Sem IDs, percorre o mapa inteiro.

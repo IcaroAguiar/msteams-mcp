@@ -7,7 +7,6 @@ Um cliente MCP consulta o catálogo para saber quais operações o servidor ofer
 - `src/index.ts`
 - `src/server.ts`
 - `src/tools/registry.ts`
-- `src/tools/search-tools.ts`
 - `package.json`
 
 ## Sub-features
@@ -25,4 +24,4 @@ Após compilar, rode `.agents/skills/verify-msteams-mcp/bin/verify.mjs catalogo`
 
 ## Gotchas
 
-A descoberta funciona sem sessão. O esquema de busca no catálogo prova que o cliente consegue descobrir a ferramenta. A busca autenticada fica fora deste fluxo.
+A descoberta funciona sem sessão. O esquema de busca no catálogo prova que o cliente consegue descobrir a ferramenta. A busca autenticada tem o fluxo [`busca`](busca.md).

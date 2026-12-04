@@ -5,6 +5,7 @@ Use os `Triggers` de cada arquivo para escolher os IDs que correspondem ao diff.
 | ID | Fluxo |
 | --- | --- |
 | [`catalogo`](catalogo.md) | Descobrir ferramentas e recursos e ler o esquema de busca. |
+| [`busca`](busca.md) | Buscar mensagens com `teams_search` e ler o contrato da resposta. |
 | [`sessao`](sessao.md) | Consultar o estado da sessão e ler o perfil da conta. |
 | [`favoritos`](favoritos.md) | Ler a lista de conversas favoritas pelo recurso MCP. |
 | [`envio`](envio.md) | Confirmar que o servidor bloqueia o envio em modo somente leitura. |

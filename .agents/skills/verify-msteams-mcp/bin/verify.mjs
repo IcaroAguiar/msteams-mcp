@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { isAbsolute, join } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -10,12 +10,12 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const { version } = createRequire(import.meta.url)('../../../../package.json');
 const entry = join(root, 'dist', 'index.js');
-const features = ['catalogo', 'sessao', 'favoritos', 'envio'];
+const features = ['catalogo', 'busca', 'sessao', 'favoritos', 'envio'];
 const requested = process.argv.slice(2);
 const selected = new Set(requested.length ? requested : features);
 
 if ([...selected].some(feature => !features.includes(feature)) || !existsSync(entry)) {
-  console.error('Compile com npm run build e informe apenas catalogo, sessao, favoritos ou envio.');
+  console.error('Compile com npm run build e informe apenas catalogo, busca, sessao, favoritos ou envio.');
   process.exit(2);
 }
 
@@ -105,6 +105,18 @@ async function catalogo() {
   record('catalogo — tools/list e resources/list retornaram os contratos esperados');
 }
 
+async function busca(report) {
+  if (!report.directApi.available || report.session.likelyExpired) {
+    record('busca — unverified: login ausente (teams_status sem sessão de busca válida)');
+    return;
+  }
+  const { data, isError } = await payload('teams_search', { query: 'is:Messages', size: 1, maxResults: 1 });
+  check(!isError && data?.success === true && Array.isArray(data.results) &&
+    data.resultCount === data.results.length && data.results.length <= 1 &&
+    typeof data.pagination?.returned === 'number', 'teams_search deve devolver resultados paginados');
+  record('busca — teams_search retornou ' + data.resultCount + ' resultado(s) na página de um');
+}
+
 async function sessao(report) {
   const resource = await read('teams://status');
   check(resource?.session?.exists === report.session.exists &&
@@ -147,7 +159,7 @@ async function envio() {
   check(isError && data?.success === false && data.errorCode === 'ACCESS_DENIED',
     'teams_send_message deve responder ACCESS_DENIED em modo somente leitura');
   record('envio — tools/call teams_send_message {} retornou ACCESS_DENIED');
-  record('envio/persistência — verified-unreachable (envio real exige modo de escrita com renovação automática habilitada)');
+  record('envio/persistência — verified-unreachable (envio real exige modo de escrita; a renovação pode ocorrer em falha de autenticação)');
 }
 
 try {
@@ -162,7 +174,7 @@ try {
     record('Doctor — unverified: login ausente');
   }
 
-  const drive = { catalogo, sessao, favoritos, envio };
+  const drive = { catalogo, busca, sessao, favoritos, envio };
   for (const feature of selected) {
     phase = feature;
     await drive[feature](report);
@@ -188,5 +200,5 @@ try {
   record('Cleanup — processo MCP encerrado e sessão temporária removida se criada');
   const log = join(evidence, 'resultado.txt');
   writeFileSync(log, lines.join('\n') + '\n', { mode: 0o600 });
-  console.log('Evidência — ' + log);
+  console.log('Evidência — ' + relative(process.cwd(), log));
 }
